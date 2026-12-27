@@ -667,7 +667,7 @@ test('单题作业：醒目入口 → 授权附件跨重开保留 → 一键上�
   // 1. 任务详情中的醒目入口卡片：重启后已从 SQLite 恢复并授权预置附件
   await openTaskDetail('E2E 单题主观作业')
   const detail = page.locator('.modal')
-  const entryCard = detail.locator('.hw-stage-entry-card')
+  const entryCard = detail.locator('[data-testid="hw-stage-entry-card"]')
   await expect(entryCard).toBeVisible()
   await expect(entryCard).toContainText('本地草稿与一键上传提交区')
   await expect(entryCard).toContainText('已备稿')
@@ -681,14 +681,14 @@ test('单题作业：醒目入口 → 授权附件跨重开保留 → 一键上�
 
   // 2. 打开本地作业草稿工作台：预置附件已由 getDraft() 重新登记授权
   await entryButton.click()
-  const workbench = page.locator('.hw-workbench')
+  const workbench = page.locator('[data-testid="hw-workbench"]')
   await expect(workbench).toBeVisible()
-  const editor = page.locator('.hw-textarea')
+  const editor = page.locator('[data-testid="hw-textarea"]')
   await expect(editor).toBeVisible()
-  await expect(page.locator('.hw-saved-hint')).toContainText('已恢复草稿')
-  const seededFileRow = page.locator('.hw-file-row').first()
+  await expect(page.locator('[data-testid="hw-saved-hint"]')).toContainText('已恢复草稿')
+  const seededFileRow = page.locator('[data-testid="hw-file-row"]').first()
   await expect(seededFileRow).toBeVisible()
-  await expect(seededFileRow.locator('.hw-file-name')).toHaveText(ATTACHMENT_NAME)
+  await expect(seededFileRow.locator('[data-testid="hw-file-name"]')).toHaveText(ATTACHMENT_NAME)
   await expect(seededFileRow).not.toHaveClass(/is-missing/)
 
   // 3. 关键回归：未通过文件选择器/拖拽授权的原始路径必须被主进程拒绝
@@ -753,30 +753,30 @@ test('单题作业：醒目入口 → 授权附件跨重开保留 → 一键上�
   ].join('\n')
   await editor.fill(singleDraft)
   await page.getByRole('button', { name: '保存草稿' }).click()
-  await expect(page.locator('.hw-saved-hint')).toHaveText('草稿已保存到本机')
+  await expect(page.locator('[data-testid="hw-saved-hint"]')).toHaveText('草稿已保存到本机')
 
   // 5. 关闭后重开确认草稿与附件都被保留
   await page.locator('.modal-close').click()
   await expect(page.locator('.modal')).toHaveCount(0)
 
   await openTaskDetail('E2E 单题主观作业')
-  const reopenedCard = page.locator('.hw-stage-entry-card')
+  const reopenedCard = page.locator('[data-testid="hw-stage-entry-card"]')
   await expect(reopenedCard).toContainText('已备稿')
   await expect(reopenedCard).toContainText('1 个附件')
   await reopenedCard.getByRole('button', { name: '继续编辑并上传' }).click()
 
-  await expect(page.locator('.hw-workbench')).toBeVisible()
-  await expect(page.locator('.hw-saved-hint')).toContainText('已恢复草稿')
-  await expect(page.locator('.hw-textarea')).toHaveValue(singleDraft)
-  const fileRow = page.locator('.hw-file-row').first()
+  await expect(page.locator('[data-testid="hw-workbench"]')).toBeVisible()
+  await expect(page.locator('[data-testid="hw-saved-hint"]')).toContainText('已恢复草稿')
+  await expect(page.locator('[data-testid="hw-textarea"]')).toHaveValue(singleDraft)
+  const fileRow = page.locator('[data-testid="hw-file-row"]').first()
   await expect(fileRow).toBeVisible()
-  await expect(fileRow.locator('.hw-file-name')).toHaveText(ATTACHMENT_NAME)
+  await expect(fileRow.locator('[data-testid="hw-file-name"]')).toHaveText(ATTACHMENT_NAME)
   await expect(fileRow).not.toHaveClass(/is-missing/)
 
   // 6. 一键上传：空答题框 → 自动填充，真实文件通过 CDP 注入上传
   await page.getByRole('button', { name: '一键上传到提交区并去确认' }).click()
 
-  const stagedBanner = page.locator('.portal-staged-banner')
+  const stagedBanner = page.locator('[data-testid="portal-staged-banner"]')
   await expect(stagedBanner).toBeVisible({ timeout: 45_000 })
   await expect(stagedBanner).toContainText('已填入「E2E 单题主观作业」提交区')
   await expect(stagedBanner).toContainText('并暂时保存')
@@ -849,7 +849,9 @@ test('单题作业：醒目入口 → 授权附件跨重开保留 → 一键上�
   )
   expect(submitRequests.length).toBeGreaterThan(0)
   // 提交被识别后应用会清掉“已暂存”横幅：统一 webRequest 派发器区分了两类请求
-  await expect(page.locator('.portal-staged-banner')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="portal-staged-banner"]')).toHaveCount(0, {
+    timeout: 20_000
+  })
 
   await page.locator('.portal-return-btn').click()
   await expect(page.locator('.portal-overlay')).toHaveCount(0)
@@ -874,9 +876,9 @@ test('多题作业：老师模板 needs_review、分题展示、载入模板与�
   await expect(sendButton).toContainText('发送到作业提交区')
   await sendButton.click()
 
-  const workbench = page.locator('.hw-workbench')
+  const workbench = page.locator('[data-testid="hw-workbench"]')
   await expect(workbench).toBeVisible()
-  const editor = page.locator('.hw-textarea')
+  const editor = page.locator('[data-testid="hw-textarea"]')
   await expect(editor).toHaveValue(new RegExp(NOTE_MARKER))
 
   // 2. 审阅指纹：多题 + 老师模板的探测结果必须确定可复现
@@ -933,7 +935,7 @@ test('多题作业：老师模板 needs_review、分题展示、载入模板与�
 
   // 3. 一键上传 → 主进程探测后返回 needs_review：两题分题展示 + 老师模板可见
   await page.getByRole('button', { name: '一键上传到提交区并去确认' }).click()
-  const reviewBanner = page.locator('.hw-review-banner')
+  const reviewBanner = page.locator('[data-testid="hw-review-banner"]')
   await expect(reviewBanner).toBeVisible({ timeout: 30_000 })
   await expect(reviewBanner).toContainText('2 道主观题')
   await expect(reviewBanner).toContainText('请逐题核对作答正文与待交文件')
@@ -942,20 +944,20 @@ test('多题作业：老师模板 needs_review、分题展示、载入模板与�
   await expect(page.locator('.toast', { hasText: '检测到 2 道主观题' })).toBeVisible()
   await expect(page.getByRole('button', { name: '确认上传并暂存，去提交' })).toBeVisible()
 
-  const tabs = page.locator('.hw-question-tabs .hw-question-tab')
+  const tabs = page.locator('[data-testid="hw-question-tabs"] [data-testid="hw-question-tab"]')
   await expect(tabs).toHaveCount(2)
   await expect(tabs.nth(0)).toContainText('第 1 题 · 简答题')
   await expect(tabs.nth(1)).toContainText('第 2 题 · 论述题')
 
-  await expect(page.locator('.hw-objective-hint')).toBeVisible()
-  await expect(page.locator('.hw-objective-hint')).toContainText('1')
+  await expect(page.locator('[data-testid="hw-objective-hint"]')).toBeVisible()
+  await expect(page.locator('[data-testid="hw-objective-hint"]')).toContainText('1')
 
-  const template = page.locator('.hw-template-pre')
+  const template = page.locator('[data-testid="hw-template-pre"]')
   await expect(template).toContainText('实验目的：请填写')
   await expect(template).toContainText('实验结论：请填写')
 
   // 探测到答题框已有老师模板时，第 1 题默认使用“追加”模式
-  const appendMode = page.locator('.hw-template-mode-row [role="radio"]', {
+  const appendMode = page.locator('[data-testid="hw-template-mode-row"] [role="radio"]', {
     hasText: '追加到原内容末尾'
   })
   await expect(appendMode).toHaveAttribute('aria-checked', 'true')
@@ -963,20 +965,20 @@ test('多题作业：老师模板 needs_review、分题展示、载入模板与�
   // 3. 载入模板到编辑区 → 自动切换为“覆盖原内容”
   await page.getByRole('button', { name: '载入模板到编辑区' }).click()
   await expect(editor).toHaveValue(/实验目的：请填写/)
-  const replaceMode = page.locator('.hw-template-mode-row [role="radio"]', {
+  const replaceMode = page.locator('[data-testid="hw-template-mode-row"] [role="radio"]', {
     hasText: '覆盖原内容'
   })
   await expect(replaceMode).toHaveAttribute('aria-checked', 'true')
 
   // 4. 切到第 2 题：读取前写入的默认草稿已保留在第 1 题，可一键转移
   await tabs.nth(1).click()
-  await expect(page.locator('.hw-carryover-bar')).toBeVisible()
-  await expect(page.locator('.hw-carryover-bar')).toContainText('已保留在第 1 题')
+  await expect(page.locator('[data-testid="hw-carryover-bar"]')).toBeVisible()
+  await expect(page.locator('[data-testid="hw-carryover-bar"]')).toContainText('已保留在第 1 题')
   await expect(editor).toHaveValue('')
   await editor.fill(
     ['### 实验结论', '', `${SECOND_DRAFT_MARKER} 结论：先序遍历与线性结构无关。`].join('\n')
   )
-  await expect(page.locator('.hw-question-tab').nth(1)).toContainText('已填')
+  await expect(page.locator('[data-testid="hw-question-tab"]').nth(1)).toContainText('已填')
 
   // 本题清空只影响第 2 题；撤销后再验证整份清空的取消 / 确认 / 恢复。
   const secondDraftBeforeClear = await editor.inputValue()
@@ -1005,7 +1007,7 @@ test('多题作业：老师模板 needs_review、分题展示、载入模板与�
 
   // 5. 确认上传并暂存（带 reviewedFingerprint，指纹未变所以直接通过）
   await page.getByRole('button', { name: '确认上传并暂存，去提交' }).click()
-  const stagedBanner = page.locator('.portal-staged-banner')
+  const stagedBanner = page.locator('[data-testid="portal-staged-banner"]')
   await expect(stagedBanner).toBeVisible({ timeout: 45_000 })
   await expect(stagedBanner).toContainText('已填入「E2E 多题主观作业」提交区')
   await expect(stagedBanner).toContainText('已填入 2 道题正文')

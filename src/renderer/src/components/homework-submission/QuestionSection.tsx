@@ -6,8 +6,13 @@ import type {
   HomeworkPageProbeResult,
   HomeworkProbedQuestion
 } from '@shared/types'
+import { createModuleCx } from '../../lib/css-modules'
 import { Badge, Button } from '../../ui/primitives'
+import badgesStyles from './HomeworkBadges.module.css'
+import probeStyles from './HomeworkProbeQuestion.module.css'
 import { formatPromptLines, type CarryoverDraftSnapshot } from './reconcile'
+
+const cx = createModuleCx(badgesStyles, probeStyles)
 
 export interface QuestionSectionProps {
   probe: HomeworkPageProbeResult | null
@@ -63,7 +68,12 @@ export function QuestionSection({
     <>
       {/* Multi-Question Formatted Switcher (Probed) */}
       {showProbedTabs && probe ? (
-        <div className="hw-question-tabs" role="tablist" aria-label="主观题列表">
+        <div
+          className={cx('hw-question-tabs')}
+          role="tablist"
+          aria-label="主观题列表"
+          data-testid="hw-question-tabs"
+        >
           {probe.questions.map((question) => {
             const matched = answers.find((item) => item.questionKey === question.questionKey)
             const isActive = activeAnswer.questionKey === question.questionKey
@@ -78,18 +88,23 @@ export function QuestionSection({
                 type="button"
                 role="tab"
                 aria-selected={isActive}
-                className={isActive ? 'hw-question-tab is-active' : 'hw-question-tab'}
+                className={cx('hw-question-tab', isActive && 'is-active')}
+                data-testid="hw-question-tab"
                 disabled={!hydrated || closing}
                 onClick={() => onSelectQuestion(question.questionKey)}
               >
-                <span className="hw-question-tab-label">
+                <span className={cx('hw-question-tab-label')}>
                   第 {question.questionIndex} 题 · {question.typeLabel || '主观题'}
                 </span>
-                <span className="hw-question-tab-badges">
-                  {hasTemplate ? <span className="hw-q-pill-tag is-template">含模板</span> : null}
-                  {hasFilled ? <span className="hw-q-pill-tag is-filled">已填</span> : null}
+                <span className={cx('hw-question-tab-badges')}>
+                  {hasTemplate ? (
+                    <span className={cx('hw-q-pill-tag', 'is-template')}>含模板</span>
+                  ) : null}
+                  {hasFilled ? (
+                    <span className={cx('hw-q-pill-tag', 'is-filled')}>已填</span>
+                  ) : null}
                   {fileCount > 0 ? (
-                    <span className="hw-q-pill-tag is-files">{fileCount} 附件</span>
+                    <span className={cx('hw-q-pill-tag', 'is-files')}>{fileCount} 附件</span>
                   ) : null}
                 </span>
               </button>
@@ -100,7 +115,12 @@ export function QuestionSection({
 
       {/* Saved Multi-Question Switcher (before probing) */}
       {showSavedMultiTabs ? (
-        <div className="hw-question-tabs" role="tablist" aria-label="已保存分题草稿">
+        <div
+          className={cx('hw-question-tabs')}
+          role="tablist"
+          aria-label="已保存分题草稿"
+          data-testid="hw-question-tabs"
+        >
           {visibleSavedAnswers.map((item) => {
             const isActive = activeAnswer.questionKey === item.questionKey
             const hasFilled = item.contentMarkdown.trim().length > 0
@@ -110,15 +130,20 @@ export function QuestionSection({
                 type="button"
                 role="tab"
                 aria-selected={isActive}
-                className={isActive ? 'hw-question-tab is-active' : 'hw-question-tab'}
+                className={cx('hw-question-tab', isActive && 'is-active')}
+                data-testid="hw-question-tab"
                 disabled={!hydrated || closing}
                 onClick={() => onSelectQuestion(item.questionKey)}
               >
-                <span className="hw-question-tab-label">第 {item.questionIndex} 题</span>
-                <span className="hw-question-tab-badges">
-                  {hasFilled ? <span className="hw-q-pill-tag is-filled">已填</span> : null}
+                <span className={cx('hw-question-tab-label')}>第 {item.questionIndex} 题</span>
+                <span className={cx('hw-question-tab-badges')}>
+                  {hasFilled ? (
+                    <span className={cx('hw-q-pill-tag', 'is-filled')}>已填</span>
+                  ) : null}
                   {item.files.length > 0 ? (
-                    <span className="hw-q-pill-tag is-files">{item.files.length} 附件</span>
+                    <span className={cx('hw-q-pill-tag', 'is-files')}>
+                      {item.files.length} 附件
+                    </span>
                   ) : null}
                 </span>
               </button>
@@ -129,7 +154,7 @@ export function QuestionSection({
 
       {/* Objective Questions Summary */}
       {probe && probe.objectiveQuestionCount > 0 ? (
-        <div className="hw-objective-hint">
+        <div className={cx('hw-objective-hint')} data-testid="hw-objective-hint">
           <Info size={13} aria-hidden="true" />
           <span>
             另含 <strong>{probe.objectiveQuestionCount}</strong>{' '}
@@ -140,12 +165,12 @@ export function QuestionSection({
 
       {/* Carryover Quick Move/Copy for Multi-Question Probed Drafts */}
       {showCarryoverBar && activeProbedQuestion ? (
-        <div className="hw-carryover-bar">
+        <div className={cx('hw-carryover-bar')} data-testid="hw-carryover-bar">
           <span>
             读取题目之前编写的默认草稿已保留在第 1 题，可一键移入第{' '}
             {activeProbedQuestion.questionIndex} 题：
           </span>
-          <div className="hw-carryover-actions">
+          <div className={cx('hw-carryover-actions')}>
             <Button
               variant="secondary"
               size="sm"
@@ -164,7 +189,7 @@ export function QuestionSection({
             </Button>
             <button
               type="button"
-              className="hw-icon-dismiss"
+              className={cx('hw-icon-dismiss')}
               aria-label="关闭草稿转移提示"
               onClick={onDismissCarryover}
             >
@@ -176,28 +201,30 @@ export function QuestionSection({
 
       {/* Per-Question Prompt Card */}
       {activeProbedQuestion ? (
-        <section className="hw-prompt-card" aria-label="题目要求">
-          <div className="hw-card-head">
-            <div className="hw-card-head-left">
-              <span className="hw-card-title">第 {activeProbedQuestion.questionIndex} 题</span>
+        <section className={cx('hw-prompt-card')} aria-label="题目要求">
+          <div className={cx('hw-card-head')}>
+            <div className={cx('hw-card-head-left')}>
+              <span className={cx('hw-card-title')}>
+                第 {activeProbedQuestion.questionIndex} 题
+              </span>
               <Badge tone="info">{activeProbedQuestion.typeLabel || '主观题'}</Badge>
             </div>
             {!activeProbedQuestion.hasFileUploader ? (
               <Badge tone="neutral">仅支持正文作答</Badge>
             ) : null}
           </div>
-          <div className="hw-prompt-body">
+          <div className={cx('hw-prompt-body')}>
             {promptLines.length > 0 ? (
               promptLines.map((line, index) => (
                 <p
                   key={`prompt-line-${index}`}
-                  className={line.startsWith('•') ? 'hw-prompt-line is-bullet' : 'hw-prompt-line'}
+                  className={cx('hw-prompt-line', line.startsWith('•') && 'is-bullet')}
                 >
                   {line}
                 </p>
               ))
             ) : (
-              <p className="hw-prompt-empty">
+              <p className={cx('hw-prompt-empty')}>
                 {platformName}页面未提供可解析的纯文本题干，可对照原页面或模板进行作答。
               </p>
             )}
@@ -207,10 +234,13 @@ export function QuestionSection({
 
       {/* Existing Template / Cloud Draft Card */}
       {showTemplateCard && activeProbedQuestion ? (
-        <section className="hw-template-card" aria-label={`${platformName}已有模板与云端草稿`}>
-          <div className="hw-card-head">
-            <div className="hw-card-head-left">
-              <span className="hw-card-title">{platformName}答题框已有内容 / 模板</span>
+        <section
+          className={cx('hw-template-card')}
+          aria-label={`${platformName}已有模板与云端草稿`}
+        >
+          <div className={cx('hw-card-head')}>
+            <div className={cx('hw-card-head-left')}>
+              <span className={cx('hw-card-title')}>{platformName}答题框已有内容 / 模板</span>
             </div>
             <Button
               variant="secondary"
@@ -222,19 +252,24 @@ export function QuestionSection({
             </Button>
           </div>
 
-          <div className="hw-template-body">
+          <div className={cx('hw-template-body')}>
             {activeProbedQuestion.existingContentText.trim() ? (
-              <pre className="hw-template-pre">{activeProbedQuestion.existingContentText}</pre>
+              <pre className={cx('hw-template-pre')} data-testid="hw-template-pre">
+                {activeProbedQuestion.existingContentText}
+              </pre>
             ) : (
-              <p className="hw-template-empty">
+              <p className={cx('hw-template-empty')}>
                 {platformName}原答题框包含富文本/图片或附件内容，建议核对后再选择写入方式。
               </p>
             )}
 
             {activeProbedQuestion.existingAttachments.length > 0 ? (
-              <div className="hw-cloud-attachments">
+              <div className={cx('hw-cloud-attachments')}>
                 {activeProbedQuestion.existingAttachments.map((att, idx) => (
-                  <span key={`cloud-att-${att.objectId ?? idx}`} className="hw-cloud-att-pill">
+                  <span
+                    key={`cloud-att-${att.objectId ?? idx}`}
+                    className={cx('hw-cloud-att-pill')}
+                  >
                     <Paperclip size={11} aria-hidden="true" />
                     云端已有附件：{att.name}
                     {att.size ? ` (${att.size})` : ''}
@@ -244,14 +279,14 @@ export function QuestionSection({
             ) : null}
           </div>
 
-          <div className="hw-template-mode-row">
-            <span className="hw-template-mode-label">正文写入方式</span>
-            <div className="hw-mode-switch" role="radiogroup" aria-label="正文写入方式">
+          <div className={cx('hw-template-mode-row')} data-testid="hw-template-mode-row">
+            <span className={cx('hw-template-mode-label')}>正文写入方式</span>
+            <div className={cx('hw-mode-switch')} role="radiogroup" aria-label="正文写入方式">
               <button
                 type="button"
                 role="radio"
                 aria-checked={activeAnswer.writeMode === 'append'}
-                className={activeAnswer.writeMode === 'append' ? 'active' : ''}
+                className={cx(activeAnswer.writeMode === 'append' && 'active')}
                 disabled={actionsDisabled}
                 onClick={() => onWriteModeChange('append')}
               >
@@ -261,7 +296,7 @@ export function QuestionSection({
                 type="button"
                 role="radio"
                 aria-checked={activeAnswer.writeMode === 'replace'}
-                className={activeAnswer.writeMode === 'replace' ? 'active' : ''}
+                className={cx(activeAnswer.writeMode === 'replace' && 'active')}
                 disabled={actionsDisabled}
                 onClick={() => onWriteModeChange('replace')}
               >

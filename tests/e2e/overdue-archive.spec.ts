@@ -141,7 +141,7 @@ test.describe.serial('已截止逾期学习通作业归档与恢复', () => {
     // 归档后应立即切换为只读归档态（隐藏提交区，入口变为“查看作业”，支持恢复）
     await modal.getByRole('button', { name: '已截止 · 移出待交' }).click()
     await expect(modal.getByRole('button', { name: '恢复到待交' })).toBeVisible()
-    await expect(modal.locator('.hw-stage-entry-card')).toHaveCount(0)
+    await expect(modal.locator('[data-testid="hw-stage-entry-card"]')).toHaveCount(0)
     await expect(modal.getByRole('button', { name: '查看作业' })).toBeVisible()
 
     // 关闭弹窗：今天页面待交列表清空，顶部作业角标消失

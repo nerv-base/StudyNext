@@ -1,7 +1,11 @@
 import type { JSX } from 'react'
 import { Loader2, RotateCcw, UploadCloud } from 'lucide-react'
 import type { HomeworkStageProgressEvent } from '@shared/types'
+import { createModuleCx } from '../../lib/css-modules'
 import { Button } from '../../ui/primitives'
+import badgesStyles from './HomeworkBadges.module.css'
+
+const cx = createModuleCx(badgesStyles)
 
 export interface StageProgressFooterProps {
   busy: boolean
@@ -68,11 +72,15 @@ export function StageProgressFooter({
   return (
     <>
       {busy ? (
-        <div className="hw-progress-strip hw-progress-bar" role="status" aria-live="polite">
+        <div
+          className={cx('hw-progress-strip', 'hw-progress-bar')}
+          role="status"
+          aria-live="polite"
+        >
           <Loader2 size={14} className="spin" aria-hidden="true" />
-          <span className="hw-progress-text">{progressText}</span>
+          <span className={cx('hw-progress-text')}>{progressText}</span>
           {progress?.fileTotal && progress.fileTotal > 0 ? (
-            <span className="hw-progress-file-pill">
+            <span className={cx('hw-progress-file-pill')}>
               附件 {progress.fileIndex ?? 0}/{progress.fileTotal}
               {progress.currentFile ? ` · ${progress.currentFile}` : ''}
             </span>
@@ -80,9 +88,9 @@ export function StageProgressFooter({
         </div>
       ) : null}
 
-      <div className="hw-footer-row">
-        <div className="hw-footer-left">
-          <label className="hw-autosave-check">
+      <div className={cx('hw-footer-row')}>
+        <div className={cx('hw-footer-left')}>
+          <label className={cx('hw-autosave-check')}>
             <input
               type="checkbox"
               checked={autoSaveCloudDraft}
@@ -92,18 +100,18 @@ export function StageProgressFooter({
             <span>上传完成后自动点击一次「暂时保存」（推荐）</span>
           </label>
           {savingLocal || savedHint ? (
-            <span className="hw-saved-hint" aria-live="polite">
+            <span className={cx('hw-saved-hint')} aria-live="polite" data-testid="hw-saved-hint">
               {savingLocal ? '正在保存本地草稿…' : savedHint}
             </span>
           ) : null}
         </div>
 
-        <div className="hw-footer-actions">
+        <div className={cx('hw-footer-actions')}>
           {/* 破坏性操作：克制的中性文字，仅 hover / focus 时才浮现危险色。 */}
           <Button
             variant="ghost"
             size="sm"
-            className="hw-clear-btn"
+            className={cx('hw-clear-btn')}
             onClick={onClearQuestion}
             disabled={actionDisabled}
           >
@@ -113,7 +121,7 @@ export function StageProgressFooter({
             <Button
               variant="ghost"
               size="sm"
-              className="hw-clear-btn"
+              className={cx('hw-clear-btn')}
               onClick={onClearDraft}
               disabled={actionDisabled}
             >
@@ -125,7 +133,7 @@ export function StageProgressFooter({
             <Button
               variant="ghost"
               size="sm"
-              className="hw-undo-btn"
+              className={cx('hw-undo-btn')}
               onClick={onUndoClear}
               disabled={actionDisabled}
             >

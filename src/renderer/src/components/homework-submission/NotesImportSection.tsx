@@ -4,7 +4,13 @@ import { ChevronDown, NotebookPen, X } from 'lucide-react'
 import { STUDY_NOTE_KIND_LABEL } from '@shared/notes'
 import type { StudyNote } from '@shared/types'
 import { relativeTime } from '../../lib/format'
+import { createModuleCx } from '../../lib/css-modules'
 import { Button } from '../../ui/primitives'
+import badgesStyles from './HomeworkBadges.module.css'
+import editorStyles from './HomeworkEditorAttach.module.css'
+import shellStyles from './HomeworkShell.module.css'
+
+const cx = createModuleCx(shellStyles, editorStyles, badgesStyles)
 
 export interface PendingImportNoteBannerProps {
   pendingImportNote: StudyNote | null
@@ -22,15 +28,15 @@ export function PendingImportNoteBanner({
   if (!pendingImportNote) return null
 
   return (
-    <div className="hw-import-banner" role="region" aria-label="关联笔记导入提示">
-      <div className="hw-import-banner-copy">
+    <div className={cx('hw-import-banner')} role="region" aria-label="关联笔记导入提示">
+      <div className={cx('hw-import-banner-copy')}>
         <NotebookPen size={14} aria-hidden="true" />
         <span>
           已带入关联笔记《<strong>{pendingImportNote.title || '未命名笔记'}</strong>
           》，当前草稿已有内容，点击覆盖或追加：
         </span>
       </div>
-      <div className="hw-import-banner-actions">
+      <div className={cx('hw-import-banner-actions')}>
         <Button variant="secondary" size="sm" disabled={disabled} onClick={() => onApply('append')}>
           追加到末尾
         </Button>
@@ -39,7 +45,7 @@ export function PendingImportNoteBanner({
         </Button>
         <button
           type="button"
-          className="hw-icon-dismiss"
+          className={cx('hw-icon-dismiss')}
           aria-label="忽略导入提示"
           onClick={onDismiss}
         >
@@ -95,7 +101,7 @@ export function NotesImportPicker({
   if (linkedNotes.length === 0) return null
 
   return (
-    <div className="hw-note-picker" ref={noteMenuRef}>
+    <div className={cx('hw-note-picker')} ref={noteMenuRef}>
       <Button
         variant="secondary"
         size="sm"
@@ -109,32 +115,32 @@ export function NotesImportPicker({
       </Button>
 
       {open ? (
-        <div className="hw-note-popover" role="menu" aria-label="选择要导入的关联笔记">
-          <div className="hw-note-popover-head">
+        <div className={cx('hw-note-popover')} role="menu" aria-label="选择要导入的关联笔记">
+          <div className={cx('hw-note-popover-head')}>
             选择笔记导入到当前作答（共 {linkedNotes.length} 篇）
           </div>
-          <div className="hw-note-popover-list">
+          <div className={cx('hw-note-popover-list')}>
             {linkedNotes.map((note) => (
-              <div key={note.id} className="hw-note-popover-item">
-                <div className="hw-note-popover-info">
-                  <span className="hw-note-popover-title">{note.title || '未命名笔记'}</span>
-                  <span className="hw-note-popover-meta">
+              <div key={note.id} className={cx('hw-note-popover-item')}>
+                <div className={cx('hw-note-popover-info')}>
+                  <span className={cx('hw-note-popover-title')}>{note.title || '未命名笔记'}</span>
+                  <span className={cx('hw-note-popover-meta')}>
                     {STUDY_NOTE_KIND_LABEL[note.kind]} · {relativeTime(note.updatedAt)}
                   </span>
                 </div>
-                <div className="hw-note-popover-ops">
+                <div className={cx('hw-note-popover-ops')}>
                   {editorHasText ? (
                     <>
                       <button
                         type="button"
-                        className="hw-note-op-btn"
+                        className={cx('hw-note-op-btn')}
                         onClick={() => onApplyNote(note, 'append')}
                       >
                         追加
                       </button>
                       <button
                         type="button"
-                        className="hw-note-op-btn is-primary"
+                        className={cx('hw-note-op-btn', 'is-primary')}
                         onClick={() => onApplyNote(note, 'replace')}
                       >
                         覆盖
@@ -143,7 +149,7 @@ export function NotesImportPicker({
                   ) : (
                     <button
                       type="button"
-                      className="hw-note-op-btn is-primary"
+                      className={cx('hw-note-op-btn', 'is-primary')}
                       onClick={() => onApplyNote(note, 'replace')}
                     >
                       导入

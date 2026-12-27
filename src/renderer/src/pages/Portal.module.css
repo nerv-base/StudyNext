@@ -1,0 +1,136 @@
+.portal-staged-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  padding: 8px 16px;
+  font-size: 12px;
+  line-height: 1.45;
+  flex-shrink: 0;
+  background: var(--ds-success-soft, rgba(16, 185, 129, 0.12));
+  border-bottom: 1px solid var(--ds-success-border, rgba(16, 185, 129, 0.3));
+  color: var(--ds-success);
+}
+
+.portal-staged-banner-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 320px;
+  color: var(--ds-text);
+}
+
+.portal-staged-banner-main svg {
+  color: var(--ds-success);
+  flex-shrink: 0;
+}
+
+.portal-staged-banner-main strong {
+  color: var(--ds-success);
+  font-weight: 640;
+}
+
+.portal-staged-banner.is-warning {
+  background: var(--ds-warning-soft);
+  border-bottom-color: var(--ds-warning-border);
+  color: var(--ds-warning);
+}
+
+.portal-staged-banner.is-warning .portal-staged-banner-main svg,
+.portal-staged-banner.is-warning .portal-staged-banner-main strong,
+.portal-staged-banner.is-warning .portal-staged-banner-close {
+  color: var(--ds-warning);
+}
+
+.portal-staged-banner.is-warning .portal-staged-banner-close:hover {
+  background: color-mix(in srgb, var(--ds-warning) 14%, transparent);
+  border-color: var(--ds-warning-border);
+}
+
+.portal-staged-banner-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 100%;
+  min-width: 0;
+  padding-top: 6px;
+  border-top: 1px dashed var(--ds-warning-border);
+  color: var(--ds-text-secondary);
+}
+
+.portal-staged-banner-failures {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.portal-staged-banner-failures li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.portal-staged-banner-file {
+  font-size: 11.5px;
+  font-weight: 620;
+  color: var(--ds-text);
+  overflow-wrap: anywhere;
+}
+
+.portal-staged-banner-reason {
+  font-size: 11.5px;
+  color: var(--ds-warning);
+  overflow-wrap: anywhere;
+}
+
+.portal-staged-banner-warnings {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11.5px;
+  color: var(--ds-text-muted);
+}
+
+.portal-staged-banner-warnings span {
+  overflow-wrap: anywhere;
+}
+
+.portal-staged-banner-close {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: var(--ds-radius-xs);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ds-success);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color var(--ds-duration-fast) var(--ds-ease-standard),
+    border-color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.portal-staged-banner-close:hover {
+  background: color-mix(in srgb, var(--ds-success) 14%, transparent);
+  border-color: var(--ds-success-border, rgba(16, 185, 129, 0.3));
+}
+
+.portal-staged-banner-close:focus-visible {
+  outline: 0;
+  box-shadow: var(--ds-focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-staged-banner-close {
+    transition: none;
+  }
+}

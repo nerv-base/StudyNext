@@ -18,8 +18,14 @@ import type {
   HomeworkStageReviewReason
 } from '@shared/types'
 import { formatDueAt, relativeTime } from '../../lib/format'
+import { createModuleCx } from '../../lib/css-modules'
 import { Badge, Button } from '../../ui/primitives'
+import badgesStyles from './HomeworkBadges.module.css'
+import probeStyles from './HomeworkProbeQuestion.module.css'
 import type { StageFailureDetails } from './reconcile'
+import shellStyles from './HomeworkShell.module.css'
+
+const cx = createModuleCx(shellStyles, probeStyles, badgesStyles)
 
 export interface WorkbenchTopBarProps {
   taskTitle: string
@@ -58,33 +64,33 @@ export function WorkbenchTopBar({
   return (
     <>
       {!hydrated && !loadError ? (
-        <div className="hw-loading-strip" role="status" aria-live="polite">
+        <div className={cx('hw-loading-strip')} role="status" aria-live="polite">
           <Loader2 size={14} className="spin" aria-hidden="true" />
           <span>正在恢复本地草稿、附件与题目状态，恢复完成前暂不可编辑…</span>
         </div>
       ) : null}
 
       {loadError ? (
-        <div className="hw-inline-error" role="alert">
-          <div className="hw-inline-error-head">
+        <div className={cx('hw-inline-error')} role="alert">
+          <div className={cx('hw-inline-error-head')}>
             <AlertTriangle size={15} aria-hidden="true" />
             <strong>本地草稿读取失败，已锁定编辑</strong>
             <Button variant="secondary" size="sm" onClick={onReloadDraft}>
               <RefreshCw size={12} aria-hidden="true" /> 重新加载草稿
             </Button>
           </div>
-          <p className="hw-inline-error-message">{loadError}</p>
-          <p className="hw-inline-error-message">
+          <p className={cx('hw-inline-error-message')}>{loadError}</p>
+          <p className={cx('hw-inline-error-message')}>
             为避免用空白草稿覆盖数据库中已保存的真实内容，恢复成功前不会启用编辑与上传；请点击「重新加载草稿」重试。
           </p>
         </div>
       ) : null}
 
       {/* Top Summary Bar */}
-      <section className="hw-workbench-head" aria-label="作业概要">
-        <div className="hw-workbench-meta">
-          <h3 className="hw-task-title">{taskTitle}</h3>
-          <div className="hw-task-chips">
+      <section className={cx('hw-workbench-head')} aria-label="作业概要">
+        <div className={cx('hw-workbench-meta')}>
+          <h3 className={cx('hw-task-title')}>{taskTitle}</h3>
+          <div className={cx('hw-task-chips')}>
             <Badge tone="neutral">
               {course
                 ? course.className
@@ -92,14 +98,14 @@ export function WorkbenchTopBar({
                   : course.name
                 : '未关联课程'}
             </Badge>
-            <span className="hw-meta-pill">
+            <span className={cx('hw-meta-pill')}>
               <Clock size={12} aria-hidden="true" />
               {dueLabel
                 ? `截止 ${dueLabel}${remainingLabel ? ` · ${remainingLabel}` : ''}`
                 : '截止时间待确认'}
             </span>
             {totalStagedFiles > 0 ? (
-              <span className="hw-meta-pill">
+              <span className={cx('hw-meta-pill')}>
                 <Paperclip size={12} aria-hidden="true" />
                 已添加 {totalStagedFiles} 个附件
               </span>
@@ -113,7 +119,7 @@ export function WorkbenchTopBar({
           </div>
         </div>
 
-        <div className="hw-workbench-head-actions">
+        <div className={cx('hw-workbench-head-actions')}>
           <Button variant="secondary" size="sm" onClick={onProbePage} disabled={busy || !hydrated}>
             {probing ? (
               <Loader2 size={13} className="spin" aria-hidden="true" />
@@ -157,13 +163,15 @@ export function ProbeBanner({
     <>
       {/* Review Banner */}
       {reviewReasons.length > 0 ? (
-        <div className="hw-review-banner" role="alert">
-          <div className="hw-review-banner-icon" aria-hidden="true">
+        <div className={cx('hw-review-banner')} role="alert" data-testid="hw-review-banner">
+          <div className={cx('hw-review-banner-icon')} aria-hidden="true">
             <AlertTriangle size={16} />
           </div>
-          <div className="hw-review-banner-body">
-            <div className="hw-review-banner-title">上传前请先核对{platformName}题目与模板</div>
-            <ul className="hw-review-banner-list">
+          <div className={cx('hw-review-banner-body')}>
+            <div className={cx('hw-review-banner-title')}>
+              上传前请先核对{platformName}题目与模板
+            </div>
+            <ul className={cx('hw-review-banner-list')}>
               {reviewReasons.includes('multiple_questions') ? (
                 <li>
                   检测到该作业共有 {probe?.questions.length ?? 0}{' '}
@@ -182,9 +190,9 @@ export function ProbeBanner({
               ) : null}
             </ul>
             {probe && probe.warnings.length > 0 ? (
-              <div className="hw-review-warnings">
+              <div className={cx('hw-review-warnings')}>
                 {probe.warnings.map((warning, idx) => (
-                  <span key={`probe-warn-${idx}`} className="hw-review-warning-item">
+                  <span key={`probe-warn-${idx}`} className={cx('hw-review-warning-item')}>
                     · {warning}
                   </span>
                 ))}
@@ -196,32 +204,32 @@ export function ProbeBanner({
 
       {/* Staging Failure Details (kept open so the user can retry) */}
       {stageError ? (
-        <div className="hw-inline-error" role="alert">
-          <div className="hw-inline-error-head">
+        <div className={cx('hw-inline-error')} role="alert">
+          <div className={cx('hw-inline-error-head')}>
             <AlertTriangle size={15} aria-hidden="true" />
             <strong>本次上传未完成，可修正后重试</strong>
             <button
               type="button"
-              className="hw-icon-dismiss"
+              className={cx('hw-icon-dismiss')}
               aria-label="关闭失败详情"
               onClick={onDismissStageError}
             >
               <X size={14} />
             </button>
           </div>
-          <p className="hw-inline-error-message">{stageError.message}</p>
+          <p className={cx('hw-inline-error-message')}>{stageError.message}</p>
           {stageError.failedFiles.length > 0 ? (
-            <ul className="hw-inline-error-list">
+            <ul className={cx('hw-inline-error-list')}>
               {stageError.failedFiles.map((file, idx) => (
                 <li key={`stage-failed-${idx}-${file.name}`}>
-                  <span className="hw-inline-error-file">{file.name}</span>
-                  <span className="hw-inline-error-reason">{file.reason}</span>
+                  <span className={cx('hw-inline-error-file')}>{file.name}</span>
+                  <span className={cx('hw-inline-error-reason')}>{file.reason}</span>
                 </li>
               ))}
             </ul>
           ) : null}
           {stageError.warnings.length > 0 ? (
-            <div className="hw-inline-error-warnings">
+            <div className={cx('hw-inline-error-warnings')}>
               {stageError.warnings.map((warning, idx) => (
                 <span key={`stage-warn-${idx}`}>· {warning}</span>
               ))}
@@ -232,35 +240,35 @@ export function ProbeBanner({
 
       {/* Preserved drafts that no longer match a probed question */}
       {unmatchedAnswers.length > 0 ? (
-        <section className="hw-unmatched-banner" aria-label="保留的未匹配草稿">
-          <div className="hw-unmatched-head">
+        <section className={cx('hw-unmatched-banner')} aria-label="保留的未匹配草稿">
+          <div className={cx('hw-unmatched-head')}>
             <AlertTriangle size={15} aria-hidden="true" />
-            <div className="hw-unmatched-head-copy">
+            <div className={cx('hw-unmatched-head-copy')}>
               <strong>检测到 {unmatchedAnswers.length} 条未匹配到当前题号的本地草稿</strong>
               <span>
                 已完整保留正文与附件，不会自动删除或写入{platformName}；请合并到当前题或手动忽略。
               </span>
             </div>
           </div>
-          <ul className="hw-unmatched-list">
+          <ul className={cx('hw-unmatched-list')}>
             {unmatchedAnswers.map((entry) => {
               const snippet = entry.contentMarkdown.trim()
               return (
-                <li key={`unmatched-${entry.questionKey}`} className="hw-unmatched-item">
-                  <div className="hw-unmatched-info">
-                    <span className="hw-unmatched-label">
+                <li key={`unmatched-${entry.questionKey}`} className={cx('hw-unmatched-item')}>
+                  <div className={cx('hw-unmatched-info')}>
+                    <span className={cx('hw-unmatched-label')}>
                       {entry.questionKey === DEFAULT_HOMEWORK_QUESTION_KEY
                         ? '原默认草稿'
                         : `原第 ${entry.questionIndex} 题`}
                       {entry.files.length > 0 ? ` · ${entry.files.length} 个附件` : ''}
                     </span>
-                    <span className="hw-unmatched-snippet">
+                    <span className={cx('hw-unmatched-snippet')}>
                       {snippet
                         ? `${snippet.slice(0, 120)}${snippet.length > 120 ? '…' : ''}`
                         : '（仅包含本地附件）'}
                     </span>
                   </div>
-                  <div className="hw-unmatched-actions">
+                  <div className={cx('hw-unmatched-actions')}>
                     <Button
                       variant="secondary"
                       size="sm"

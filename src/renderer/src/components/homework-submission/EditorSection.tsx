@@ -1,9 +1,14 @@
 import type { JSX } from 'react'
 import { Eye, Pencil } from 'lucide-react'
 import type { StudyNote } from '@shared/types'
+import { createModuleCx } from '../../lib/css-modules'
 import { MarkdownView } from '../MarkdownView'
+import badgesStyles from './HomeworkBadges.module.css'
+import editorStyles from './HomeworkEditorAttach.module.css'
 import { NotesImportPicker } from './NotesImportSection'
 import { MAX_HOMEWORK_CONTENT_LENGTH } from './reconcile'
+
+const cx = createModuleCx(editorStyles, badgesStyles)
 
 export interface EditorSectionProps {
   contentMarkdown: string
@@ -35,16 +40,18 @@ export function EditorSection({
   onExternalLinkError
 }: EditorSectionProps): JSX.Element {
   return (
-    <section className="hw-editor-card" aria-label="本地作答编辑区">
-      <div className="hw-editor-bar">
-        <div className="hw-editor-bar-left">
-          <span className="hw-card-title">作答正文（支持 Markdown，上传时自动转为干净排版）</span>
-          <span className="hw-char-count">
+    <section className={cx('hw-editor-card')} aria-label="本地作答编辑区">
+      <div className={cx('hw-editor-bar')}>
+        <div className={cx('hw-editor-bar-left')}>
+          <span className={cx('hw-card-title')}>
+            作答正文（支持 Markdown，上传时自动转为干净排版）
+          </span>
+          <span className={cx('hw-char-count')}>
             {contentMarkdown.length} / {MAX_HOMEWORK_CONTENT_LENGTH} 字
           </span>
         </div>
 
-        <div className="hw-editor-bar-right">
+        <div className={cx('hw-editor-bar-right')}>
           <NotesImportPicker
             linkedNotes={linkedNotes}
             editorHasText={contentMarkdown.trim().length > 0}
@@ -54,12 +61,12 @@ export function EditorSection({
             onApplyNote={onApplyNote}
           />
 
-          <div className="hw-mode-switch" role="tablist" aria-label="编辑与预览切换">
+          <div className={cx('hw-mode-switch')} role="tablist" aria-label="编辑与预览切换">
             <button
               type="button"
               role="tab"
               aria-selected={editorView === 'edit'}
-              className={editorView === 'edit' ? 'active' : ''}
+              className={cx(editorView === 'edit' && 'active')}
               onClick={() => onEditorViewChange('edit')}
             >
               <Pencil size={11} aria-hidden="true" /> 编辑
@@ -68,7 +75,7 @@ export function EditorSection({
               type="button"
               role="tab"
               aria-selected={editorView === 'preview'}
-              className={editorView === 'preview' ? 'active' : ''}
+              className={cx(editorView === 'preview' && 'active')}
               onClick={() => onEditorViewChange('preview')}
             >
               <Eye size={11} aria-hidden="true" /> 预览
@@ -79,7 +86,8 @@ export function EditorSection({
 
       {editorView === 'edit' ? (
         <textarea
-          className="hw-textarea"
+          className={cx('hw-textarea')}
+          data-testid="hw-textarea"
           value={contentMarkdown}
           readOnly={readOnly}
           disabled={busy || !hydrated}
@@ -92,7 +100,7 @@ export function EditorSection({
           onChange={(event) => onContentChange(event.target.value)}
         />
       ) : (
-        <div className="hw-preview-box">
+        <div className={cx('hw-preview-box')}>
           <MarkdownView
             content={contentMarkdown}
             readOnly

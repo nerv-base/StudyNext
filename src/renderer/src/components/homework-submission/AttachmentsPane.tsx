@@ -6,7 +6,13 @@ import {
   MAX_HOMEWORK_FILES_PER_QUESTION
 } from '@shared/homework-submission'
 import type { HomeworkDraftLocalFile } from '@shared/types'
+import { createModuleCx } from '../../lib/css-modules'
 import { Badge, Button } from '../../ui/primitives'
+import badgesStyles from './HomeworkBadges.module.css'
+import attachStyles from './HomeworkEditorAttach.module.css'
+import probeStyles from './HomeworkProbeQuestion.module.css'
+
+const cx = createModuleCx(attachStyles, badgesStyles, probeStyles)
 
 export interface AttachmentsPaneProps {
   files: HomeworkDraftLocalFile[]
@@ -48,12 +54,12 @@ export function AttachmentsPane({
   }
 
   return (
-    <section className="hw-files-card" aria-label="待交本地附件">
-      <div className="hw-card-head">
-        <div className="hw-card-head-left">
+    <section className={cx('hw-files-card')} aria-label="待交本地附件">
+      <div className={cx('hw-card-head')}>
+        <div className={cx('hw-card-head-left')}>
           <Paperclip size={13} aria-hidden="true" />
-          <span className="hw-card-title">待上传到本地提交区的附件</span>
-          <span className="hw-count-pill">
+          <span className={cx('hw-card-title')}>待上传到本地提交区的附件</span>
+          <span className={cx('hw-count-pill')}>
             {files.length} / {MAX_HOMEWORK_FILES_PER_QUESTION}
           </span>
         </div>
@@ -68,27 +74,21 @@ export function AttachmentsPane({
       </div>
 
       {showNoFileUploaderNotice ? (
-        <div className="hw-inline-info">
+        <div className={cx('hw-inline-info')}>
           <Info size={13} aria-hidden="true" />
           <span>学习通本题未检测到附件上传框，上传时仅填入正文。</span>
         </div>
       ) : null}
 
       <div
-        className={[
-          'hw-dropzone',
-          dragActive ? 'is-drag-active' : '',
-          disabled ? 'is-disabled' : ''
-        ]
-          .filter(Boolean)
-          .join(' ')}
+        className={cx('hw-dropzone', dragActive && 'is-drag-active', disabled && 'is-disabled')}
         onDragOver={handleDragOver}
         onDragEnter={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
       >
         <UploadCloud size={18} aria-hidden="true" />
-        <div className="hw-dropzone-copy">
+        <div className={cx('hw-dropzone-copy')}>
           <strong>将本地作业文件拖拽到此处</strong>
           <span>
             或点击右上角「选择本地文件」，单文件上限{' '}
@@ -99,31 +99,39 @@ export function AttachmentsPane({
       </div>
 
       {files.length > 0 ? (
-        <ul className="hw-file-list">
+        <ul className={cx('hw-file-list')}>
           {files.map((file) => {
             const missing = file.exists === false
             return (
-              <li key={file.id} className={missing ? 'hw-file-row is-missing' : 'hw-file-row'}>
-                <span className="hw-file-icon" aria-hidden="true">
+              <li
+                key={file.id}
+                className={cx('hw-file-row', missing && 'is-missing')}
+                data-testid="hw-file-row"
+              >
+                <span className={cx('hw-file-icon')} aria-hidden="true">
                   <FileText size={14} />
                 </span>
-                <div className="hw-file-main">
-                  <div className="hw-file-name-row">
-                    <span className="hw-file-name" title={file.filePath}>
+                <div className={cx('hw-file-main')}>
+                  <div className={cx('hw-file-name-row')}>
+                    <span
+                      className={cx('hw-file-name')}
+                      title={file.filePath}
+                      data-testid="hw-file-name"
+                    >
                       {file.name}
                     </span>
                     {missing ? <Badge tone="danger">文件已移动或删除</Badge> : null}
                   </div>
-                  <div className="hw-file-meta">
+                  <div className={cx('hw-file-meta')}>
                     <span>{formatAttachmentBytes(file.sizeBytes)}</span>
-                    <span className="hw-file-path" title={file.filePath}>
+                    <span className={cx('hw-file-path')} title={file.filePath}>
                       {file.filePath}
                     </span>
                   </div>
                 </div>
                 <button
                   type="button"
-                  className="hw-file-remove"
+                  className={cx('hw-file-remove')}
                   disabled={disabled}
                   aria-label={`移除附件 ${file.name}`}
                   title="移除附件"

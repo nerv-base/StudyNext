@@ -53,11 +53,12 @@ import { Badge, Button } from '../ui/primitives'
 import { platformStatusTone, scoreTone } from '../ui/status'
 import { useMinuteClock } from '../hooks/useMinuteClock'
 import { getStudyNextApi } from '@renderer/api/client'
+import homeworkShellStyles from './homework-submission/HomeworkShell.module.css'
 import cardStyles from './notebook/NotebookCards.module.css'
 
 import { READ_ONLY_WORKSPACE_HINT, type WorkspaceCapabilities } from '../lib/workspace-capabilities'
 
-const cardCx = createModuleCx(cardStyles)
+const cardCx = createModuleCx(cardStyles, homeworkShellStyles)
 
 interface TaskDetailProps {
   task: Task
@@ -596,13 +597,17 @@ export function TaskDetail({
         ) : null}
 
         {showActionStage && onOpenSubmissionWorkbench ? (
-          <section className="hw-stage-entry-card" aria-label="作业提交准备">
-            <div className="hw-stage-entry-main">
-              <span className="hw-stage-entry-icon" aria-hidden="true">
+          <section
+            className={cardCx('hw-stage-entry-card')}
+            aria-label="作业提交准备"
+            data-testid="hw-stage-entry-card"
+          >
+            <div className={cardCx('hw-stage-entry-main')}>
+              <span className={cardCx('hw-stage-entry-icon')} aria-hidden="true">
                 <UploadCloud size={18} />
               </span>
-              <div className="hw-stage-entry-copy">
-                <div className="hw-stage-entry-badges">
+              <div className={cardCx('hw-stage-entry-copy')}>
+                <div className={cardCx('hw-stage-entry-badges')}>
                   <strong>本地草稿与一键上传提交区</strong>
                   {hasDraft ? (
                     <Badge tone="info">
@@ -620,7 +625,7 @@ export function TaskDetail({
                 </span>
               </div>
             </div>
-            <div className="hw-stage-entry-action">
+            <div className={cardCx('hw-stage-entry-action')}>
               <Button
                 variant="primary"
                 size="sm"

@@ -9,6 +9,9 @@ interface ModalProps {
   subtitle?: string
   wide?: boolean
   frameless?: boolean
+  className?: string
+  bodyClassName?: string
+  footerClassName?: string
   closeOnEscape?: boolean
   dismissible?: boolean
   initialFocus?: RefObject<HTMLElement | null>
@@ -22,6 +25,9 @@ export function Modal({
   subtitle,
   wide = false,
   frameless = false,
+  className,
+  bodyClassName,
+  footerClassName,
   closeOnEscape = true,
   dismissible = true,
   initialFocus,
@@ -74,7 +80,8 @@ export function Modal({
         ref={sectionRef}
         className={[
           wide ? 'modal wide c3-modal' : 'modal c3-modal',
-          frameless ? styles.framelessModal : null
+          frameless ? styles.framelessModal : null,
+          className ?? null
         ]
           .filter(Boolean)
           .join(' ')}
@@ -105,10 +112,18 @@ export function Modal({
             <X size={16} />
           </button>
         </header>
-        <div className={frameless ? 'modal-body ' + styles.framelessBody : 'modal-body'}>
+        <div
+          className={['modal-body', frameless ? styles.framelessBody : null, bodyClassName ?? null]
+            .filter(Boolean)
+            .join(' ')}
+        >
           {children}
         </div>
-        {footer ? <footer className="modal-footer">{footer}</footer> : null}
+        {footer ? (
+          <footer className={['modal-footer', footerClassName ?? null].filter(Boolean).join(' ')}>
+            {footer}
+          </footer>
+        ) : null}
       </section>
     </div>,
     document.body

@@ -16,9 +16,12 @@ import type {
   Task
 } from '@shared/types'
 import { errorMessage } from '../lib/format'
+import { createModuleCx } from '../lib/css-modules'
 import { Modal } from './Modal'
 import { AttachmentsPane } from './homework-submission/AttachmentsPane'
 import { EditorSection } from './homework-submission/EditorSection'
+import homeworkBadgeStyles from './homework-submission/HomeworkBadges.module.css'
+import homeworkShellStyles from './homework-submission/HomeworkShell.module.css'
 import { PendingImportNoteBanner } from './homework-submission/NotesImportSection'
 import { ProbeBanner, WorkbenchTopBar } from './homework-submission/ProbeBanner'
 import { QuestionSection } from './homework-submission/QuestionSection'
@@ -56,6 +59,8 @@ const MODAL_SUBTITLE =
 
 const UNIPUS_MODAL_SUBTITLE =
   '在本地撰写作文/翻译等主观题草稿，一键回填到 U校园 官方作答框并回读校验，最终提交始终由你本人确认'
+
+const hwCx = createModuleCx(homeworkShellStyles, homeworkBadgeStyles)
 
 export function HomeworkSubmissionModal({
   task,
@@ -480,6 +485,9 @@ export function HomeworkSubmissionModal({
       title="作业准备与一键上传"
       subtitle={isUnipusTask ? UNIPUS_MODAL_SUBTITLE : MODAL_SUBTITLE}
       dismissible={!busy}
+      className={hwCx('hw-submission-modal')}
+      bodyClassName={hwCx('hw-submission-body')}
+      footerClassName={hwCx('hw-submission-footer')}
       onClose={() => void handleRequestClose()}
       footer={
         <StageProgressFooter
@@ -512,11 +520,12 @@ export function HomeworkSubmissionModal({
       }
     >
       <div
-        className="hw-workbench"
+        className={hwCx('hw-workbench')}
+        data-testid="hw-workbench"
         {...(course?.color ? { style: { '--hw-accent': course.color } as CSSProperties } : {})}
       >
         {isUnipusTask ? (
-          <div className="hw-unipus-notice" role="note">
+          <div className={hwCx('hw-unipus-notice')} role="note">
             <ShieldCheck size={14} aria-hidden="true" />
             <div>
               <strong>U校园 主观题草稿暂存</strong>
@@ -616,28 +625,32 @@ export function HomeworkSubmissionModal({
           onClose={() => setClearScope(null)}
           initialFocus={cancelClearRef}
           footer={
-            <div className="hw-confirm-footer">
+            <div className={hwCx('hw-confirm-footer')}>
               <button
                 type="button"
-                className="btn hw-confirm-cancel"
+                className="btn"
                 ref={cancelClearRef}
                 onClick={() => setClearScope(null)}
               >
                 取消
               </button>
-              <button type="button" className="btn danger hw-confirm-danger" onClick={confirmClear}>
+              <button
+                type="button"
+                className={`btn danger ${hwCx('hw-confirm-danger')}`}
+                onClick={confirmClear}
+              >
                 确认清空
               </button>
             </div>
           }
         >
-          <div className="hw-confirm-body">
-            <p className="hw-confirm-scope">
+          <div className={hwCx('hw-confirm-body')}>
+            <p className={hwCx('hw-confirm-scope')}>
               涉及 {affectedAnswers.length} 题 · 有正文{' '}
               {affectedAnswers.filter((answer) => answer.contentMarkdown.trim()).length} 题 ·{' '}
               {affectedAnswers.reduce((sum, answer) => sum + answer.files.length, 0)} 个附件
             </p>
-            <p className="hw-confirm-note">
+            <p className={hwCx('hw-confirm-note')}>
               仅清空本机草稿，不影响官方网页已保存内容。关闭窗口前可撤销一次。
             </p>
           </div>

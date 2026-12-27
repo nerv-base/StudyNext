@@ -1474,21 +1474,6 @@ html[data-theme] .studio-pill-nav .studio-pill-slider.is-ready ~ .studio-pill-it
   color: var(--ds-accent);
 }
 
-/* Homework staging banner — elevated tactile panel with a gentle cobalt corner wash */
-.b2-detail-body .hw-stage-entry-card {
-  padding: 15px 16px;
-  border: 1px solid var(--craft-border);
-  border-radius: 14px;
-  background:
-    radial-gradient(
-      ellipse 64% 135% at 0% 0%,
-      color-mix(in srgb, var(--ds-accent) var(--craft-focus-wash-pct), transparent),
-      transparent 70%
-    ),
-    var(--craft-surface);
-  box-shadow: var(--craft-card-shadow);
-}
-
 .modal,
 .modal:has(.b2-detail-body) {
   border-radius: 16px;
@@ -1933,7 +1918,6 @@ html[data-theme] .studio-shell .ds-settings-page .settings-section:last-child {
    -------------------------------------------------------------------------- */
 
 .modal,
-.modal:has(.hw-workbench),
 .modal:has(.b2-detail-body),
 .command-palette,
 .login-dialog,
@@ -1948,7 +1932,6 @@ html[data-theme] .studio-shell .ds-settings-page .settings-section:last-child {
 }
 
 .login-dialog-stage,
-.hw-workbench-head,
 .b2-detail-body > .b2-detail-hero,
 .b2-hero-score,
 .titlebar-zoom-stepper {
@@ -2789,171 +2772,6 @@ html[data-theme='dark'] .calendar-day.today {
 }
 
 /* --------------------------------------------------------------------------
-   19.4 Homework Submission Workbench — Apple Pages / Craft document sheet
-   -------------------------------------------------------------------------- */
-
-/* Soft radial accent wash on the top bar — 8% Light / 13% Dark, never loud. */
-.hw-workbench-head {
-  padding: 13px 15px;
-  border: 1px solid var(--craft-border);
-  border-radius: var(--craft-radius-inner);
-  background:
-    radial-gradient(
-      ellipse 72% 150% at 0% 0%,
-      color-mix(in srgb, var(--hw-accent, var(--ds-accent)) var(--craft-glow-hw), transparent),
-      transparent 72%
-    ),
-    var(--craft-surface);
-  box-shadow: var(--craft-card-shadow);
-}
-
-/* Editor mode switch + write-mode switch — Apple recessed segmented controls. */
-.hw-mode-switch {
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--craft-border);
-  border-radius: var(--craft-radius-track);
-  background: var(--craft-pill-track);
-}
-
-.hw-mode-switch button {
-  height: 24px;
-  padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: var(--craft-radius-thumb);
-  background: transparent;
-  color: var(--ds-text-secondary);
-  font-size: 11.5px;
-  font-weight: 540;
-  transition:
-    color var(--craft-motion-fast),
-    background-color var(--craft-motion-fast),
-    border-color var(--craft-motion-fast),
-    box-shadow var(--craft-motion-fast);
-}
-
-.hw-mode-switch button:hover:not(.active):not(:disabled) {
-  background: color-mix(in srgb, var(--craft-surface) 58%, transparent);
-  color: var(--ds-text);
-}
-
-.hw-mode-switch button.active {
-  border-color: var(--craft-border);
-  background: var(--craft-pill-thumb);
-  color: var(--ds-text);
-  font-weight: 620;
-  box-shadow: var(--craft-pill-thumb-shadow);
-}
-
-.hw-mode-switch button:disabled {
-  opacity: 0.5;
-}
-
-.hw-mode-switch button:focus-visible {
-  outline: 0;
-  box-shadow: var(--ds-focus-ring);
-}
-
-/* Calm paper-like editor card — crisp hairline + subtle focus ring. */
-.hw-editor-card {
-  border: 1px solid var(--craft-border);
-  border-radius: 12px;
-  background: var(--craft-surface);
-  box-shadow: var(--craft-card-shadow);
-  transition:
-    border-color var(--craft-motion-fast),
-    box-shadow var(--craft-motion-fast);
-}
-
-.hw-editor-card:focus-within {
-  border-color: color-mix(in srgb, var(--ds-accent) 42%, var(--craft-border));
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--ds-accent) 12%, transparent),
-    var(--craft-card-shadow);
-}
-
-.hw-editor-bar {
-  padding: 9px 13px;
-  border-bottom: 1px solid var(--craft-divider);
-  border-radius: 12px 12px 0 0;
-  background: color-mix(in srgb, var(--ds-surface-soft) 50%, var(--ds-surface));
-}
-
-.hw-textarea {
-  padding: 14px 15px;
-  background: transparent;
-  color: var(--ds-text);
-  font-size: 13px;
-  line-height: 1.65;
-}
-
-.hw-textarea:focus-visible {
-  box-shadow: none;
-}
-
-.hw-preview-box {
-  padding: 14px 15px;
-  background: color-mix(in srgb, var(--ds-surface-soft) 36%, var(--craft-surface));
-  line-height: 1.65;
-}
-
-/* Refined prompt quote surface. */
-.hw-prompt-card,
-.hw-template-card,
-.hw-files-card {
-  border: 1px solid var(--craft-border);
-  border-radius: 12px;
-  background: var(--craft-surface);
-  box-shadow: var(--craft-card-shadow);
-}
-
-.hw-prompt-body {
-  gap: 7px;
-  padding: 2px 4px 2px 12px;
-  border-left: 2px solid color-mix(in srgb, var(--hw-accent, var(--ds-accent)) 46%, transparent);
-  line-height: 1.65;
-}
-
-/* Frosted bottom footer dock — quiet attachment chips + auto-save caption. */
-.modal:has(.hw-workbench) .modal-footer {
-  padding: 12px 20px 14px;
-  border-top: 1px solid var(--craft-divider);
-  background: var(--craft-glass);
-  backdrop-filter: var(--craft-glass-filter);
-  -webkit-backdrop-filter: var(--craft-glass-filter);
-}
-
-.hw-file-row {
-  padding: 8px 11px;
-  border: 1px solid var(--craft-border);
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--ds-surface-soft) 46%, var(--craft-surface));
-  transition:
-    border-color var(--craft-motion-fast),
-    background-color var(--craft-motion-fast);
-}
-
-.hw-file-row:hover {
-  border-color: var(--craft-border-strong);
-  background: var(--craft-surface-hover);
-}
-
-.hw-file-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  border: 1px solid color-mix(in srgb, var(--ds-accent) 18%, var(--craft-border));
-  background: color-mix(in srgb, var(--ds-accent) 7%, var(--craft-surface));
-  color: var(--ds-accent);
-}
-
-.hw-saved-hint {
-  color: var(--ds-text-faint);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-}
-
-/* --------------------------------------------------------------------------
    19.5 Course Chapters — 4px pill progress, hairline accordion, quiet actions
    -------------------------------------------------------------------------- */
 
@@ -3202,9 +3020,6 @@ html[data-theme='dark'] .studio-today .today-ribbon-name {
   .studio-day-session:hover,
   .studio-today .today-ribbon-card,
   .studio-today .today-ribbon-card:hover,
-  .hw-editor-card,
-  .hw-mode-switch button,
-  .hw-file-row,
   .studio-course-shell .chapter-card,
   .materials-item .studio-mat-icon,
   .materials-item .studio-work-tail .studio-action-pill {

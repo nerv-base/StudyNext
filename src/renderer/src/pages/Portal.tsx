@@ -31,8 +31,11 @@ import { PortalVerificationBanner } from '../components/PortalVerificationBanner
 import { hasOpenModal } from '../components/modal-focus'
 import type { PortalVerificationBanner as PortalVerificationBannerState } from '../hooks/usePortalAndDownloads'
 import { openPortalDownloadDirectory } from '../lib/download-directory'
+import { createModuleCx } from '../lib/css-modules'
 import { errorMessage, formatBytes } from '../lib/format'
 import { getStudyNextApi } from '@renderer/api/client'
+import portalStyles from './Portal.module.css'
+const portalCx = createModuleCx(portalStyles)
 
 interface PortalProps {
   entries: OfficialEntry[]
@@ -512,11 +515,12 @@ export function Portal({
 
       {stagedBanner ? (
         <div
-          className={stagedIsWarning ? 'portal-staged-banner is-warning' : 'portal-staged-banner'}
+          className={portalCx('portal-staged-banner', stagedIsWarning && 'is-warning')}
+          data-testid="portal-staged-banner"
           role={stagedIsWarning ? 'alert' : 'status'}
           aria-live="polite"
         >
-          <div className="portal-staged-banner-main">
+          <div className={portalCx('portal-staged-banner-main')}>
             {stagedIsWarning ? (
               <AlertTriangle size={15} aria-hidden="true" />
             ) : (
@@ -538,7 +542,7 @@ export function Portal({
           {onDismissStagedBanner ? (
             <button
               type="button"
-              className="portal-staged-banner-close"
+              className={portalCx('portal-staged-banner-close')}
               aria-label="关闭提交准备提示"
               onClick={onDismissStagedBanner}
             >
@@ -547,19 +551,19 @@ export function Portal({
           ) : null}
 
           {stagedHasIssues ? (
-            <div className="portal-staged-banner-detail">
+            <div className={portalCx('portal-staged-banner-detail')}>
               {stagedFailedFiles.length > 0 ? (
-                <ul className="portal-staged-banner-failures">
+                <ul className={portalCx('portal-staged-banner-failures')}>
                   {stagedFailedFiles.map((file, idx) => (
                     <li key={`staged-failure-${idx}-${file.name}`}>
-                      <span className="portal-staged-banner-file">{file.name}</span>
-                      <span className="portal-staged-banner-reason">{file.reason}</span>
+                      <span className={portalCx('portal-staged-banner-file')}>{file.name}</span>
+                      <span className={portalCx('portal-staged-banner-reason')}>{file.reason}</span>
                     </li>
                   ))}
                 </ul>
               ) : null}
               {stagedWarnings.length > 0 ? (
-                <div className="portal-staged-banner-warnings">
+                <div className={portalCx('portal-staged-banner-warnings')}>
                   {stagedWarnings.map((warning, idx) => (
                     <span key={`staged-warning-${idx}`}>· {warning}</span>
                   ))}
