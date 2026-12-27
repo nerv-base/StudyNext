@@ -3,6 +3,46 @@ const { extname, join, relative, resolve, sep } = require('node:path')
 
 const DEFAULT_TS_MAX_LINES = 800
 const DEFAULT_CSS_MAX_LINES = 1050
+const CSS_MODULE_MAX_LINES = 500
+
+// 终态只保留设计 token、基础层与 CSS Modules；迁移期额外允许以下 20 张存量全局样式表。
+const CORE_GLOBAL_CSS_FILES = new Set([
+  'src/renderer/src/ui/tokens.css',
+  'src/renderer/src/ui/base.css',
+  'src/renderer/src/ui/layers.css'
+])
+
+const LEGACY_GLOBAL_CSS_FILES = new Set([
+  'src/renderer/src/styles.css',
+  'src/renderer/src/ui/activities.css',
+  'src/renderer/src/ui/calendar.css',
+  'src/renderer/src/ui/course-studio.css',
+  'src/renderer/src/ui/craft-delight.css',
+  'src/renderer/src/ui/feedback-v2.css',
+  'src/renderer/src/ui/homework-submission.css',
+  'src/renderer/src/ui/morning-opal.css',
+  'src/renderer/src/ui/notebook.css',
+  'src/renderer/src/ui/notices-v2.css',
+  'src/renderer/src/ui/pages.css',
+  'src/renderer/src/ui/primitives.css',
+  'src/renderer/src/ui/quick-start.css',
+  'src/renderer/src/ui/quick-start-v2.css',
+  'src/renderer/src/ui/score-panel.css',
+  'src/renderer/src/ui/settings.css',
+  'src/renderer/src/ui/settings-v2.css',
+  'src/renderer/src/ui/studio.css',
+  'src/renderer/src/ui/tasks-v2.css',
+  'src/renderer/src/ui/unipus.css'
+])
+
+const ALLOWED_GLOBAL_SELECTORS = new Set([
+  'html',
+  ':root',
+  "html[data-theme='dark']",
+  'html[data-theme="dark"]',
+  "html[data-theme='light']",
+  'html[data-theme="light"]'
+])
 
 // 存量超限文件棘轮：只允许逐轮收缩，严禁再次膨胀。
 // 上限 = Math.ceil(当前行数 / 10) * 10 + 20；重构拆分后请同步下调。
@@ -130,6 +170,41 @@ function stripCssComments(source) {
   return source.replace(/\/\*[\s\S]*?\*\//g, (match) => match.replace(/[^\r\n]/g, ' '))
 }
 
+function isCssModulePath(relativePath) {
+  return /\.module\.css$/i.test(relativePath)
+}
+
+function isAllowedGlobalCssPath(relativePath) {
+  return CORE_GLOBAL_CSS_FILES.has(relativePath) || LEGACY_GLOBAL_CSS_FILES.has(relativePath)
+}
+
+function findGlobalSelectors(css) {
+  const selectors = []
+  const pattern = /:global\s*\(/gi
+  let match
+  while ((match = pattern.exec(css))) {
+    let index = pattern.lastIndex
+    let depth = 1
+    const start = index
+    while (index < css.length && depth > 0) {
+      const char = css[index]
+      if (char === '(') depth += 1
+      else if (char === ')') depth -= 1
+      index += 1
+    }
+    const closed = depth === 0
+    const content = css.slice(start, closed ? index - 1 : css.length)
+    selectors.push({ content, closed })
+    pattern.lastIndex = index
+  }
+  return selectors
+}
+
+function isAllowedModuleImport(clause, specifier) {
+  if (!/\.module\.css$/i.test(specifier)) return false
+  return /^[A-Za-z_$][\w$]*$/.test(clause) || /^\*\s+as\s+[A-Za-z_$][\w$]*$/.test(clause)
+}
+
 function runArchitectureCheck(rootDir, options = {}) {
   const violations = []
   const shrinkOpportunities = []
@@ -172,7 +247,15 @@ function runArchitectureCheck(rootDir, options = {}) {
     }
 
     if (extension === '.css') {
-      if (lines > DEFAULT_CSS_MAX_LINES) {
+      if (isCssModulePath(relativePath)) {
+        if (lines > CSS_MODULE_MAX_LINES) {
+          violations.push({
+            rule: 'css-module-line-limit',
+            file: relativePath,
+            message: `CSS Modules 文件共 ${lines} 行，超过上限 ${CSS_MODULE_MAX_LINES} 行；请拆分模块样式。`
+          })
+        }
+      } else if (lines > DEFAULT_CSS_MAX_LINES) {
         violations.push({
           rule: 'new-file-line-limit',
           file: relativePath,
@@ -188,34 +271,97 @@ function runArchitectureCheck(rootDir, options = {}) {
     }
   }
 
-  // 组件禁止裸 import .css：全仓 CSS 只能经 main.tsx -> ui/layers.css 进入 @layer。
+  // 组件禁止裸 import 全局 .css：全仓全局样式只能经 main.tsx -> ui/layers.css 进入 @layer；
+  // 局部样式允许通过默认导入或命名空间导入引入 *.module.css。
   for (const [relativePath, content] of fileContents) {
     if (!relativePath.startsWith('src/renderer/src/')) continue
     if (!/\.(ts|tsx)$/i.test(relativePath)) continue
     if (relativePath === 'src/renderer/src/main.tsx') continue
     const stripped = stripJsComments(content)
-    const importPattern = /\bimport\s+(?:[^;'"]*?\bfrom\s*)?['"]([^'"]+\.css)['"]/g
+    const importPattern = /\bimport\s+(?:([^;'"]*?)\s+from\s+)?['"]([^'"]+\.css)['"]/g
     for (const match of stripped.matchAll(importPattern)) {
+      const clause = (match[1] ?? '').trim()
+      const specifier = match[2]
+      if (isAllowedModuleImport(clause, specifier)) continue
       violations.push({
         rule: 'no-bare-css-import',
         file: relativePath,
-        message: `禁止组件裸引入样式表 ${match[1]}；请统一经 src/renderer/src/ui/layers.css 的 @layer 引入。`
+        message: /\.module\.css$/i.test(specifier)
+          ? `CSS Modules 仅允许默认导入或命名空间导入 ${specifier}（import styles from ... / import * as styles from ...）。`
+          : `禁止组件裸引入全局样式表 ${specifier}；全局样式请统一经 src/renderer/src/ui/layers.css 的 @layer 引入，局部样式请使用 *.module.css。`
       })
     }
+  }
+
+  const rendererCssFiles = [...fileContents.keys()].filter(
+    (relativePath) =>
+      relativePath.startsWith('src/renderer/src/') && relativePath.toLowerCase().endsWith('.css')
+  )
+
+  for (const relativePath of rendererCssFiles) {
+    if (isCssModulePath(relativePath)) {
+      const css = stripCssComments(fileContents.get(relativePath) ?? '')
+      if (/\.app-shell\.studio-shell\b/.test(css)) {
+        violations.push({
+          rule: 'css-module-hygiene',
+          file: relativePath,
+          message: 'CSS Modules 禁止使用 .app-shell.studio-shell 选择器链抢权重；请移除特异度前缀。'
+        })
+      }
+      if (/html\s*\[\s*data-theme\s*\]/i.test(css)) {
+        violations.push({
+          rule: 'css-module-hygiene',
+          file: relativePath,
+          message:
+            "CSS Modules 禁止使用无值属性选择器 html[data-theme]；真实主题规则请写 html[data-theme='dark'] 或 html[data-theme='light']。"
+        })
+      }
+      if (/!\s*important\b/i.test(css)) {
+        violations.push({
+          rule: 'css-module-hygiene',
+          file: relativePath,
+          message: 'CSS Modules 禁止使用 !important；请通过局部类名与层叠顺序控制优先级。'
+        })
+      }
+      for (const selector of findGlobalSelectors(css)) {
+        const normalized = selector.content.trim().replace(/\s+/g, ' ')
+        if (selector.closed && ALLOWED_GLOBAL_SELECTORS.has(normalized)) continue
+        violations.push({
+          rule: 'css-module-hygiene',
+          file: relativePath,
+          message: `CSS Modules 禁止 :global(${selector.content.trim()})；仅允许 :global(html)、:global(:root) 与带明确值的 html[data-theme='dark'|'light']。`
+        })
+      }
+      continue
+    }
+    if (isAllowedGlobalCssPath(relativePath)) continue
+    violations.push({
+      rule: 'no-new-global-css',
+      file: relativePath,
+      message: `禁止新增全局样式表 ${relativePath}；新样式请使用 *.module.css，仅 ui/tokens.css、ui/base.css、ui/layers.css 与存量 20 张全局样式表例外。`
+    })
   }
 
   const layersRelative = 'src/renderer/src/ui/layers.css'
   const uiDir = join(rootDir, 'src', 'renderer', 'src', 'ui')
   const layersPath = join(rootDir, 'src', 'renderer', 'src', 'ui', 'layers.css')
   const redesignedFiles = new Set()
+  const hasLegacyGlobalCss = rendererCssFiles.some(
+    (relativePath) =>
+      !isCssModulePath(relativePath) &&
+      relativePath !== layersRelative &&
+      !CORE_GLOBAL_CSS_FILES.has(relativePath)
+  )
 
   if (!existsSync(layersPath)) {
-    violations.push({
-      rule: 'css-layer-architecture',
-      file: layersRelative,
-      message:
-        '缺少全仓唯一样式表入口 src/renderer/src/ui/layers.css；请创建并声明 @layer legacy, redesigned; 后统一引入全部 CSS。'
-    })
+    if (hasLegacyGlobalCss) {
+      violations.push({
+        rule: 'css-layer-architecture',
+        file: layersRelative,
+        message:
+          '缺少全仓唯一样式表入口 src/renderer/src/ui/layers.css；请创建并声明 @layer legacy, redesigned; 后统一引入全部 CSS。'
+      })
+    }
   } else {
     const rawLayers = fileContents.get(layersRelative) ?? readFileSync(layersPath, 'utf8')
     const layersCss = stripCssComments(rawLayers)
@@ -311,7 +457,10 @@ function main() {
 module.exports = {
   DEFAULT_TS_MAX_LINES,
   DEFAULT_CSS_MAX_LINES,
+  CSS_MODULE_MAX_LINES,
   LEGACY_LINE_CEILINGS,
+  CORE_GLOBAL_CSS_FILES,
+  LEGACY_GLOBAL_CSS_FILES,
   countLines,
   runArchitectureCheck
 }

@@ -42,15 +42,15 @@ function makeFixture(): string {
     'src/renderer/src/ui/layers.css',
     [
       '@layer legacy, redesigned;',
-      "@import './legacy.css' layer(legacy);",
-      "@import './redesign-v2.css' layer(redesigned);",
+      "@import './calendar.css' layer(legacy);",
+      "@import './feedback-v2.css' layer(redesigned);",
       ''
     ].join('\n')
   )
-  writeFile(root, 'src/renderer/src/ui/legacy.css', '.legacy { color: red; }\n')
+  writeFile(root, 'src/renderer/src/ui/calendar.css', '.legacy { color: red; }\n')
   writeFile(
     root,
-    'src/renderer/src/ui/redesign-v2.css',
+    'src/renderer/src/ui/feedback-v2.css',
     ['.redesign { color: blue; }', "html[data-theme='dark'] .redesign { color: white; }", ''].join(
       '\n'
     )
@@ -174,7 +174,7 @@ describe('architecture guard', () => {
     writeFile(
       root,
       'src/renderer/src/ui/layers.css',
-      ["@import './legacy.css';", "@import './redesign-v2.css' layer(redesigned);", ''].join('\n')
+      ["@import './calendar.css';", "@import './feedback-v2.css' layer(redesigned);", ''].join('\n')
     )
 
     const result = runArchitectureCheck(root)
@@ -195,7 +195,7 @@ describe('architecture guard', () => {
     const root = makeFixture()
     writeFile(
       root,
-      'src/renderer/src/ui/good-v2.css',
+      'src/renderer/src/ui/settings-v2.css',
       [
         '/* html[data-theme] .app-shell.studio-shell */',
         "html[data-theme='dark'] .good { color: white; }",
@@ -207,7 +207,7 @@ describe('architecture guard', () => {
 
     writeFile(
       root,
-      'src/renderer/src/ui/bad-v2.css',
+      'src/renderer/src/ui/tasks-v2.css',
       [
         '.app-shell.studio-shell .bad { color: red; }',
         'html[data-theme] .bad { color: blue; }',
@@ -219,9 +219,9 @@ describe('architecture guard', () => {
       'src/renderer/src/ui/layers.css',
       [
         '@layer legacy, redesigned;',
-        "@import './legacy.css' layer(legacy);",
-        "@import './redesign-v2.css' layer(redesigned);",
-        "@import './bad-v2.css' layer(redesigned);",
+        "@import './calendar.css' layer(legacy);",
+        "@import './feedback-v2.css' layer(redesigned);",
+        "@import './tasks-v2.css' layer(redesigned);",
         ''
       ].join('\n')
     )
@@ -232,10 +232,127 @@ describe('architecture guard', () => {
       (violation) => violation.rule === 'no-specificity-hack-in-redesigned'
     )
     expect(
-      specificityViolations.filter((violation) => violation.file.endsWith('bad-v2.css'))
+      specificityViolations.filter((violation) => violation.file.endsWith('tasks-v2.css'))
     ).toHaveLength(2)
-    expect(specificityViolations.some((violation) => violation.file.endsWith('good-v2.css'))).toBe(
-      false
+    expect(
+      specificityViolations.some((violation) => violation.file.endsWith('settings-v2.css'))
+    ).toBe(false)
+  })
+
+  it('allows CSS Modules default and namespace imports in renderer code', () => {
+    const root = makeFixture()
+    writeFile(root, 'src/renderer/src/components/Foo.module.css', '.root { color: red; }\n')
+    writeFile(root, 'src/renderer/src/components/Bar.module.css', '.root { color: blue; }\n')
+    writeFile(
+      root,
+      'src/renderer/src/components/Styled.tsx',
+      [
+        "import styles from './Foo.module.css'",
+        "import * as barStyles from './Bar.module.css'",
+        'export const Styled = () => <div className={`${styles.root} ${barStyles.root}`} />',
+        ''
+      ].join('\n')
     )
+
+    const result = runArchitectureCheck(root)
+    expect(result.ok).toBe(true)
+    expect(result.violations).toEqual([])
+  })
+
+  it('rejects CSS Modules over 500 lines', () => {
+    const root = makeFixture()
+    const modulePath = 'src/renderer/src/components/Long.module.css'
+    writeFile(root, modulePath, lines(500))
+    expect(runArchitectureCheck(root).ok).toBe(true)
+
+    writeFile(root, modulePath, lines(501))
+    const result = runArchitectureCheck(root)
+    expect(result.ok).toBe(false)
+    expect(result.violations).toContainEqual(
+      expect.objectContaining({ rule: 'css-module-line-limit', file: modulePath })
+    )
+  })
+
+  it('enforces CSS Modules hygiene and allows only theme/root :global selectors', () => {
+    const root = makeFixture()
+    const modulePath = 'src/renderer/src/components/Hygiene.module.css'
+    writeFile(
+      root,
+      modulePath,
+      [
+        '/* :global(.leak) !important .app-shell.studio-shell html[data-theme] */',
+        ':global(html) .root { color: red; }',
+        ':global(:root) { --accent: blue; }',
+        ":global(html[data-theme='dark']) .root { color: white; }",
+        ':global(html[data-theme="light"]) .root { color: black; }',
+        ''
+      ].join('\n')
+    )
+    expect(runArchitectureCheck(root).ok).toBe(true)
+
+    writeFile(
+      root,
+      modulePath,
+      [
+        '.app-shell.studio-shell .root { color: red; }',
+        'html[data-theme] .root { color: blue; }',
+        '.root { color: green !important; }',
+        ':global(.leak) .root { color: black; }',
+        ':global(html .leak) .root { color: gray; }',
+        ''
+      ].join('\n')
+    )
+    const result = runArchitectureCheck(root)
+    expect(result.ok).toBe(false)
+    const hygieneViolations = result.violations.filter(
+      (violation) => violation.rule === 'css-module-hygiene' && violation.file === modulePath
+    )
+    expect(hygieneViolations).toHaveLength(5)
+    expect(
+      hygieneViolations.some((violation) => violation.message.includes('.app-shell.studio-shell'))
+    ).toBe(true)
+    expect(
+      hygieneViolations.some((violation) => violation.message.includes('html[data-theme]'))
+    ).toBe(true)
+    expect(hygieneViolations.some((violation) => violation.message.includes('!important'))).toBe(
+      true
+    )
+    expect(
+      hygieneViolations.some((violation) => violation.message.includes(':global(.leak)'))
+    ).toBe(true)
+    expect(
+      hygieneViolations.some((violation) => violation.message.includes(':global(html .leak)'))
+    ).toBe(true)
+  })
+
+  it('rejects new global CSS files but allows tokens, base, layers and CSS Modules', () => {
+    const root = makeFixture()
+    writeFile(root, 'src/renderer/src/ui/tokens.css', ':root { --accent: blue; }\n')
+    writeFile(root, 'src/renderer/src/ui/base.css', 'body { margin: 0; }\n')
+    writeFile(root, 'src/renderer/src/components/Local.module.css', '.root { color: red; }\n')
+    expect(runArchitectureCheck(root).ok).toBe(true)
+
+    writeFile(root, 'src/renderer/src/ui/brand-new.css', '.new-global { color: red; }\n')
+    const result = runArchitectureCheck(root)
+    expect(result.ok).toBe(false)
+    expect(result.violations).toContainEqual(
+      expect.objectContaining({
+        rule: 'no-new-global-css',
+        file: 'src/renderer/src/ui/brand-new.css'
+      })
+    )
+  })
+
+  it('passes in the terminal state without layers.css when only tokens, base and CSS Modules remain', () => {
+    const root = mkdtempSync(join(tmpdir(), 'studynext-arch-'))
+    roots.push(root)
+    writeFile(root, 'src/renderer/src/main.tsx', "import './ui/base.css'\n")
+    writeFile(root, 'src/renderer/src/ui/tokens.css', ':root { --accent: blue; }\n')
+    writeFile(root, 'src/renderer/src/ui/base.css', 'body { margin: 0; }\n')
+    writeFile(root, 'src/renderer/src/components/Foo.module.css', '.root { color: red; }\n')
+
+    const result = runArchitectureCheck(root)
+    expect(result.ok).toBe(true)
+    expect(result.violations).toEqual([])
   })
 })
