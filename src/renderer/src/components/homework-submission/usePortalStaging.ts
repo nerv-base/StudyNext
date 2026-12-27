@@ -25,6 +25,7 @@ import {
   type StageFailureDetails
 } from './reconcile'
 import type { UseHomeworkDraftResult } from './useHomeworkDraft'
+import { getStudyNextApi } from '@renderer/api/client'
 
 export interface UsePortalStagingOptions {
   task: Task
@@ -81,7 +82,7 @@ export function usePortalStaging({
 
   // Subscribe to staging / probing progress events for this task
   useEffect(() => {
-    return window.studynext.homeworkSubmission.onProgress((event) => {
+    return getStudyNextApi().homeworkSubmission.onProgress((event) => {
       if (event.taskId !== task.id) return
       setProgress(event)
     })
@@ -93,7 +94,7 @@ export function usePortalStaging({
     setProbing(true)
     setProgress(null)
     try {
-      const result = await window.studynext.homeworkSubmission.probePage(task.id)
+      const result = await getStudyNextApi().homeworkSubmission.probePage(task.id)
 
       if (result.needsLogin) {
         notify('info', result.warnings[0] ?? '学习通登录状态已失效，请先完成登录后重试')
@@ -192,7 +193,7 @@ export function usePortalStaging({
         autoSaveCloudDraft: draft.autoSaveCloudDraft
       })
 
-      const result = await window.studynext.homeworkSubmission.stageToPortal(request)
+      const result = await getStudyNextApi().homeworkSubmission.stageToPortal(request)
       switch (result.status) {
         case 'staged':
         case 'partial': {

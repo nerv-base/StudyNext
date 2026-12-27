@@ -59,7 +59,6 @@ const LEGACY_LINE_CEILINGS = {
   'src/main/portal/homework-staging.ts': 990,
   'src/main/portal/service.ts': 1520,
   'src/main/storage/store.ts': 870,
-  'src/renderer/src/App.tsx': 1470,
   'src/renderer/src/components/CommandPalette.tsx': 1460,
   'src/renderer/src/components/CourseActivitiesPanel.tsx': 830,
   'src/renderer/src/components/CourseNotebook.tsx': 1570,

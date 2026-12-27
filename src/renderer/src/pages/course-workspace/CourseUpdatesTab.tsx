@@ -4,6 +4,7 @@ import { errorMessage, formatDateTime, relativeTime } from '../../lib/format'
 import { Badge, Button, EmptyState } from '../../ui/primitives'
 import { CourseScorePanel } from '../../components/CourseScorePanel'
 import type { CourseUpdatesTabProps } from './types'
+import { getStudyNextApi } from '@renderer/api/client'
 
 export function CourseUpdatesTab({
   course,
@@ -105,8 +106,8 @@ export function CourseUpdatesTab({
                           type="button"
                           className="studio-action-pill"
                           onClick={() =>
-                            void window.studynext.app
-                              .openExternal(exam.sourceUrl!)
+                            void getStudyNextApi()
+                              .app.openExternal(exam.sourceUrl!)
                               .catch((error: unknown) => notify('error', errorMessage(error)))
                           }
                         >
@@ -166,8 +167,8 @@ export function CourseUpdatesTab({
                           type="button"
                           className="studio-action-pill"
                           onClick={() =>
-                            void window.studynext.app
-                              .openExternal(notice.url!)
+                            void getStudyNextApi()
+                              .app.openExternal(notice.url!)
                               .catch((error: unknown) => notify('error', errorMessage(error)))
                           }
                         >

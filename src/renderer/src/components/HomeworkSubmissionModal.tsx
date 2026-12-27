@@ -33,6 +33,7 @@ import {
 import { StageProgressFooter } from './homework-submission/StageProgressFooter'
 import { useHomeworkDraft } from './homework-submission/useHomeworkDraft'
 import { usePortalStaging } from './homework-submission/usePortalStaging'
+import { getStudyNextApi } from '@renderer/api/client'
 
 export interface HomeworkSubmissionModalProps {
   task: Task
@@ -347,7 +348,7 @@ export function HomeworkSubmissionModal({
     }
     const epoch = draftMutationEpochRef.current
     try {
-      const picked = await window.studynext.homeworkSubmission.pickFiles()
+      const picked = await getStudyNextApi().homeworkSubmission.pickFiles()
       if (epoch !== draftMutationEpochRef.current || picked.length === 0) return
 
       const { oversized, valid } = partitionLocalFilesBySize(picked)
@@ -392,7 +393,7 @@ export function HomeworkSubmissionModal({
     const epoch = draftMutationEpochRef.current
     try {
       // Electron 45 removed `File.path`; resolve real paths through the preload bridge.
-      const registered = await window.studynext.homeworkSubmission.registerDroppedFiles(dropped)
+      const registered = await getStudyNextApi().homeworkSubmission.registerDroppedFiles(dropped)
       if (epoch !== draftMutationEpochRef.current) return
       if (registered.length === 0) {
         notify('info', '未识别到本地文件路径，请点击「选择本地文件」按钮添加')

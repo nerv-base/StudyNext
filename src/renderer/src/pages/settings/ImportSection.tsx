@@ -3,6 +3,7 @@ import { Download, FolderOpen, Import } from 'lucide-react'
 import type { ImportResult, SnapshotImportResult } from '@shared/types'
 import type { ToastKind } from '../../components/ToastStack'
 import { errorMessage } from '../../lib/format'
+import { getStudyNextApi } from '@renderer/api/client'
 
 import {
   READ_ONLY_WORKSPACE_HINT,
@@ -42,7 +43,7 @@ export function ImportSection({
     setImportResult(null)
     try {
       const content = await file.text()
-      const result = await window.studynext.imports.csvIcs({ fileName: file.name, content })
+      const result = await getStudyNextApi().imports.csvIcs({ fileName: file.name, content })
       setImportResult(result)
       notify(
         result.state === 'failure' ? 'error' : result.state === 'partial' ? 'info' : 'success',
@@ -72,7 +73,7 @@ export function ImportSection({
     setSnapshotResult(null)
     try {
       const content = await file.text()
-      const result = await window.studynext.imports.snapshot({ fileName: file.name, content })
+      const result = await getStudyNextApi().imports.snapshot({ fileName: file.name, content })
       setSnapshotResult(result)
       notify(
         result.state === 'failure' ? 'error' : result.state === 'partial' ? 'info' : 'success',

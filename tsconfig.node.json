@@ -36,6 +36,10 @@
     "src/renderer/src/lib/score-overviews.ts",
     "src/renderer/src/lib/portal-request.ts",
     "src/renderer/src/lib/workspace-capabilities.ts",
+    "src/renderer/src/api/client.ts",
+    "src/renderer/src/stores/overlay-store.ts",
+    "src/renderer/src/stores/sync-store.ts",
+    "src/renderer/src/stores/workspace-store.ts",
     "src/renderer/src/components/homework-submission/draft-writes.ts",
     "src/shared/**/*.ts",
     "tests/**/*.ts"

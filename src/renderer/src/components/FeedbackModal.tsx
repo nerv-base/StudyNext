@@ -22,6 +22,7 @@ import {
 import { errorMessage } from '../lib/format'
 import { Modal } from './Modal'
 import type { ToastKind } from './ToastStack'
+import { getStudyNextApi } from '@renderer/api/client'
 
 const CATEGORY_ICON: Record<FeedbackCategory, typeof Bug> = {
   bug: Bug,
@@ -126,7 +127,7 @@ export function FeedbackModal({
       notify('info', '已复制完整反馈内容并打开 GitHub，如正文较长可直接 Ctrl+V 粘贴')
     }
     try {
-      await window.studynext.app.openExternal(draft.githubUrl)
+      await getStudyNextApi().app.openExternal(draft.githubUrl)
     } catch (error) {
       notify('error', errorMessage(error))
     }
@@ -135,7 +136,7 @@ export function FeedbackModal({
   const handleExportDiagnostics = async (): Promise<void> => {
     setExportingDiagnostics(true)
     try {
-      const result = await window.studynext.diagnostics.exportBundle()
+      const result = await getStudyNextApi().diagnostics.exportBundle()
       if (result.saved && result.filePath) {
         setHasDiagnosticsExported(true)
         notify('success', `已导出脱敏诊断包：${result.filePath}`)
@@ -163,7 +164,7 @@ export function FeedbackModal({
           <button
             type="button"
             className="btn small ghost"
-            onClick={() => void window.studynext.app.openExternal(GITHUB_REPO_ISSUES_URL)}
+            onClick={() => void getStudyNextApi().app.openExternal(GITHUB_REPO_ISSUES_URL)}
           >
             <ExternalLink size={13} /> 查看全部 Issues
           </button>

@@ -32,6 +32,7 @@ import { hasOpenModal } from '../components/modal-focus'
 import type { PortalVerificationBanner as PortalVerificationBannerState } from '../hooks/usePortalAndDownloads'
 import { openPortalDownloadDirectory } from '../lib/download-directory'
 import { errorMessage, formatBytes } from '../lib/format'
+import { getStudyNextApi } from '@renderer/api/client'
 
 interface PortalProps {
   entries: OfficialEntry[]
@@ -125,7 +126,7 @@ export function Portal({
   const [showTools, setShowTools] = useState(false)
   const [uploadStatus, setUploadStatus] = useState<PortalUploadEvent | null>(null)
   const stageRef = useRef<HTMLDivElement | null>(null)
-  const api = window.studynext
+  const api = getStudyNextApi()
   const showDownloads = downloadsOpen ?? localShowDownloads
   // 已知的下载 ID：仅对首次出现的新下载做「已接管」提示，历史记录永不打扰。
   const knownDownloadIdsRef = useRef<Set<string>>(new Set())

@@ -29,6 +29,7 @@ import { isChaoxingSecurityBlocked } from '@shared/sync-feedback'
 import type { ManualSyncResult, SyncRunResult } from '@shared/sync-controller'
 import type { ToastKind } from '../../components/ToastStack'
 import { errorMessage, formatOptionalDateTime } from '../../lib/format'
+import { getStudyNextApi } from '@renderer/api/client'
 import {
   ThirdPartyConnectorsSection,
   type SettingsUnipusActions
@@ -111,8 +112,8 @@ export function PortalSyncSection({
 
   useEffect(() => {
     let alive = true
-    void window.studynext.portal
-      .securityState()
+    void getStudyNextApi()
+      .portal.securityState()
       .then((next) => {
         if (alive) setSecurity(next)
       })
@@ -123,7 +124,7 @@ export function PortalSyncSection({
   }, [])
 
   useEffect(() => {
-    const unsubscribe = window.studynext.chaoxing.onSyncProgress((event) => {
+    const unsubscribe = getStudyNextApi().chaoxing.onSyncProgress((event) => {
       setSyncProgress(event)
     })
     return unsubscribe
@@ -185,7 +186,7 @@ export function PortalSyncSection({
       if (onCancelSync) {
         await onCancelSync()
       } else {
-        await window.studynext.chaoxing.cancel()
+        await getStudyNextApi().chaoxing.cancel()
         notify('info', '正在请求取消当前同步…')
       }
     } catch (error) {
@@ -195,7 +196,7 @@ export function PortalSyncSection({
 
   const chooseDownloadDirectory = async (): Promise<void> => {
     try {
-      const directory = await window.studynext.portal.chooseDownloadDirectory()
+      const directory = await getStudyNextApi().portal.chooseDownloadDirectory()
       if (!directory) return
       await onUpdateSettings({ downloadDirectory: directory })
       notify('success', `资料下载目录已更新：${directory}`)

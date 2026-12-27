@@ -62,6 +62,21 @@ export default tseslint.config(
     }
   },
   {
+    files: ['src/renderer/src/**/*.{ts,tsx}'],
+    ignores: ['src/renderer/src/api/client.ts'],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        {
+          object: 'window',
+          property: 'studynext',
+          message:
+            '禁止直接访问 window.studynext；请统一经 @renderer/api/client 的 getStudyNextApi() 调用。'
+        }
+      ]
+    }
+  },
+  {
     files: ['tests/e2e/**/*.ts'],
     rules: {
       // Existing E2E polling helpers throw from finally; keep them visible as

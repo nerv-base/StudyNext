@@ -22,6 +22,7 @@ import { UpdateDownloadProgress } from '../../components/AppUpdateBanner'
 import type { ToastKind } from '../../components/ToastStack'
 import { errorMessage } from '../../lib/format'
 import type { SettingsUpdater } from './helpers'
+import { getStudyNextApi } from '@renderer/api/client'
 
 export interface DataAboutSectionProps {
   settings: AppSettings
@@ -77,7 +78,7 @@ export function DataAboutSection({
   const exportDiagnostics = async (): Promise<void> => {
     setExportingDiagnostics(true)
     try {
-      const result = await window.studynext.diagnostics.exportBundle()
+      const result = await getStudyNextApi().diagnostics.exportBundle()
       if (result.saved && result.filePath) {
         notify('success', `已导出脱敏诊断包：${result.filePath}`)
       }
@@ -92,7 +93,7 @@ export function DataAboutSection({
     setBackupExportError(null)
     setBackupExporting(true)
     try {
-      const result = await window.studynext.backup.exportPersonal()
+      const result = await getStudyNextApi().backup.exportPersonal()
       if (result.saved) {
         notify(
           'success',
@@ -116,7 +117,7 @@ export function DataAboutSection({
     setBackupExportError(null)
     setBackupImporting(true)
     try {
-      const result = await window.studynext.backup.importPersonal()
+      const result = await getStudyNextApi().backup.importPersonal()
       if (!result.cancelled) {
         setBackupImportResult(result)
         await onImported()
@@ -194,8 +195,8 @@ export function DataAboutSection({
             type="button"
             className="btn small"
             onClick={() => {
-              void window.studynext.app
-                .openDataDirectory()
+              void getStudyNextApi()
+                .app.openDataDirectory()
                 .catch((error: unknown) => notify('error', errorMessage(error)))
             }}
           >
@@ -381,8 +382,8 @@ export function DataAboutSection({
               type="button"
               className="btn small ghost"
               onClick={() => {
-                void window.studynext.app
-                  .openExternal(GITHUB_REPO_ISSUES_URL)
+                void getStudyNextApi()
+                  .app.openExternal(GITHUB_REPO_ISSUES_URL)
                   .catch((error: unknown) => notify('error', errorMessage(error)))
               }}
             >

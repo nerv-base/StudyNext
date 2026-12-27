@@ -6,6 +6,7 @@ import { errorMessage } from '../lib/format'
 import { Button } from '../ui/primitives'
 import { registerModal } from './modal-focus'
 import type { ToastKind } from './ToastStack'
+import { getStudyNextApi } from '@renderer/api/client'
 
 export interface PdfPreviewTarget {
   title: string
@@ -71,9 +72,9 @@ export function PdfPreviewModal({ target, onClose, onNotify }: PdfPreviewModalPr
     const load = async (): Promise<void> => {
       try {
         const result = target.localMaterialId
-          ? await window.studynext.materials.readLocalPdf(target.localMaterialId)
+          ? await getStudyNextApi().materials.readLocalPdf(target.localMaterialId)
           : target.pdfUrl
-            ? await window.studynext.materials.fetchPdfPreview(target.pdfUrl)
+            ? await getStudyNextApi().materials.fetchPdfPreview(target.pdfUrl)
             : null
         if (!alive) return
         if (!result || !result.bytes || result.bytes.byteLength === 0) {
@@ -106,7 +107,7 @@ export function PdfPreviewModal({ target, onClose, onNotify }: PdfPreviewModalPr
     const url = target.pdfUrl
     if (!url) return
     // 浏览器唤起失败必须可见：保持弹窗打开，给出内联提示并上报 Toast。
-    void openExternalLink(window.studynext?.app?.openExternal, url).then((result) => {
+    void openExternalLink(getStudyNextApi()?.app?.openExternal, url).then((result) => {
       if (result.ok) return
       const message = result.message ?? '系统浏览器打开失败，请稍后重试或复制链接后手动打开。'
       setExternalOpenError(message)

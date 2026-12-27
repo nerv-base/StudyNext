@@ -51,6 +51,7 @@ import { errorMessage, formatDateTime, formatDueAt, kindLabel, priorityLabel } f
 import { Badge, Button } from '../ui/primitives'
 import { platformStatusTone, scoreTone } from '../ui/status'
 import { useMinuteClock } from '../hooks/useMinuteClock'
+import { getStudyNextApi } from '@renderer/api/client'
 
 import { READ_ONLY_WORKSPACE_HINT, type WorkspaceCapabilities } from '../lib/workspace-capabilities'
 
@@ -208,7 +209,7 @@ export function TaskDetail({
   useEffect(() => {
     let active = true
     setSubmissionDraft(null)
-    const request = window.studynext?.homeworkSubmission?.getDraft?.(task.id)
+    const request = getStudyNextApi()?.homeworkSubmission?.getDraft?.(task.id)
     if (!request) return
     void request
       .then((draft) => {
@@ -227,8 +228,8 @@ export function TaskDetail({
   useEffect(() => {
     let active = true
     setHistoryState('loading')
-    void window.studynext.tasks
-      .history(task.id)
+    void getStudyNextApi()
+      .tasks.history(task.id)
       .then((rows) => {
         if (!active) return
         setHistory(rows)
@@ -246,11 +247,11 @@ export function TaskDetail({
 
   const refreshDetail = useCallback(
     async (quiet: boolean): Promise<void> => {
-      if (!window.studynext.tasks.refreshDetail) return
+      if (!getStudyNextApi().tasks.refreshDetail) return
       setRefreshingDetail(true)
       if (!quiet) setAttachmentNotice(null)
       try {
-        const next = await window.studynext.tasks.refreshDetail(task.id)
+        const next = await getStudyNextApi().tasks.refreshDetail(task.id)
         onTaskRefreshed?.(next)
         if (!quiet) setAttachmentNotice({ tone: 'success', text: '已刷新学习通作业详情。' })
         setHistoryNonce((n) => n + 1)
@@ -293,7 +294,7 @@ export function TaskDetail({
     setAttachmentBusyIndex(index)
     setAttachmentNotice(null)
     try {
-      await window.studynext.tasks.downloadAttachment(task.id, index)
+      await getStudyNextApi().tasks.downloadAttachment(task.id, index)
       setAttachmentNotice({
         tone: 'success',
         text: `已开始下载：${task.attachments[index]?.name ?? '附件'}`
@@ -307,7 +308,7 @@ export function TaskDetail({
 
   const openExternal = (): void => {
     if (portalAction.target) {
-      void window.studynext.app.openExternal(portalAction.target.url)
+      void getStudyNextApi().app.openExternal(portalAction.target.url)
     }
   }
 

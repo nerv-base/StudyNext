@@ -46,6 +46,7 @@ import {
 import type { useAccountMenu } from '../hooks/useAccountMenu'
 import type { AppNavigation, AppSync } from './AppMainView'
 import type { AppPanels } from './AppModals'
+import { getStudyNextApi } from '@renderer/api/client'
 
 export interface AppUpdateActions {
   handleDownloadUpdate: () => void
@@ -524,7 +525,7 @@ export function AppTopbar({
             onToggleTheme={handlePaletteTheme}
             onOpenExternalHome={() => {
               setAccountMenuOpen(false)
-              void window.studynext.app.openExternal('https://i.chaoxing.com/base')
+              void getStudyNextApi().app.openExternal('https://i.chaoxing.com/base')
             }}
             secondaryAccounts={secondaryAccounts}
           />

@@ -2,6 +2,7 @@ import { Fragment, useCallback, useMemo, useState, type JSX } from 'react'
 import { AlertTriangle, CheckSquare, ExternalLink, Square, X } from 'lucide-react'
 import { openExternalLink } from '@shared/external-link'
 import { parseInlineMarkdown, parseMarkdown, type MarkdownInlineToken } from '@shared/markdown'
+import { getStudyNextApi } from '@renderer/api/client'
 
 interface MarkdownViewProps {
   content: string
@@ -63,7 +64,7 @@ export function MarkdownView({
   // 外部链接唤起失败不能静默：优先交给调用方 Toast，否则在正文顶部内联提示。
   const handleOpenLink = useCallback(
     (href: string): void => {
-      void openExternalLink(window.studynext?.app?.openExternal, href).then((result) => {
+      void openExternalLink(getStudyNextApi()?.app?.openExternal, href).then((result) => {
         if (result.ok) return
         const message = result.message ?? '系统浏览器打开失败，请稍后重试或复制链接后手动打开。'
         if (onExternalLinkError) {

@@ -6,6 +6,7 @@ import { normalizeReminderOffsets } from '@shared/domain'
 import type { ToastKind } from '../../components/ToastStack'
 import { errorMessage, formatOptionalDateTime } from '../../lib/format'
 import type { SettingsUpdater } from './helpers'
+import { getStudyNextApi } from '@renderer/api/client'
 
 export interface RemindersSectionProps {
   settings: AppSettings
@@ -38,7 +39,7 @@ export function RemindersSection({
     }
     setSystemReminderBusy(true)
     try {
-      const status = await window.studynext.notifications.repairSystemTask()
+      const status = await getStudyNextApi().notifications.repairSystemTask()
       setSystemReminderStatus(status)
       notify(
         status.registered ? 'success' : 'info',
@@ -126,8 +127,8 @@ export function RemindersSection({
             type="button"
             className="btn small"
             onClick={() => {
-              void window.studynext.settings
-                .testNotification()
+              void getStudyNextApi()
+                .settings.testNotification()
                 .then(() => notify('success', '测试通知已发送'))
                 .catch((error: unknown) => notify('error', errorMessage(error)))
             }}
@@ -195,8 +196,8 @@ export function RemindersSection({
                 type="button"
                 className="btn small"
                 onClick={() => {
-                  void window.studynext.notifications
-                    .openSystemSettings()
+                  void getStudyNextApi()
+                    .notifications.openSystemSettings()
                     .then((opened) => {
                       if (!opened) {
                         notify('info', '当前环境不支持直接打开 Windows 通知设置。')

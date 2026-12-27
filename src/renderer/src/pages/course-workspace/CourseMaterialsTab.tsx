@@ -48,6 +48,7 @@ import type {
   CourseMaterialsTabProps,
   UseCourseMaterialsControllerInput
 } from './types'
+import { getStudyNextApi } from '@renderer/api/client'
 
 const MATERIAL_EXTENSION_PATTERN = /\.([a-z0-9]{1,6})$/i
 
@@ -256,7 +257,7 @@ export function useCourseMaterialsController({
     const dispatchFailed: BatchDispatchFailure[] = []
     const trackedDownloads: BatchTrackedItem[] = []
     try {
-      const downloadApi = window.studynext?.materials?.download
+      const downloadApi = getStudyNextApi()?.materials?.download
       for (const item of targets) {
         try {
           if (downloadApi) {
@@ -371,7 +372,7 @@ export function useCourseMaterialsController({
 
     try {
       // 1. Transfer failures still in queue: strictly go through main-process retryFailedDownloads()
-      const batchRetryApi = window.studynext?.portal?.retryFailedDownloads
+      const batchRetryApi = getStudyNextApi()?.portal?.retryFailedDownloads
       if (transferRetryIds.length > 0 && batchRetryApi) {
         const retryResults: BatchRetryResult[] = []
         for (const chunk of chunkBatchRetryDownloadIds(transferRetryIds)) {
@@ -426,7 +427,7 @@ export function useCourseMaterialsController({
         )
         skippedCompletedCount += plan.skippedCompleted.length
         skippedInProgressCount += plan.skippedInProgress.length
-        const downloadApi = window.studynext?.materials?.download
+        const downloadApi = getStudyNextApi()?.materials?.download
         for (const item of plan.toDownload) {
           try {
             if (downloadApi) {
@@ -521,7 +522,7 @@ export function useCourseMaterialsController({
       visibleUndownloadedMaterials.length === 0
     )
       return
-    const downloadBatchApi = window.studynext?.materials?.downloadBatch
+    const downloadBatchApi = getStudyNextApi()?.materials?.downloadBatch
     if (!downloadBatchApi) {
       await dispatchBatchMaterials(visibleUndownloadedMaterials, {
         skippedCompletedCount: 0,
@@ -555,7 +556,7 @@ export function useCourseMaterialsController({
       const knownDownloadIds = new Set(downloads.map((item) => item.id))
       let records: PortalDownload[] = []
       try {
-        records = (await window.studynext?.portal?.downloads?.()) ?? []
+        records = (await getStudyNextApi()?.portal?.downloads?.()) ?? []
       } catch {
         records = []
       }
@@ -758,7 +759,7 @@ export function CourseMaterialsTab({
 
   const handleOnlinePdfPreview = async (item: Material, hasLocalCopy: boolean): Promise<void> => {
     if (!item.objectId || item.courseId !== previewCourseId) return
-    const pdfPreview = window.studynext?.chaoxing?.pdfPreview
+    const pdfPreview = getStudyNextApi()?.chaoxing?.pdfPreview
     if (!pdfPreview) {
       notify('info', '当前版本暂不支持在线 PDF 预览，请下载后查看')
       return
@@ -786,7 +787,7 @@ export function CourseMaterialsTab({
         } else if (onOpenPortalUrl && normalizePortalTargetUrl(pdfUrl)) {
           onOpenPortalUrl(pdfUrl, `已打开「${item.name}」在线 PDF 预览${pageSuffix}`)
         } else {
-          await window.studynext?.app?.openExternal(pdfUrl)
+          await getStudyNextApi()?.app?.openExternal(pdfUrl)
           if (isCurrent()) notify('info', `已在系统浏览器打开「${item.name}」PDF 预览${pageSuffix}`)
         }
       } else {
@@ -1548,7 +1549,7 @@ export function CourseDownloadsSheet({
     failedItems: PortalDownload[]
   ): Promise<void> => {
     if (failedItems.length === 0) return
-    const batchRetryApi = window.studynext?.portal?.retryFailedDownloads
+    const batchRetryApi = getStudyNextApi()?.portal?.retryFailedDownloads
     if (batchRetryApi) {
       try {
         const result = await batchRetryApi({

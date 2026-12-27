@@ -6,6 +6,7 @@ import type { PortalState } from '@shared/types'
 import type { ToastKind } from './ToastStack'
 import { registerModal } from './modal-focus'
 import { errorMessage } from '../lib/format'
+import { getStudyNextApi } from '@renderer/api/client'
 
 interface LoginDialogProps {
   onClose: () => void
@@ -15,7 +16,7 @@ interface LoginDialogProps {
 }
 
 export function LoginDialog({ onClose, onAuthenticated, busy, notify }: LoginDialogProps) {
-  const api = window.studynext
+  const api = getStudyNextApi()
   const dialogId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
   const dismissRef = useRef({ onClose, busy })

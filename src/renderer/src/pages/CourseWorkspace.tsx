@@ -53,6 +53,7 @@ import { getCourseSemester } from '@shared/semesters'
 import { getCourseProgress } from '@shared/study-progress'
 import { isTaskActionable, isTaskClosedOrArchived } from '@shared/task-state'
 import { isTaskCompleted } from '@shared/task-workflow'
+import { getStudyNextApi } from '@renderer/api/client'
 import { CourseNotebook } from '../components/CourseNotebook'
 import { CourseActivitiesPanel } from '../components/CourseActivitiesPanel'
 import { SourcePill } from '../components/SourceBadges'
@@ -424,8 +425,8 @@ export function CourseWorkspace({
   useEffect(() => {
     if (!showDownloads) return
     let cancelled = false
-    void window.studynext?.portal
-      ?.downloadDirectory?.()
+    void getStudyNextApi()
+      ?.portal?.downloadDirectory?.()
       .then((dir) => {
         if (!cancelled && dir) setDownloadDirectory(dir)
       })

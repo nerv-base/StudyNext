@@ -23,6 +23,7 @@ import { summarizeHomeworkDraft } from '@shared/task-state'
 import { errorMessage } from '../../lib/format'
 import { clearDraftTransaction, clearQuestionAnswer, flushDraftWrites } from './draft-writes'
 import { buildClearedAnswers, buildHydratedDraftState, hasAnswerPayload } from './reconcile'
+import { getStudyNextApi } from '@renderer/api/client'
 
 export interface LatestDraftSnapshot {
   taskId: string
@@ -201,7 +202,7 @@ export function useHomeworkDraft({
       }
       const run = async (): Promise<boolean> => {
         try {
-          const saved = await window.studynext.homeworkSubmission.saveDraft(
+          const saved = await getStudyNextApi().homeworkSubmission.saveDraft(
             snapshot.taskId,
             payload
           )
@@ -254,8 +255,8 @@ export function useHomeworkDraft({
     setUnmatchedAnswers([])
     setUndoSnapshot(null)
 
-    void window.studynext.homeworkSubmission
-      .getDraft(taskId)
+    void getStudyNextApi()
+      .homeworkSubmission.getDraft(taskId)
       .then((draft) => {
         if (!alive) return
         const noteToImport =
@@ -325,8 +326,8 @@ export function useHomeworkDraft({
       const snapshot = latestDraftRef.current
       if (dirtyRef.current && !snapshot.readOnly && !clearingRef.current) {
         dirtyRef.current = false
-        void window.studynext.homeworkSubmission
-          .saveDraft(snapshot.taskId, {
+        void getStudyNextApi()
+          .homeworkSubmission.saveDraft(snapshot.taskId, {
             answers: snapshot.answers,
             autoSaveCloudDraft: snapshot.autoSaveCloudDraft,
             sourceNoteId: snapshot.sourceNoteId
@@ -357,7 +358,7 @@ export function useHomeworkDraft({
       // row after clearDraft deleted it.
       try {
         await clearDraftTransaction(dirtyRef, inFlightSaveRef.current, () =>
-          window.studynext.homeworkSubmission.clearDraft(taskId)
+          getStudyNextApi().homeworkSubmission.clearDraft(taskId)
         )
         editVersionRef.current += 1
         if (!aliveRef.current) return
@@ -377,8 +378,8 @@ export function useHomeworkDraft({
         notify('error', errorMessage(error))
         if (!aliveRef.current && dirtyRef.current) {
           const { answers, autoSaveCloudDraft, sourceNoteId } = snapshot
-          await window.studynext.homeworkSubmission
-            .saveDraft(taskId, { answers, autoSaveCloudDraft, sourceNoteId })
+          await getStudyNextApi()
+            .homeworkSubmission.saveDraft(taskId, { answers, autoSaveCloudDraft, sourceNoteId })
             .catch((saveError: unknown) => notify('error', errorMessage(saveError)))
         }
       } finally {

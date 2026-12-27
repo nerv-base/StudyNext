@@ -23,6 +23,7 @@ import {
   type ParsedNoticeContent
 } from '@shared/notice-format'
 import { getCourseClassLabel } from '@shared/course-identity'
+import { getStudyNextApi } from '@renderer/api/client'
 import { Button, EmptyState } from '../ui/primitives'
 import { SourceFilterPills, SourcePill } from '../components/SourceBadges'
 import {
@@ -725,7 +726,7 @@ export function Notices({
                             <button
                               type="button"
                               className="btn ghost small"
-                              onClick={() => void window.studynext.app.openExternal(url)}
+                              onClick={() => void getStudyNextApi().app.openExternal(url)}
                             >
                               打开 <ExternalLink size={13} />
                             </button>
@@ -868,7 +869,7 @@ export function Notices({
                 <button
                   type="button"
                   className="btn small"
-                  onClick={() => void window.studynext.app.openExternal(selectedUrl)}
+                  onClick={() => void getStudyNextApi().app.openExternal(selectedUrl)}
                 >
                   打开原文 <ExternalLink size={13} aria-hidden="true" />
                 </button>

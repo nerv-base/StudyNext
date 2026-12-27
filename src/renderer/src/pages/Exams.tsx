@@ -8,6 +8,7 @@ import {
   type ExamScheduleBucket
 } from '@shared/today-schedule'
 import { parseNormalizedScore } from '@shared/task-workflow'
+import { getStudyNextApi } from '@renderer/api/client'
 import { useMinuteClock } from '../hooks/useMinuteClock'
 import { formatDateTime, formatOptionalDateTime, formatTime, type DdlBurnDown } from '../lib/format'
 import { Button, DdlBurnLine } from '../ui/primitives'
@@ -480,7 +481,7 @@ export function Exams({
                       type="button"
                       className="btn ghost"
                       onClick={() =>
-                        void window.studynext.app.openExternal(exam.sourceUrl as string)
+                        void getStudyNextApi().app.openExternal(exam.sourceUrl as string)
                       }
                     >
                       <ExternalLink size={14} /> 打开官方页面
