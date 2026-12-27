@@ -1,6 +1,22 @@
 import { useEffect, useRef, useState, type CSSProperties, type JSX } from 'react'
 import { CalendarClock, Check, Clock3, MapPin, Plus } from 'lucide-react'
 import { OpalHeroArtwork } from '../../pages/dashboard/OpalHeroArtwork'
+import styles from './QuickStartScenesBase.module.css'
+const s: Record<string, string> = styles
+
+const cx = (...parts: (string | false | null | undefined)[]): string =>
+  parts
+    .filter((part): part is string => typeof part === 'string' && part.length > 0)
+    .flatMap((part) => part.split(/\s+/))
+    .map((token) => {
+      const key = token
+        .replace(/^qs-/, '')
+        .replace(/--/g, '-')
+        .replace(/-([a-z])/g, (_, char: string) => char.toUpperCase())
+      return s[key]
+    })
+    .filter((name): name is string => typeof name === 'string' && name.length > 0)
+    .join(' ')
 
 export interface LivingTodaySceneProps {
   phase: number
@@ -129,27 +145,27 @@ export function LivingTodayScene({ phase, onInteract }: LivingTodaySceneProps): 
   }
 
   return (
-    <div ref={rootRef} className="qs-mini qs-scene-today" data-phase={phase}>
+    <div ref={rootRef} className={cx('qs-mini qs-scene-today')} data-phase={phase}>
       {convertedNow ? (
-        <span key={`fly-${notice}`} className="qs-fly" ref={flyRef} aria-hidden />
+        <span key={`fly-${notice}`} className={cx('qs-fly')} ref={flyRef} aria-hidden />
       ) : null}
 
       <section
-        className={`${blk('hero')} qs-card qs-today-hero`}
+        className={cx(`${blk('hero')} qs-card qs-today-hero`)}
         data-qs-demo={phase === 0 ? 'current' : undefined}
       >
-        <div className="qs-col qs-hero-copy">
-          <span className="qs-chip is-on">
+        <div className={cx('qs-col qs-hero-copy')}>
+          <span className={cx('qs-chip is-on')}>
             <Clock3 size={11} aria-hidden="true" />
             下一节课
           </span>
-          <h4 className="qs-headline">高等数学Ⅰ</h4>
-          <div className="qs-row qs-hero-meta">
-            <span className="qs-inline">
+          <h4 className={cx('qs-headline')}>高等数学Ⅰ</h4>
+          <div className={cx('qs-row qs-hero-meta')}>
+            <span className={cx('qs-inline')}>
               <CalendarClock size={11} aria-hidden="true" />
               08:20–10:00
             </span>
-            <span className="qs-inline">
+            <span className={cx('qs-inline')}>
               <MapPin size={11} aria-hidden="true" />
               理学楼 205
             </span>
@@ -158,17 +174,17 @@ export function LivingTodayScene({ phase, onInteract }: LivingTodaySceneProps): 
         <OpalHeroArtwork />
       </section>
 
-      <div className="qs-today-grid">
-        <section className={`${blk('sched')} qs-card qs-col qs-pane`}>
-          <div className="qs-row">
-            <div className="qs-seg">
+      <div className={cx('qs-today-grid')}>
+        <section className={cx(`${blk('sched')} qs-card qs-col qs-pane`)}>
+          <div className={cx('qs-row')}>
+            <div className={cx('qs-seg')}>
               {DAYS.map((item) => (
                 <button
                   key={item.key}
                   type="button"
                   aria-pressed={day === item.key}
                   data-qs-demo={phase === 1 && item.key === 'fri' ? 'current' : undefined}
-                  className={day === item.key ? 'is-on' : undefined}
+                  className={cx(day === item.key ? 'is-on' : undefined)}
                   onClick={() => {
                     touch()
                     setDayManual(item.key)
@@ -178,19 +194,19 @@ export function LivingTodayScene({ phase, onInteract }: LivingTodaySceneProps): 
                 </button>
               ))}
             </div>
-            <span className="qs-muted qs-auto">纯净排课</span>
+            <span className={cx('qs-muted qs-auto')}>纯净排课</span>
           </div>
 
-          <div className="qs-col qs-timeline" key={day}>
+          <div className={cx('qs-col qs-timeline')} key={day}>
             {SCHEDULE[day].map((slot, index) => (
               <div
                 key={slot.name}
-                className="qs-class"
+                className={cx('qs-class')}
                 style={{ '--tone': slot.tone, '--qs-i': index } as CSSProperties}
               >
                 <time>{slot.time}</time>
-                <i className="qs-dot" aria-hidden="true" />
-                <span className="qs-card qs-slot-card">
+                <i className={cx('qs-dot')} aria-hidden="true" />
+                <span className={cx('qs-card qs-slot-card')}>
                   <strong>{slot.name}</strong>
                   <em>{slot.room}</em>
                 </span>
@@ -198,39 +214,39 @@ export function LivingTodayScene({ phase, onInteract }: LivingTodaySceneProps): 
             ))}
           </div>
 
-          <div className="qs-due">
-            <span className="qs-due-title qs-inline">
+          <div className={cx('qs-due')}>
+            <span className={cx('qs-due-title qs-inline')}>
               <Clock3 size={12} aria-hidden="true" />
               00:00 午夜提醒 · 12月17日晚截止
             </span>
-            <span className="qs-due-count qs-auto" key={pending} ref={dueRef}>
+            <span className={cx('qs-due-count qs-auto')} key={pending} ref={dueRef}>
               待交 {pending}
             </span>
           </div>
         </section>
 
-        <section className={`${blk('notice')} qs-card qs-col qs-pane`}>
-          <div className="qs-row">
+        <section className={cx(`${blk('notice')} qs-card qs-col qs-pane`)}>
+          <div className={cx('qs-row')}>
             <strong>通知中心</strong>
-            <span className="qs-muted qs-auto">左列表 · 右精读</span>
+            <span className={cx('qs-muted qs-auto')}>左列表 · 右精读</span>
           </div>
 
-          <div className="qs-notice">
-            <div className="qs-col qs-notice-list">
+          <div className={cx('qs-notice')}>
+            <div className={cx('qs-col qs-notice-list')}>
               {NOTICES.map((item) => (
                 <button
                   key={item.key}
                   type="button"
                   aria-pressed={notice === item.key}
                   data-qs-demo={phase === 2 && item.key === 'homework' ? 'current' : undefined}
-                  className={notice === item.key ? 'qs-note is-on' : 'qs-note'}
+                  className={cx(notice === item.key ? 'qs-note is-on' : 'qs-note')}
                   onClick={() => {
                     touch()
                     setNoticeManual(item.key)
                   }}
                 >
-                  <i className="qs-dot" aria-hidden="true" />
-                  <span className="qs-col">
+                  <i className={cx('qs-dot')} aria-hidden="true" />
+                  <span className={cx('qs-col')}>
                     <strong>{item.title}</strong>
                     <em>{item.sub}</em>
                   </span>
@@ -238,14 +254,14 @@ export function LivingTodayScene({ phase, onInteract }: LivingTodaySceneProps): 
               ))}
             </div>
 
-            <div className="qs-col qs-reader" key={notice}>
-              <div className="qs-row">
+            <div className={cx('qs-col qs-reader')} key={notice}>
+              <div className={cx('qs-row')}>
                 <strong>{current?.title}</strong>
                 <button
                   ref={btnRef}
                   type="button"
                   data-qs-demo={phase === 3 ? 'current' : undefined}
-                  className={convertedNow ? 'qs-btn qs-auto is-ok' : 'qs-btn qs-auto'}
+                  className={cx(convertedNow ? 'qs-btn qs-auto is-ok' : 'qs-btn qs-auto')}
                   onClick={toggleConvert}
                 >
                   {convertedNow ? (
@@ -261,10 +277,10 @@ export function LivingTodayScene({ phase, onInteract }: LivingTodaySceneProps): 
                   )}
                 </button>
               </div>
-              <div className="qs-facts">
+              <div className={cx('qs-facts')}>
                 {FACTS[notice].map((fact) => (
-                  <div key={fact.label} className="qs-col">
-                    <span className="qs-muted">{fact.label}</span>
+                  <div key={fact.label} className={cx('qs-col')}>
+                    <span className={cx('qs-muted')}>{fact.label}</span>
                     <b>{fact.value}</b>
                   </div>
                 ))}

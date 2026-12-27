@@ -1,0 +1,53 @@
+/* StudyNext — 无框（frameless）弹窗外壳：供 QuickStartGuide 剧场使用 */
+.framelessBackdrop {
+  background: rgba(232, 240, 252, 0.72);
+  backdrop-filter: blur(22px) saturate(145%);
+}
+:global(html[data-theme='dark']) .framelessBackdrop {
+  background: rgba(6, 11, 23, 0.76);
+  backdrop-filter: blur(24px) saturate(150%);
+}
+.framelessModal {
+  position: relative;
+  width: min(1080px, calc(100vw - 56px));
+  max-height: none;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.framelessHeader {
+  position: absolute;
+  inset: -4px -4px auto auto;
+  z-index: 6;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.framelessHeader > div {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.framelessClose {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  border: 1px solid var(--ds-border-subtle);
+  border-radius: 999px;
+  color: var(--ds-text-secondary);
+  background: color-mix(in srgb, var(--ds-surface) 58%, transparent);
+  backdrop-filter: blur(14px) saturate(150%);
+}
+.framelessClose:hover {
+  transform: translateY(-2px);
+}
+.framelessBody {
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+}

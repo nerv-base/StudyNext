@@ -1,5 +1,21 @@
 import { useEffect, useState, type CSSProperties, type JSX } from 'react'
 import { BookOpen, Database, Languages, Lock, School } from 'lucide-react'
+import styles from './QuickStartScenesBase.module.css'
+const s: Record<string, string> = styles
+
+const cx = (...parts: (string | false | null | undefined)[]): string =>
+  parts
+    .filter((part): part is string => typeof part === 'string' && part.length > 0)
+    .flatMap((part) => part.split(/\s+/))
+    .map((token) => {
+      const key = token
+        .replace(/^qs-/, '')
+        .replace(/--/g, '-')
+        .replace(/-([a-z])/g, (_, char: string) => char.toUpperCase())
+      return s[key]
+    })
+    .filter((name): name is string => typeof name === 'string' && name.length > 0)
+    .join(' ')
 
 export interface ConnectConstellationSceneProps {
   phase: number
@@ -108,10 +124,14 @@ export function ConnectConstellationScene({
   }
 
   return (
-    <div className="qs-mini qs-scene-connect" data-phase={phase}>
-      <div className="qs-connect">
-        <div className={`${blk('src')} qs-col qs-connect-srcs`}>
-          <span className="qs-muted">数据源 · 只读</span>
+    <div
+      className={cx('qs-mini qs-scene-connect')}
+      data-testid="qs-scene-connect"
+      data-phase={phase}
+    >
+      <div className={cx('qs-connect')}>
+        <div className={cx(`${blk('src')} qs-col qs-connect-srcs`)}>
+          <span className={cx('qs-muted')}>数据源 · 只读</span>
           {SOURCES.map((source, index) => {
             const on = Boolean(flags[index])
             const Icon = source.icon
@@ -122,17 +142,17 @@ export function ConnectConstellationScene({
                 type="button"
                 aria-pressed={on}
                 data-qs-demo={index === demoIndex ? 'current' : undefined}
-                className={on ? 'qs-card qs-src is-on' : 'qs-card qs-src'}
+                className={cx(on ? 'qs-card qs-src is-on' : 'qs-card qs-src')}
                 onClick={() => toggle(index)}
               >
-                <span className="qs-src-icon" aria-hidden="true">
+                <span className={cx('qs-src-icon')} aria-hidden="true">
                   <Icon size={16} />
                 </span>
-                <span className="qs-col qs-src-copy">
+                <span className={cx('qs-col qs-src-copy')}>
                   <strong>{source.title}</strong>
                   <em>{source.sub}</em>
                   {source.tags ? (
-                    <span className="qs-src-tags">
+                    <span className={cx('qs-src-tags')}>
                       {source.tags.map((tag, tagIndex) => (
                         <span key={tag} style={{ '--qs-i': tagIndex } as CSSProperties}>
                           {tag}
@@ -141,10 +161,10 @@ export function ConnectConstellationScene({
                     </span>
                   ) : null}
                 </span>
-                <span className="qs-src-state">
+                <span className={cx('qs-src-state')}>
                   {on ? (index === 0 && authenticated ? '已连接' : '只读已开') : '未连 · 零痕迹'}
                 </span>
-                <span className={on ? 'qs-switch is-on' : 'qs-switch'} aria-hidden="true">
+                <span className={cx(on ? 'qs-switch is-on' : 'qs-switch')} aria-hidden="true">
                   <i />
                 </span>
               </button>
@@ -153,12 +173,12 @@ export function ConnectConstellationScene({
         </div>
 
         <div
-          className={`${blk('flow')} qs-connect-flow`}
+          className={cx(`${blk('flow')} qs-connect-flow`)}
           data-qs-demo={phase === 1 ? 'current' : undefined}
         >
           <svg viewBox="0 0 96 220" preserveAspectRatio="none" fill="none" aria-hidden="true">
             {ARCS.map((d, index) => (
-              <path key={d} className={flags[index] ? 'qs-arc is-live' : 'qs-arc'} d={d} />
+              <path key={d} className={cx(flags[index] ? 'qs-arc is-live' : 'qs-arc')} d={d} />
             ))}
             {ARCS.map((d, index) =>
               flags[index] ? (
@@ -173,25 +193,25 @@ export function ConnectConstellationScene({
               ) : null
             )}
           </svg>
-          <span className="qs-muted">{flowLive ? '只读同步中' : '等待官方会话'}</span>
+          <span className={cx('qs-muted')}>{flowLive ? '只读同步中' : '等待官方会话'}</span>
         </div>
 
         <div
-          className={`${blk('ws')} qs-card qs-col qs-ws`}
+          className={cx(`${blk('ws')} qs-card qs-col qs-ws`)}
           data-qs-demo={phase === 3 ? 'current' : undefined}
         >
-          <div className="qs-row qs-ws-head">
-            <span className="qs-src-icon" aria-hidden="true">
+          <div className={cx('qs-row qs-ws-head')}>
+            <span className={cx('qs-src-icon')} aria-hidden="true">
               <Database size={15} />
             </span>
             <strong>本机加密工作区</strong>
-            <em className="qs-auto">按账号隔离</em>
+            <em className={cx('qs-auto')}>按账号隔离</em>
           </div>
-          <div className="qs-row qs-ws-chips">
+          <div className={cx('qs-row qs-ws-chips')}>
             {CHIPS.map((chip) => {
               const on = Boolean(flags[chip.from]) && (chip.counted || phase >= 1)
               return (
-                <span key={chip.label} className={on ? 'qs-chip is-on' : 'qs-chip'}>
+                <span key={chip.label} className={cx(on ? 'qs-chip is-on' : 'qs-chip')}>
                   {chip.counted ? (
                     <>
                       <b>{courseCount}</b> {chip.label}
@@ -202,12 +222,12 @@ export function ConnectConstellationScene({
                 </span>
               )
             })}
-            <span className="qs-chip is-on">
+            <span className={cx('qs-chip is-on')}>
               <Lock size={11} aria-hidden="true" />
               密钥不出本机
             </span>
           </div>
-          <span className="qs-muted">只读取官方页面数据 · 密码零留存</span>
+          <span className={cx('qs-muted')}>只读取官方页面数据 · 密码零留存</span>
         </div>
       </div>
     </div>

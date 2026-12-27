@@ -1,0 +1,358 @@
+/* StudyNext — QuickStart 场景 3~5 + AtmosphereLab 深色预览（CSS Module）
+   样式真源：原 ui/quick-start-v2.css（已整文件删除）。
+   共用原子（row / col / card / chip / blk / switch …）见 QuickStartScenesBase.module.css。 */
+@keyframes qs-pop {
+  0% {
+    transform: scale(0.82);
+  }
+  55% {
+    transform: scale(1.12);
+  }
+}
+@keyframes qs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+/* ── 场景 3 · 微缩课程空间 ──────────────────────────────────────────── */
+.gallery {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-height: 0;
+}
+.gcard {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 14px 14px;
+  color: inherit;
+  text-align: left;
+  animation: qs-rise 540ms var(--ds-ease-spring) both;
+  animation-delay: calc(var(--qs-i, 0) * 60ms);
+}
+.gcard:hover {
+  transform: translateY(-3px);
+}
+.gcardBand {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  margin: 0 -14px 10px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--ds-border);
+  background: color-mix(in srgb, var(--tone) 12%, var(--ds-surface));
+}
+.gcardBand i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ds-surface);
+  color: var(--tone);
+  font-size: 12px;
+}
+.gcardFoot {
+  justify-content: space-between;
+  margin-top: auto;
+}
+.gcardLine {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: color-mix(in srgb, var(--ds-text) 8%, transparent);
+}
+.gcardLine i {
+  display: block;
+  height: 100%;
+  background: var(--tone);
+}
+.space {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 12px;
+  min-height: 0;
+}
+.railItem {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border-radius: 8px;
+}
+.railItem.isOn {
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent);
+}
+.check {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 0;
+  cursor: pointer;
+}
+.check input {
+  position: absolute;
+  opacity: 0;
+}
+.checkBox {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--ds-border);
+  border-radius: 6px;
+}
+.check.isDone .checkBox {
+  border-color: var(--ds-accent);
+  background: var(--ds-accent);
+  animation: qs-pop 400ms var(--ds-ease-spring);
+}
+.check.isDone .checkBox::after {
+  content: '✓';
+  color: #ffffff;
+  font-size: 11px;
+  line-height: 1;
+}
+.saveDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ds-success);
+  animation: qs-pop 900ms var(--ds-ease-spring);
+}
+.pdfPage {
+  position: relative;
+  overflow: hidden;
+  gap: 7px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--ds-surface-muted);
+}
+.pdfPage i:not(.pdfScan) {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ds-text) 10%, transparent);
+}
+.pdfScan {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 26px;
+  background: linear-gradient(180deg, transparent, var(--ds-accent-soft), transparent);
+  animation: qs-scan 2.6s var(--ds-ease) infinite;
+}
+@keyframes qs-scan {
+  from {
+    transform: translateY(-28px);
+  }
+  to {
+    transform: translateY(140px);
+  }
+}
+.metrics {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: auto;
+  padding: 11px 14px;
+}
+.metrics b {
+  animation: qs-pop 400ms var(--ds-ease-spring);
+}
+
+/* ── 场景 4 · 微缩作业与成绩 ────────────────────────────────────────── */
+.hw {
+  display: grid;
+  grid-template-rows: auto auto;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-content: center;
+  gap: 14px;
+  height: 100%;
+}
+.hwFocus {
+  grid-row: 1 / span 2;
+  gap: 14px;
+  padding: 18px 20px;
+}
+.ddlWhen {
+  flex-direction: column;
+  align-items: flex-end;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.ddlLeft {
+  color: var(--ds-warning);
+  animation: qs-breathe 2.4s var(--ds-ease) infinite alternate;
+}
+@keyframes qs-breathe {
+  to {
+    opacity: 0.62;
+  }
+}
+.taskRow,
+.scores span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: var(--ds-surface-muted);
+}
+.clock {
+  color: var(--ds-warning);
+}
+.hwGrades {
+  position: relative;
+  overflow: hidden;
+  gap: 14px;
+  padding: 18px 20px;
+}
+.gpa b {
+  font-size: 26px;
+  font-weight: 700;
+}
+.gpaScale {
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ds-text) 9%, transparent);
+}
+.gpaScale i {
+  display: block;
+  height: 100%;
+  background: var(--ds-accent);
+}
+.scores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.scores b {
+  margin-left: auto;
+}
+.mask {
+  transition:
+    filter 380ms var(--ds-ease),
+    opacity 380ms var(--ds-ease);
+}
+.mask.isMasked {
+  opacity: 0.55;
+  filter: blur(7px);
+  user-select: none;
+}
+.sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: qs-sweep 900ms var(--ds-ease-out) forwards;
+}
+@keyframes qs-sweep {
+  from {
+    transform: translateX(-60%);
+  }
+  to {
+    transform: translateX(60%);
+  }
+}
+.safe {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: var(--ds-success);
+}
+.safe.isFocus {
+  border-color: var(--ds-success-border);
+  background: var(--ds-success-soft);
+}
+.toastSlot {
+  display: flex;
+  justify-content: flex-end;
+}
+.toast {
+  width: 300px;
+  padding: 14px 16px;
+  background: color-mix(in srgb, var(--ds-surface) 78%, transparent);
+  backdrop-filter: blur(20px) saturate(170%);
+  opacity: 0;
+  transform: translate(26px, 28px) scale(0.94);
+  transition:
+    transform 640ms var(--ds-ease-spring),
+    opacity 340ms var(--ds-ease);
+}
+.toast.isOn {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── 场景 5 · 微缩快捷与隐私（AtmosphereLab 深色预览） ───────────────── */
+.livePreview {
+  height: 100%;
+  gap: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ds-text);
+}
+.labTop {
+  justify-content: center;
+}
+.labStage {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  overflow: hidden;
+}
+.palette {
+  width: min(470px, 100%);
+  padding: 14px;
+  background: color-mix(in srgb, var(--ds-surface) 84%, transparent);
+  backdrop-filter: blur(22px) saturate(180%);
+  transition: transform 460ms var(--ds-ease-out);
+}
+.palIn {
+  color: var(--ds-text);
+  font-size: 14px;
+}
+.palHits {
+  position: relative;
+  gap: 0;
+}
+.palBand {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--ds-accent-soft);
+  transform: translateY(calc(var(--qs-hit, 0) * 34px));
+  transition: transform 460ms var(--ds-ease-out);
+}
+.hit {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 34px;
+}
+.hit.isOn {
+  color: var(--ds-accent);
+}
+.mcp {
+  align-self: center;
+}

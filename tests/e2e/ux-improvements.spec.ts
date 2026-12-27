@@ -126,7 +126,7 @@ test.describe('UX 回归测试：冷启动引导、笔记卸载自动保存、�
   })
 
   test('冷启动《快速开始》5 步实景动画导览、移除演示数据入口与空状态 CTA', async () => {
-    const onboarding = page.locator('.today-onboarding-card')
+    const onboarding = page.locator('[data-testid="today-onboarding-card"]')
     await expect(onboarding).toBeVisible()
     await expect(onboarding).toContainText('快速开始 · StudyNext')
     await expect(onboarding).toContainText('需要登录学习通')
@@ -139,11 +139,15 @@ test.describe('UX 回归测试：冷启动引导、笔记卸载自动保存、�
     await expect(stepTabs.nth(0)).toHaveAttribute('aria-selected', 'true')
     await expect(onboarding.getByRole('tabpanel')).toContainText('通过官方页面安全登录')
 
-    const beatPills = onboarding.locator('.qs-beat-pill')
+    const beatPills = onboarding.locator('[data-testid="qs-beat-pill"]')
     await expect(beatPills).toHaveCount(4)
     await beatPills.nth(2).click()
-    await expect(beatPills.nth(2)).toHaveClass(/is-current/)
-    await expect(onboarding.locator('.qs-scene-connect')).toHaveAttribute('data-phase', '2')
+    await expect(beatPills.nth(2)).toHaveAttribute('data-testid', 'qs-beat-pill')
+    await expect(beatPills.nth(2)).toHaveAttribute('data-current', 'true')
+    await expect(onboarding.locator('[data-testid="qs-scene-connect"]')).toHaveAttribute(
+      'data-phase',
+      '2'
+    )
 
     const pauseBtn = onboarding.getByRole('button', { name: '暂停动画演示' })
     await pauseBtn.click()
@@ -161,8 +165,11 @@ test.describe('UX 回归测试：冷启动引导、笔记卸载自动保存、�
     await stepTabs.nth(4).click()
     await expect(stepTabs.nth(4)).toHaveAttribute('aria-selected', 'true')
     await expect(onboarding.getByRole('tabpanel')).toContainText('全局搜索与命令')
-    await onboarding.locator('.qs-beat-pill').nth(2).click()
-    await expect(onboarding.locator('.qs-live-preview')).toHaveClass(/is-dark/)
+    await onboarding.locator('[data-testid="qs-beat-pill"]').nth(2).click()
+    await expect(onboarding.locator('[data-testid="qs-live-preview"]')).toHaveAttribute(
+      'data-preview-theme',
+      'dark'
+    )
 
     const initialBootstrap = await getBootstrap(page)
     expect(initialBootstrap.courses).toHaveLength(0)

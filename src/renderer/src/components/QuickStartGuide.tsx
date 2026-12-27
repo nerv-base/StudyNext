@@ -41,6 +41,22 @@ import { ConnectConstellationScene } from './quick-start/ConnectConstellationSce
 import { CourseStudioScene } from './quick-start/CourseStudioScene'
 import { HomeworkShieldScene } from './quick-start/HomeworkShieldScene'
 import { LivingTodayScene } from './quick-start/LivingTodayScene'
+import styles from './QuickStartGuide.module.css'
+
+const s: Record<string, string> = styles
+const cx = (...parts: (string | false | null | undefined)[]): string =>
+  parts
+    .filter((part): part is string => typeof part === 'string' && part.length > 0)
+    .flatMap((part) => part.split(/\s+/))
+    .map((token) => {
+      const key = token
+        .replace(/^qs-/, '')
+        .replace(/--/g, '-')
+        .replace(/-([a-z])/g, (_, char: string) => char.toUpperCase())
+      return s[key]
+    })
+    .filter((name): name is string => typeof name === 'string' && name.length > 0)
+    .join(' ')
 
 export interface QuickStartGuideProps {
   mode: 'embedded' | 'modal'
@@ -56,6 +72,7 @@ export interface QuickStartGuideProps {
 }
 
 const BEAT_DURATION_MS = 2600
+const liveClass = s.isLive ?? 'is-live'
 
 const TAB_KEYS: Record<string, number> = {
   ArrowRight: 1,
@@ -115,7 +132,7 @@ const EMBED_PLATFORMS: readonly { label: string; sub: string; section: SettingsS
  * `.qs-sr-only`（屏幕阅读器可读、E2E 文本锚点 100% 命中，屏幕上零冗字）。
  * 自动播放时一枚半透明演示光标（`.qs-demo-cursor`）沿 `[data-qs-demo="current"]`
  * 丝滑移动并触发点击涟漪；用户一旦亲手点击或开启「减少动态效果」即优雅淡出。
- * 样式全部落在 `@layer redesigned` 的 `quick-start-v2.css`。
+ * 样式全部落在局部 CSS Module `QuickStartGuide.module.css`。
  */
 export function QuickStartGuide({
   mode,
@@ -140,6 +157,7 @@ export function QuickStartGuide({
   )
   const stageRef = useRef<HTMLDivElement | null>(null)
   const cursorRef = useRef<HTMLDivElement | null>(null)
+  const winBodyRef = useRef<HTMLDivElement | null>(null)
 
   // 自动节拍器：点击节拍胶囊会重置计时（beatEpoch），保证手动选中的拍稳定停留一拍。
   useEffect(() => {
@@ -169,13 +187,12 @@ export function QuickStartGuide({
 
   // 演示光标：只写内联 transform（零 React 重渲染），跟随当前拍正在演示的控件。
   const placeCursor = useCallback((): void => {
-    const stage = stageRef.current
     const cursor = cursorRef.current
-    if (!stage || !cursor) return
-    const body = stage.querySelector<HTMLElement>('.qs-win-body')
-    const target = body?.querySelector<HTMLElement>('[data-qs-demo="current"]')
-    if (!body || !target) {
-      cursor.classList.remove('is-live')
+    const body = winBodyRef.current
+    if (!body || !cursor) return
+    const target = body.querySelector<HTMLElement>('[data-qs-demo="current"]')
+    if (!target) {
+      cursor.classList.remove(liveClass)
       return
     }
     const box = body.getBoundingClientRect()
@@ -183,13 +200,13 @@ export function QuickStartGuide({
     const x = Math.round(rect.left - box.left + rect.width / 2)
     const y = Math.round(rect.top - box.top + rect.height / 2)
     cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`
-    cursor.classList.add('is-live')
+    cursor.classList.add(liveClass)
   }, [])
 
   useEffect(() => {
     const cursor = cursorRef.current
     if (paused) {
-      cursor?.classList.remove('is-live')
+      cursor?.classList.remove(liveClass)
       return
     }
     const frame = window.requestAnimationFrame(placeCursor)
@@ -317,21 +334,22 @@ export function QuickStartGuide({
 
   return (
     <section
-      className={
+      className={cx(
         mode === 'embedded'
           ? 'today-onboarding-card qs-root qs-root--embedded'
-          : 'qs-root qs-root--modal qs-modal-body'
-      }
+          : 'qs-root qs-root--modal'
+      )}
+      data-testid={mode === 'embedded' ? 'today-onboarding-card' : undefined}
       aria-label={mode === 'embedded' ? '快速开始与登录学习通引导' : 'StudyNext 快速开始指南'}
     >
       {mode === 'embedded' ? (
-        <header className="qs-embed-bar">
-          <div className="qs-row">
+        <header className={cx('qs-embed-bar')}>
+          <div className={cx('qs-row')}>
             <BrandMark size={16} />
-            <h1 className="qs-embed-title">快速开始 · StudyNext</h1>
+            <h1 className={cx('qs-embed-title')}>快速开始 · StudyNext</h1>
             <Badge tone="warning">需要登录学习通</Badge>
           </div>
-          <div className="qs-row">
+          <div className={cx('qs-row')}>
             {onConnectChaoxing ? (
               <Button variant="primary" size="sm" onClick={onConnectChaoxing}>
                 <LogIn size={13} /> 登录学习通
@@ -347,18 +365,18 @@ export function QuickStartGuide({
       ) : null}
 
       {mode === 'embedded' && onNavigate ? (
-        <div className="qs-embed-platforms" aria-label="快捷接入其他学习平台">
-          <span className="qs-muted">还支持多平台同时接入</span>
-          <span className="qs-row">
+        <div className={cx('qs-embed-platforms')} aria-label="快捷接入其他学习平台">
+          <span className={cx('qs-muted')}>还支持多平台同时接入</span>
+          <span className={cx('qs-row')}>
             {EMBED_PLATFORMS.map((item) => (
               <button
                 key={item.section}
                 type="button"
-                className="qs-embed-plat-btn"
+                className={cx('qs-embed-plat-btn')}
                 onClick={() => openSettingsSection(item.section)}
               >
                 {item.label}
-                <em className="qs-muted">{item.sub}</em>
+                <em className={cx('qs-muted')}>{item.sub}</em>
               </button>
             ))}
           </span>
@@ -366,12 +384,12 @@ export function QuickStartGuide({
       ) : null}
 
       <nav
-        className="qs-tabs"
+        className={cx('qs-tabs')}
         role="tablist"
         aria-label="快速开始步骤"
         style={{ '--qs-tab': activeIndex } as CSSProperties}
       >
-        <i className="qs-tabs-glider" aria-hidden="true" />
+        <i className={cx('qs-tabs-glider')} aria-hidden="true" />
         {QUICK_START_STEPS.map((step, index) => {
           const isActive = step.id === activeStep.id
           return (
@@ -385,11 +403,11 @@ export function QuickStartGuide({
               aria-controls={`qs-panel-${mode}-${step.id}`}
               tabIndex={isActive ? 0 : -1}
               title={`${step.order}. ${step.title} · ${step.railSummary}`}
-              className={isActive ? 'qs-tab is-active' : 'qs-tab'}
+              className={cx(isActive ? 'qs-tab is-active' : 'qs-tab')}
               onClick={() => selectStep(step.id)}
               onKeyDown={(event) => handleTabKeyDown(event, index)}
             >
-              <span className="qs-tab-n" aria-hidden="true">
+              <span className={cx('qs-tab-n')} aria-hidden="true">
                 {step.order}
               </span>
               <span>{NAV_LABEL[step.id]}</span>
@@ -402,10 +420,10 @@ export function QuickStartGuide({
         id={`qs-panel-${mode}-${activeStep.id}`}
         role="tabpanel"
         aria-labelledby={`qs-tab-${mode}-${activeStep.id}`}
-        className="qs-panel"
+        className={cx('qs-panel')}
       >
         {/* 视觉上零冗字：文案语义只留给屏幕阅读器与 E2E 文本锚点。 */}
-        <div className="qs-sr-only">
+        <div className={cx('qs-sr-only')}>
           <h3>{activeStep.headline}</h3>
           <ul>
             {activeStep.highlights.map((item) => (
@@ -416,24 +434,26 @@ export function QuickStartGuide({
 
         <div
           ref={stageRef}
-          className={paused ? 'qs-stage is-paused' : 'qs-stage'}
+          className={cx(paused ? 'qs-stage is-paused' : 'qs-stage')}
+          data-qs-stage
+          data-paused={paused ? 'true' : 'false'}
           onPointerMove={trackPointer}
           onPointerLeave={trackPointer}
         >
-          <i className="qs-halo" aria-hidden="true" />
+          <i className={cx('qs-halo')} aria-hidden="true" />
 
-          <div className="qs-win">
-            <div className="qs-win-bar">
-              <span className="qs-row qs-win-brand">
+          <div className={cx('qs-win')}>
+            <div className={cx('qs-win-bar')}>
+              <span className={cx('qs-row qs-win-brand')}>
                 <BrandMark size={15} />
                 StudyNext
               </span>
-              <div className="qs-seg">
+              <div className={cx('qs-seg')}>
                 {WINDOW_NAV.map((item) => (
                   <button
                     key={item.id}
                     type="button"
-                    className={host === item.id ? 'is-on' : undefined}
+                    className={cx(host === item.id ? 'is-on' : undefined)}
                     aria-current={host === item.id ? 'page' : undefined}
                     onClick={() => selectStep(item.step)}
                   >
@@ -441,10 +461,10 @@ export function QuickStartGuide({
                   </button>
                 ))}
               </div>
-              <div className="qs-row qs-win-tools qs-auto">
+              <div className={cx('qs-row qs-win-tools qs-auto')}>
                 <button
                   type="button"
-                  className="qs-win-search"
+                  className={cx('qs-win-search')}
                   onClick={onOpenCommandPalette}
                   disabled={!onOpenCommandPalette}
                 >
@@ -454,7 +474,7 @@ export function QuickStartGuide({
                 </button>
                 <button
                   type="button"
-                  className="qs-win-search"
+                  className={cx('qs-win-search')}
                   aria-label="切换浅深色主题"
                   onClick={onToggleTheme}
                   disabled={!onToggleTheme}
@@ -464,33 +484,35 @@ export function QuickStartGuide({
               </div>
             </div>
 
-            <div className="qs-win-body" key={activeStep.id}>
+            <div ref={winBodyRef} className={cx('qs-win-body')} key={activeStep.id}>
               {renderScene()}
-              <div className="qs-demo-cursor" ref={cursorRef} aria-hidden="true">
-                <i className="qs-demo-ring" />
-                <i className="qs-demo-pin" />
+              <div className={cx('qs-demo-cursor')} ref={cursorRef} aria-hidden="true">
+                <i className={cx('qs-demo-ring')} />
+                <i className={cx('qs-demo-pin')} />
               </div>
             </div>
           </div>
 
-          <footer className="qs-dock">
-            <div className="qs-dock-side">{renderStepAction()}</div>
+          <footer className={cx('qs-dock')}>
+            <div className={cx('qs-dock-side')}>{renderStepAction()}</div>
 
-            <div className="qs-dock-beats" aria-label="动画演示进度控制">
+            <div className={cx('qs-dock-beats')} aria-label="动画演示进度控制">
               {SCENE_BEATS[activeStep.id].map((label, idx) => {
                 const isCurrent = idx === phase
                 return (
                   <button
                     key={label}
                     type="button"
-                    className={isCurrent ? 'qs-beat-pill is-current' : 'qs-beat-pill'}
+                    data-testid="qs-beat-pill"
+                    data-current={isCurrent ? 'true' : 'false'}
+                    className={cx(isCurrent ? 'qs-beat-pill is-current' : 'qs-beat-pill')}
                     onClick={() => {
                       setPhase(idx)
                       setBeatEpoch((value) => value + 1)
                     }}
                   >
                     <span>{label}</span>
-                    <span className="qs-beat-bar" aria-hidden="true">
+                    <span className={cx('qs-beat-bar')} aria-hidden="true">
                       <i
                         key={`${activeStep.id}-${idx}-${isCurrent ? 'on' : 'off'}`}
                         style={{ animationDuration: `${BEAT_DURATION_MS}ms` }}
@@ -501,7 +523,7 @@ export function QuickStartGuide({
               })}
               <button
                 type="button"
-                className="qs-reel-toggle"
+                className={cx('qs-reel-toggle')}
                 onClick={() => setPaused((value) => !value)}
                 aria-label={paused ? '播放动画演示' : '暂停动画演示'}
               >
@@ -509,7 +531,7 @@ export function QuickStartGuide({
               </button>
             </div>
 
-            <div className="qs-dock-side qs-dock-nav">
+            <div className={cx('qs-dock-side qs-dock-nav')}>
               <Button
                 variant="ghost"
                 size="sm"
@@ -520,7 +542,7 @@ export function QuickStartGuide({
               >
                 <ChevronLeft size={14} /> 上一步
               </Button>
-              <span className="qs-muted">
+              <span className={cx('qs-muted')}>
                 {activeStep.order} / {QUICK_START_STEPS.length}
               </span>
               {nextStepId ? (

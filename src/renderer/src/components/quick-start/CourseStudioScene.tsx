@@ -1,5 +1,22 @@
 import { useEffect, useState, type CSSProperties, type JSX } from 'react'
 import { FileText, LayoutGrid, ListChecks, PanelLeftClose } from 'lucide-react'
+import rest from './QuickStartScenesRest.module.css'
+import styles from './QuickStartScenesBase.module.css'
+const s: Record<string, string> = { ...styles, ...rest }
+
+const cx = (...parts: (string | false | null | undefined)[]): string =>
+  parts
+    .filter((part): part is string => typeof part === 'string' && part.length > 0)
+    .flatMap((part) => part.split(/\s+/))
+    .map((token) => {
+      const key = token
+        .replace(/^qs-/, '')
+        .replace(/--/g, '-')
+        .replace(/-([a-z])/g, (_, char: string) => char.toUpperCase())
+      return s[key]
+    })
+    .filter((name): name is string => typeof name === 'string' && name.length > 0)
+    .join(' ')
 
 export interface CourseStudioSceneProps {
   phase: number
@@ -96,14 +113,14 @@ export function CourseStudioScene({ phase, onInteract }: CourseStudioSceneProps)
   }
 
   return (
-    <div className="qs-mini qs-col qs-scene-courses" data-phase={phase}>
-      <div className="qs-row">
-        <div className="qs-seg">
+    <div className={cx('qs-mini qs-col qs-scene-courses')} data-phase={phase}>
+      <div className={cx('qs-row')}>
+        <div className={cx('qs-seg')}>
           <button
             type="button"
             aria-pressed={view === 'space'}
             data-qs-demo={phase === 1 ? 'current' : undefined}
-            className={view === 'space' ? 'is-on' : undefined}
+            className={cx(view === 'space' ? 'is-on' : undefined)}
             onClick={() => pickView('space')}
           >
             <PanelLeftClose size={12} aria-hidden="true" />
@@ -112,56 +129,58 @@ export function CourseStudioScene({ phase, onInteract }: CourseStudioSceneProps)
           <button
             type="button"
             aria-pressed={view === 'gallery'}
-            className={view === 'gallery' ? 'is-on' : undefined}
+            className={cx(view === 'gallery' ? 'is-on' : undefined)}
             onClick={() => pickView('gallery')}
           >
             <LayoutGrid size={12} aria-hidden="true" />
             全部课程
           </button>
         </div>
-        <span className="qs-muted">
+        <span className={cx('qs-muted')}>
           {view === 'gallery' ? '本学期课程空间 · 4 门课 · 4 项待交' : '数据结构与算法 · 第 3 章'}
         </span>
       </div>
 
       {view === 'gallery' ? (
-        <div className={`${blk('gallery')} qs-gallery`}>
+        <div className={cx(`${blk('gallery')} qs-gallery`)}>
           {GALLERY.map((card, index) => (
             <button
               key={card.name}
               type="button"
               data-qs-demo={phase === 0 && index === 1 ? 'current' : undefined}
-              className="qs-card qs-gcard"
+              className={cx('qs-card qs-gcard')}
               style={{ '--tone': card.tone, '--qs-i': index } as CSSProperties}
               onClick={() => pickView('space')}
             >
-              <span className="qs-gcard-band" aria-hidden="true">
+              <span className={cx('qs-gcard-band')} aria-hidden="true">
                 <i>{card.initial}</i>
               </span>
               <strong>{card.name}</strong>
               <em>{card.meta}</em>
-              <span className="qs-row qs-gcard-foot">
+              <span className={cx('qs-row qs-gcard-foot')}>
                 <span>{card.pending > 0 ? `${card.pending} 项待交` : '已清空'}</span>
                 <span>{card.progress}%</span>
               </span>
-              <span className="qs-gcard-line" aria-hidden="true">
+              <span className={cx('qs-gcard-line')} aria-hidden="true">
                 <i style={{ width: `${card.progress}%` }} />
               </span>
             </button>
           ))}
         </div>
       ) : (
-        <div className="qs-space">
-          <aside className="qs-card qs-col qs-pane qs-course-rail">
+        <div className={cx('qs-space')}>
+          <aside className={cx('qs-card qs-col qs-pane qs-course-rail')}>
             {RAIL.map((group) => (
-              <div key={group.title} className="qs-col qs-rail-group">
-                <span className="qs-muted">{group.title}</span>
+              <div key={group.title} className={cx('qs-col qs-rail-group')}>
+                <span className={cx('qs-muted')}>{group.title}</span>
                 {group.items.map((item) => (
                   <span
                     key={item}
-                    className={item === '数据结构与算法' ? 'qs-rail-item is-on' : 'qs-rail-item'}
+                    className={cx(
+                      item === '数据结构与算法' ? 'qs-rail-item is-on' : 'qs-rail-item'
+                    )}
                   >
-                    <i className="qs-dot" aria-hidden="true" />
+                    <i className={cx('qs-dot')} aria-hidden="true" />
                     {item}
                   </span>
                 ))}
@@ -169,13 +188,13 @@ export function CourseStudioScene({ phase, onInteract }: CourseStudioSceneProps)
             ))}
           </aside>
 
-          <div className="qs-col qs-space-main">
-            <div className={`${blk('notes')} qs-card qs-col qs-pane qs-notes`}>
-              <span className="qs-row">
+          <div className={cx('qs-col qs-space-main')}>
+            <div className={cx(`${blk('notes')} qs-card qs-col qs-pane qs-notes`)}>
+              <span className={cx('qs-row')}>
                 <ListChecks size={12} aria-hidden="true" />
                 <strong>考前复习清单.md</strong>
-                <em className="qs-muted qs-auto qs-inline">
-                  <i key={checked} className="qs-save-dot" aria-hidden="true" />
+                <em className={cx('qs-muted qs-auto qs-inline')}>
+                  <i key={checked} className={cx('qs-save-dot')} aria-hidden="true" />
                   已自动保存
                 </em>
               </span>
@@ -183,27 +202,27 @@ export function CourseStudioScene({ phase, onInteract }: CourseStudioSceneProps)
                 <label
                   key={label}
                   data-qs-demo={phase === 2 && index === 2 ? 'current' : undefined}
-                  className={todos[index] ? 'qs-check is-done' : 'qs-check'}
+                  className={cx(todos[index] ? 'qs-check is-done' : 'qs-check')}
                 >
                   <input
                     type="checkbox"
                     checked={Boolean(todos[index])}
                     onChange={() => toggleTodo(index)}
                   />
-                  <i className="qs-check-box" aria-hidden="true" />
+                  <i className={cx('qs-check-box')} aria-hidden="true" />
                   <span>{label}</span>
                 </label>
               ))}
             </div>
 
-            <div className="qs-card qs-col qs-pane qs-pdf">
-              <span className="qs-row">
+            <div className={cx('qs-card qs-col qs-pane qs-pdf')}>
+              <span className={cx('qs-row')}>
                 <FileText size={12} aria-hidden="true" />
                 <strong>讲义重点.pdf</strong>
-                <em className="qs-muted qs-auto">2 / 24 页</em>
+                <em className={cx('qs-muted qs-auto')}>2 / 24 页</em>
               </span>
-              <span className="qs-col qs-pdf-page" aria-hidden="true">
-                <i className="qs-pdf-scan" />
+              <span className={cx('qs-col qs-pdf-page')} aria-hidden="true">
+                <i className={cx('qs-pdf-scan')} />
                 <i style={{ width: '68%' }} />
                 <i style={{ width: '92%' }} />
                 <i style={{ width: '54%' }} />
@@ -212,7 +231,7 @@ export function CourseStudioScene({ phase, onInteract }: CourseStudioSceneProps)
             </div>
 
             <div
-              className={`${blk('grades')} qs-card qs-metrics`}
+              className={cx(`${blk('grades')} qs-card qs-metrics`)}
               data-qs-demo={phase === 3 ? 'current' : undefined}
             >
               <span>
@@ -221,7 +240,7 @@ export function CourseStudioScene({ phase, onInteract }: CourseStudioSceneProps)
               <span>
                 学分 <b key={checked}>{31 + checked * 2}</b> / 65
               </span>
-              <span className="qs-muted qs-auto">官方学情 · 只读</span>
+              <span className={cx('qs-muted qs-auto')}>官方学情 · 只读</span>
             </div>
           </div>
         </div>

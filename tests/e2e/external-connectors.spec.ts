@@ -73,7 +73,7 @@ test('第三方平台统一接入：冷启动直达设置区块、六平台网�
     app = await launchApp(dataDir)
     const page = await app.firstWindow()
     await waitForApp(page)
-    const onboarding = page.locator('.today-onboarding-card')
+    const onboarding = page.locator('[data-testid="today-onboarding-card"]')
     await expect(onboarding).toBeVisible()
     await onboarding.getByRole('button', { name: /第三方平台统一接入/ }).click()
 

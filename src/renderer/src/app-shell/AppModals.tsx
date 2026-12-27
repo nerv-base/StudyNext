@@ -624,6 +624,7 @@ export function AppModals({
       {quickStartOpen ? (
         <Modal
           wide
+          frameless
           title="快速开始 · StudyNext"
           subtitle="5 步掌握核心功能 · 随时可从账号菜单、设置或 Ctrl+K 重新打开"
           onClose={() => setQuickStartOpen(false)}

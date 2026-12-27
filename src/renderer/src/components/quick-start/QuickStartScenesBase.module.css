@@ -1,0 +1,365 @@
+/* StudyNext — QuickStart 场景共用样式 + 场景 1~2（CSS Module）
+   样式真源：原 ui/quick-start-v2.css（已整文件删除）。 */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.auto {
+  margin-left: auto;
+}
+.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ds-text) 5%, transparent);
+}
+.seg button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ds-text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.seg button.isOn {
+  background: var(--ds-accent);
+  color: #ffffff;
+}
+.mini {
+  height: 100%;
+  padding: 18px 20px;
+  color: var(--ds-text-secondary);
+  font-size: 12px;
+}
+.mini em,
+.muted {
+  color: var(--ds-text-faint);
+  font-size: 11px;
+  font-style: normal;
+}
+.mini strong,
+.mini b {
+  color: var(--ds-text);
+}
+.headline {
+  margin: 0;
+  font-size: 20px;
+}
+.blk.isDim {
+  opacity: 0.74;
+}
+.blk.isFocus {
+  transform: translateY(-2px) scale(1.008);
+}
+.card {
+  border: 1px solid var(--ds-border);
+  border-radius: 14px;
+  background: var(--ds-surface);
+}
+.src,
+.note,
+.gcard {
+  color: inherit;
+  text-align: left;
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tone, var(--ds-accent));
+}
+.winSearch,
+.chip,
+.btn,
+.mcp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--ds-border);
+  border-radius: 999px;
+  background: var(--ds-surface);
+  color: var(--ds-text-secondary);
+  font-size: 11.5px;
+}
+.chip.isOn,
+.btn {
+  border-color: color-mix(in srgb, var(--ds-accent) 30%, transparent);
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.btn.isOk {
+  border-color: var(--ds-success-border);
+  background: var(--ds-success-soft);
+  color: var(--ds-success);
+}
+.switch {
+  position: relative;
+  width: 30px;
+  height: 17px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ds-text) 14%, transparent);
+}
+.switch i {
+  position: absolute;
+  inset: 2px auto auto 2px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 300ms var(--ds-ease-out);
+}
+.switch.isOn {
+  background: var(--ds-accent);
+}
+.switch.isOn i {
+  transform: translateX(13px);
+}
+@keyframes qs-pop {
+  0% {
+    transform: scale(0.82);
+  }
+  55% {
+    transform: scale(1.12);
+  }
+}
+@keyframes qs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+/* ── 场景 1 · 多平台只读汇聚 ─────────────────────────────────────────── */
+.connect {
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) 118px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+}
+.src {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  opacity: 0.56;
+}
+.src.isOn {
+  border-color: color-mix(in srgb, var(--ds-accent) 26%, var(--ds-border));
+  opacity: 1;
+}
+.srcTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+.srcTags > span {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ds-text) 8%, transparent);
+  font-size: 10px;
+}
+.src.isOn .srcTags > span {
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent);
+  transition-delay: calc(var(--qs-i, 0) * 60ms);
+}
+.srcState {
+  color: var(--ds-accent);
+}
+.connectFlow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 296px;
+  color: var(--ds-accent);
+}
+.connectFlow svg {
+  flex: 1;
+  width: 100%;
+}
+.arc {
+  stroke: color-mix(in srgb, var(--ds-accent) 16%, transparent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.arc.isLive {
+  stroke: color-mix(in srgb, var(--ds-accent) 50%, transparent);
+  stroke-dasharray: 3 7;
+  animation: qs-flow 1.6s linear infinite;
+}
+@keyframes qs-flow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+.ws {
+  align-self: center;
+  gap: 14px;
+  padding: 18px;
+}
+.wsChips {
+  flex-wrap: wrap;
+}
+.wsChips .chip:not(.isOn) {
+  opacity: 0;
+  transform: translateY(6px) scale(0.94);
+}
+.wsChips .chip.isOn {
+  animation: qs-pop 420ms var(--ds-ease-spring);
+}
+
+/* ── 场景 2 · 微缩「今天」 ──────────────────────────────────────────── */
+.sceneToday {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.todayHero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  min-height: 138px;
+  padding: 16px 22px;
+  background: linear-gradient(120deg, var(--ds-surface), var(--ds-accent-soft));
+}
+.heroCopy {
+  position: relative;
+  z-index: 1;
+  align-items: flex-start;
+}
+.todayHero svg {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(420px, 58%);
+  mask-image: linear-gradient(90deg, transparent 16%, #000 60%);
+  animation: qs-float 7s var(--ds-ease) infinite alternate;
+}
+@keyframes qs-float {
+  to {
+    transform: translate3d(-8px, -5px, 0) scale(1.03);
+  }
+}
+.todayGrid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+  gap: 14px;
+  min-height: 0;
+}
+.pane {
+  padding: 14px 16px;
+}
+.class {
+  display: grid;
+  grid-template-columns: 42px 8px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  animation: qs-rise 540ms var(--ds-ease-spring) both;
+  animation-delay: calc(var(--qs-i, 0) * 70ms);
+}
+.slotCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-color: color-mix(in srgb, var(--tone) 20%, var(--ds-border));
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--tone) 10%, var(--ds-surface));
+}
+.due {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding: 9px 12px;
+  border: 1px solid var(--ds-warning-border);
+  border-radius: 12px;
+  background: var(--ds-warning-soft);
+  color: var(--ds-warning);
+}
+.dueCount {
+  font-weight: 660;
+  animation: qs-pop 440ms var(--ds-ease-spring);
+}
+.notice {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 0.84fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: var(--ds-surface-muted);
+}
+.note.isOn {
+  border-color: color-mix(in srgb, var(--ds-accent) 28%, transparent);
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent);
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.facts > div {
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: var(--ds-surface-muted);
+}
+.fly {
+  position: absolute;
+  z-index: 5;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: var(--ds-accent);
+  box-shadow:
+    0 0 0 4px var(--ds-accent-soft),
+    0 0 16px var(--ds-accent);
+  animation: qs-fly 940ms var(--ds-ease-out) forwards;
+}
+@keyframes qs-fly {
+  from {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--qs-fly-x, 0px), var(--qs-fly-y, 0px)) scale(0.6);
+  }
+}

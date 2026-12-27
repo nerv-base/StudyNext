@@ -1,5 +1,22 @@
 import { useState, type CSSProperties, type JSX } from 'react'
 import { BarChart3, BookOpen, Download, Lock, Moon, Search, Sun, Unlock } from 'lucide-react'
+import rest from './QuickStartScenesRest.module.css'
+import styles from './QuickStartScenesBase.module.css'
+const s: Record<string, string> = { ...styles, ...rest }
+
+const cx = (...parts: (string | false | null | undefined)[]): string =>
+  parts
+    .filter((part): part is string => typeof part === 'string' && part.length > 0)
+    .flatMap((part) => part.split(/\s+/))
+    .map((token) => {
+      const key = token
+        .replace(/^qs-/, '')
+        .replace(/--/g, '-')
+        .replace(/-([a-z])/g, (_, char: string) => char.toUpperCase())
+      return s[key]
+    })
+    .filter((name): name is string => typeof name === 'string' && name.length > 0)
+    .join(' ')
 
 export interface AtmosphereLabSceneProps {
   phase: number
@@ -81,14 +98,18 @@ export function AtmosphereLabScene({ phase, onInteract }: AtmosphereLabSceneProp
   )
 
   return (
-    <div className="qs-mini qs-scene-shortcuts" data-phase={phase}>
-      <div className={isDark ? 'qs-live-preview qs-col is-dark' : 'qs-live-preview qs-col'}>
-        <div className="qs-row qs-lab-top">
+    <div className={cx('qs-mini qs-scene-shortcuts')} data-phase={phase}>
+      <div
+        className={cx(isDark ? 'qs-live-preview qs-col is-dark' : 'qs-live-preview qs-col')}
+        data-testid="qs-live-preview"
+        data-preview-theme={isDark ? 'dark' : 'light'}
+      >
+        <div className={cx('qs-row qs-lab-top')}>
           <button
             type="button"
             aria-pressed={isDark}
             data-qs-demo={phase === 2 ? 'current' : undefined}
-            className={`${blk('theme')} qs-win-search`}
+            className={cx(`${blk('theme')} qs-win-search`)}
             onClick={() => {
               onInteract()
               setDarkManual(!isDark)
@@ -97,14 +118,14 @@ export function AtmosphereLabScene({ phase, onInteract }: AtmosphereLabSceneProp
             {isDark ? <Sun size={12} aria-hidden="true" /> : <Moon size={12} aria-hidden="true" />}
             {isDark ? 'Midnight Opal' : 'Morning Opal'}
           </button>
-          <div className={`${blk('zoom')} qs-seg`}>
+          <div className={cx(`${blk('zoom')} qs-seg`)}>
             {ZOOMS.map((value) => (
               <button
                 key={value}
                 type="button"
                 aria-pressed={zoom === value}
                 data-qs-demo={phase === 1 && value === 125 ? 'current' : undefined}
-                className={zoom === value ? 'is-on' : undefined}
+                className={cx(zoom === value ? 'is-on' : undefined)}
                 onClick={() => {
                   onInteract()
                   setZoomManual(value)
@@ -116,23 +137,26 @@ export function AtmosphereLabScene({ phase, onInteract }: AtmosphereLabSceneProp
           </div>
         </div>
 
-        <div className="qs-lab-stage">
+        <div className={cx('qs-lab-stage')}>
           <div
-            className={`${blk('palette')} qs-card qs-col qs-palette`}
+            className={cx(`${blk('palette')} qs-card qs-col qs-palette`)}
             style={{ transform: `scale(${zoom / 100})` }}
           >
-            <div className="qs-row qs-pal-in" data-qs-demo={phase === 0 ? 'current' : undefined}>
+            <div
+              className={cx('qs-row qs-pal-in')}
+              data-qs-demo={phase === 0 ? 'current' : undefined}
+            >
               <Search size={12} aria-hidden="true" />
               <span>{query}</span>
               <kbd>Ctrl K</kbd>
             </div>
-            <div className="qs-row qs-pal-chips">
+            <div className={cx('qs-row qs-pal-chips')}>
               {HITS.map((hit) => (
                 <button
                   key={hit.key}
                   type="button"
                   aria-pressed={chip === hit.key}
-                  className={chip === hit.key ? 'qs-chip is-on' : 'qs-chip'}
+                  className={cx(chip === hit.key ? 'qs-chip is-on' : 'qs-chip')}
                   onClick={() => {
                     onInteract()
                     setChipManual(hit.key)
@@ -142,15 +166,18 @@ export function AtmosphereLabScene({ phase, onInteract }: AtmosphereLabSceneProp
                 </button>
               ))}
             </div>
-            <div className="qs-col qs-pal-hits" style={{ '--qs-hit': hitIndex } as CSSProperties}>
-              <i className="qs-pal-band" aria-hidden="true" />
+            <div
+              className={cx('qs-col qs-pal-hits')}
+              style={{ '--qs-hit': hitIndex } as CSSProperties}
+            >
+              <i className={cx('qs-pal-band')} aria-hidden="true" />
               {HITS.map((hit) => {
                 const Icon = hit.icon
                 return (
-                  <span key={hit.key} className={chip === hit.key ? 'qs-hit is-on' : 'qs-hit'}>
+                  <span key={hit.key} className={cx(chip === hit.key ? 'qs-hit is-on' : 'qs-hit')}>
                     <Icon size={12} aria-hidden="true" />
                     <strong>{hit.title}</strong>
-                    <em className="qs-auto">{hit.meta}</em>
+                    <em className={cx('qs-auto')}>{hit.meta}</em>
                   </span>
                 )
               })}
@@ -162,13 +189,13 @@ export function AtmosphereLabScene({ phase, onInteract }: AtmosphereLabSceneProp
           type="button"
           aria-pressed={gateOpen}
           data-qs-demo={phase === 3 ? 'current' : undefined}
-          className={`${blk('mcp')} qs-mcp`}
+          className={cx(`${blk('mcp')} qs-mcp`)}
           onClick={() => {
             onInteract()
             setGateManual(!gateOpen)
           }}
         >
-          <span className={gateOpen ? 'qs-switch is-on' : 'qs-switch'} aria-hidden="true">
+          <span className={cx(gateOpen ? 'qs-switch is-on' : 'qs-switch')} aria-hidden="true">
             <i />
           </span>
           {gateOpen ? (

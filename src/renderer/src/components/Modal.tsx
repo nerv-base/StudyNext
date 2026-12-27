@@ -2,11 +2,13 @@ import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } fr
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { registerModal } from './modal-focus'
+import styles from './Modal.module.css'
 
 interface ModalProps {
   title: string
   subtitle?: string
   wide?: boolean
+  frameless?: boolean
   closeOnEscape?: boolean
   dismissible?: boolean
   initialFocus?: RefObject<HTMLElement | null>
@@ -19,6 +21,7 @@ export function Modal({
   title,
   subtitle,
   wide = false,
+  frameless = false,
   closeOnEscape = true,
   dismissible = true,
   initialFocus,
@@ -57,7 +60,11 @@ export function Modal({
 
   return createPortal(
     <div
-      className="modal-backdrop c3-modal-backdrop"
+      className={
+        frameless
+          ? 'modal-backdrop c3-modal-backdrop ' + styles.framelessBackdrop
+          : 'modal-backdrop c3-modal-backdrop'
+      }
       role="presentation"
       onMouseDown={(event) => {
         if (dismissible && event.target === event.currentTarget) onClose()
@@ -65,14 +72,19 @@ export function Modal({
     >
       <section
         ref={sectionRef}
-        className={wide ? 'modal wide c3-modal' : 'modal c3-modal'}
+        className={[
+          wide ? 'modal wide c3-modal' : 'modal c3-modal',
+          frameless ? styles.framelessModal : null
+        ]
+          .filter(Boolean)
+          .join(' ')}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={subtitle ? subtitleId : undefined}
         tabIndex={-1}
       >
-        <header className="modal-header">
+        <header className={frameless ? 'modal-header ' + styles.framelessHeader : 'modal-header'}>
           <div>
             <h2 className="modal-title" id={titleId}>
               {title}
@@ -85,7 +97,7 @@ export function Modal({
           </div>
           <button
             type="button"
-            className="modal-close"
+            className={frameless ? 'modal-close ' + styles.framelessClose : 'modal-close'}
             onClick={onClose}
             disabled={!dismissible}
             aria-label="关闭"
@@ -93,7 +105,9 @@ export function Modal({
             <X size={16} />
           </button>
         </header>
-        <div className="modal-body">{children}</div>
+        <div className={frameless ? 'modal-body ' + styles.framelessBody : 'modal-body'}>
+          {children}
+        </div>
         {footer ? <footer className="modal-footer">{footer}</footer> : null}
       </section>
     </div>,

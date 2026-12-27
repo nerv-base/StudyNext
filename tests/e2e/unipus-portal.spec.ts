@@ -52,7 +52,7 @@ test('未接入 U校园 时主界面无任何 U校园 痕迹，接入入口在�
     const page = await app.firstWindow()
     const topbar = page.locator('.studio-topbar')
     const chaoxingOnboarding = page
-      .locator('.today-onboarding-card')
+      .locator('[data-testid="today-onboarding-card"]')
       .getByRole('button', { name: '登录学习通', exact: true })
 
     // 顶栏只保留 今天 / 课程 / 作业，没有任何平台切换器。

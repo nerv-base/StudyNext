@@ -49,11 +49,11 @@ async function openQuickStart(): Promise<void> {
   }
   await page.mouse.move(2, 2)
   await page.evaluate(() => {
-    const stage = document.querySelector<HTMLElement>('.qs-stage')
+    const stage = document.querySelector<HTMLElement>('[data-qs-stage]')
     stage?.style.removeProperty('--qs-mx')
     stage?.style.removeProperty('--qs-my')
   })
-  await expect(modal.locator('.qs-stage')).toHaveClass(/is-paused/)
+  await expect(modal.locator('[data-qs-stage]')).toHaveAttribute('data-paused', 'true')
   await expect(modal.getByRole('button', { name: '播放动画演示' })).toBeVisible()
 }
 

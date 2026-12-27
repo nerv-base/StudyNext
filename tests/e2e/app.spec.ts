@@ -53,7 +53,7 @@ test.afterAll(async () => {
 test('无账号冷启动引导、任务 CRUD、重启持久化与渲染进程隔离', async () => {
   await expect(page.locator('.titlebar-brand')).toContainText('StudyNext')
   await expect(page.locator('.studio-today')).toBeVisible()
-  const onboardingCard = page.locator('.today-onboarding-card')
+  const onboardingCard = page.locator('[data-testid="today-onboarding-card"]')
   await expect(onboardingCard).toBeVisible()
   await expect(onboardingCard).toContainText('需要登录学习通')
   await expect(onboardingCard.getByRole('button', { name: '登录学习通' })).toBeVisible()
