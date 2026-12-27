@@ -48,12 +48,16 @@ import { formatMidnightBoundaryHint } from '@shared/today-schedule'
 import { dataSourceLabel } from '@shared/platform-connector'
 import { Modal } from './Modal'
 import { errorMessage, formatDateTime, formatDueAt, kindLabel, priorityLabel } from '../lib/format'
+import { createModuleCx } from '../lib/css-modules'
 import { Badge, Button } from '../ui/primitives'
 import { platformStatusTone, scoreTone } from '../ui/status'
 import { useMinuteClock } from '../hooks/useMinuteClock'
 import { getStudyNextApi } from '@renderer/api/client'
+import cardStyles from './notebook/NotebookCards.module.css'
 
 import { READ_ONLY_WORKSPACE_HINT, type WorkspaceCapabilities } from '../lib/workspace-capabilities'
+
+const cardCx = createModuleCx(cardStyles)
 
 interface TaskDetailProps {
   task: Task
@@ -787,7 +791,7 @@ export function TaskDetail({
         ) : null}
 
         {onCreateTaskNote || linkedNotes.length > 0 ? (
-          <section className="b2-detail-section nb-task-notes-section">
+          <section className="b2-detail-section" data-testid="nb-task-notes-section">
             {linkedNotes.length === 0 ? (
               <div className="b2-notes-bar">
                 <div className="b2-notes-bar-copy">
@@ -823,26 +827,26 @@ export function TaskDetail({
                     </Button>
                   ) : null}
                 </div>
-                <div className="nb-linked-note-list">
+                <div className={cardCx('nb-linked-note-list')}>
                   {linkedNotes.map((note) => {
                     const checklist = countMarkdownCheckboxes(note.content)
                     return (
                       <button
                         key={note.id}
                         type="button"
-                        className="nb-linked-note-row"
+                        className={cardCx('nb-linked-note-row')}
                         onClick={() => onOpenNote?.(note)}
                       >
-                        <span className="nb-linked-note-title">{note.title}</span>
-                        <span className="nb-linked-note-meta">
+                        <span className={cardCx('nb-linked-note-title')}>{note.title}</span>
+                        <span className={cardCx('nb-linked-note-meta')}>
                           <span>{STUDY_NOTE_KIND_LABEL[note.kind]}</span>
                           {note.reviewState !== 'none' ? (
-                            <span className={`nb-review-dot is-${note.reviewState}`}>
+                            <span className={cardCx('nb-review-dot', `is-${note.reviewState}`)}>
                               {STUDY_NOTE_REVIEW_LABEL[note.reviewState]}
                             </span>
                           ) : null}
                           {checklist.total > 0 ? (
-                            <span className="nb-checklist-pill">
+                            <span className={cardCx('nb-checklist-pill')}>
                               <ListChecks size={10} aria-hidden="true" />
                               {checklist.checked}/{checklist.total}
                             </span>

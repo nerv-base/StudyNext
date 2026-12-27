@@ -253,7 +253,7 @@ test.describe('UX 回归测试：冷启动引导、笔记卸载自动保存、�
     await page.locator('.course-rail-item', { hasText: '数据结构与算法' }).click()
 
     await page.getByRole('tab', { name: /学习笔记/ }).click()
-    const editor = page.locator('.nb-textarea')
+    const editor = page.locator('[data-testid="nb-textarea"]')
     await expect(editor).toBeVisible()
     const beforeContent = await editor.inputValue()
     expect(beforeContent.length).toBeGreaterThan(0)

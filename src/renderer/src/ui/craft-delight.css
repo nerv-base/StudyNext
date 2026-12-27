@@ -1133,9 +1133,6 @@ html[data-theme] .studio-pill-nav .studio-pill-slider.is-ready ~ .studio-pill-it
   .studio-shell,
   .main-scroll,
   .command-results,
-  .nb-note-list,
-  .nb-textarea,
-  .nb-preview-pane,
   .b2-records-scroll,
   .course-rail-list,
   .modal-body
@@ -1148,9 +1145,6 @@ html[data-theme] .studio-pill-nav .studio-pill-slider.is-ready ~ .studio-pill-it
   .studio-shell,
   .main-scroll,
   .command-results,
-  .nb-note-list,
-  .nb-textarea,
-  .nb-preview-pane,
   .b2-records-scroll,
   .course-rail-list,
   .modal-body
@@ -1163,9 +1157,6 @@ html[data-theme] .studio-pill-nav .studio-pill-slider.is-ready ~ .studio-pill-it
   .studio-shell,
   .main-scroll,
   .command-results,
-  .nb-note-list,
-  .nb-textarea,
-  .nb-preview-pane,
   .b2-records-scroll,
   .course-rail-list,
   .modal-body
@@ -1177,9 +1168,6 @@ html[data-theme] .studio-pill-nav .studio-pill-slider.is-ready ~ .studio-pill-it
   .studio-shell,
   .main-scroll,
   .command-results,
-  .nb-note-list,
-  .nb-textarea,
-  .nb-preview-pane,
   .b2-records-scroll,
   .course-rail-list,
   .modal-body
@@ -1193,9 +1181,6 @@ html[data-theme] .studio-pill-nav .studio-pill-slider.is-ready ~ .studio-pill-it
     .studio-shell,
     .main-scroll,
     .command-results,
-    .nb-note-list,
-    .nb-textarea,
-    .nb-preview-pane,
     .b2-records-scroll,
     .course-rail-list,
     .modal-body
@@ -1207,9 +1192,6 @@ html[data-theme] .studio-pill-nav .studio-pill-slider.is-ready ~ .studio-pill-it
   .studio-shell,
   .main-scroll,
   .command-results,
-  .nb-note-list,
-  .nb-textarea,
-  .nb-preview-pane,
   .b2-records-scroll,
   .course-rail-list,
   .modal-body
@@ -1895,64 +1877,6 @@ html[data-theme] .studio-shell .ds-settings-page .settings-section:last-child {
   box-shadow: 0 0 0 3px var(--ds-accent-soft);
 }
 
-.nb-shell {
-  border-radius: 14px;
-  border: 1px solid var(--craft-border);
-  background: var(--craft-surface);
-  box-shadow: var(--craft-card-shadow);
-}
-
-.nb-list-pane {
-  border-right-color: var(--craft-border);
-  background: var(--craft-rail-bg);
-}
-
-.nb-note-item {
-  border-radius: 9px;
-  transition:
-    background-color var(--craft-motion-fast),
-    border-color var(--craft-motion-fast),
-    box-shadow var(--craft-motion-fast);
-}
-
-.nb-note-item:hover:not(.active) {
-  background: color-mix(in srgb, var(--craft-surface) 60%, transparent);
-}
-
-.nb-note-item.active {
-  border-color: var(--craft-border);
-  background: var(--craft-surface);
-  box-shadow: var(--craft-card-shadow);
-}
-
-.nb-editor-pane {
-  background: var(--craft-surface);
-}
-
-.nb-editor-head,
-.nb-toolbar,
-.nb-context-bar {
-  border-bottom-color: var(--craft-divider);
-}
-
-.nb-context-bar {
-  background: var(--craft-surface-soft);
-}
-
-.nb-tool-btn:hover,
-.nb-tool-text-btn:hover {
-  background: var(--craft-surface-hover);
-}
-
-.nb-textarea {
-  padding: 16px 18px;
-  line-height: 1.72;
-}
-
-.nb-preview-pane {
-  background: color-mix(in srgb, var(--craft-canvas) 45%, var(--craft-surface));
-}
-
 .md-view {
   line-height: 1.72;
 }
@@ -1985,7 +1909,6 @@ html[data-theme] .studio-shell .ds-settings-page .settings-section:last-child {
   .b2-score-ring-arc,
   .b2-summary-item,
   .notices-list .notice-row,
-  .nb-note-item,
   .studio-shell .task-row .task-row-action,
   .studio-shell .ds-settings-page .settings-nav-item,
   .studio-shell .ds-settings-page .theme-option {
@@ -2072,7 +1995,6 @@ html[data-theme] .studio-shell .ds-settings-page .settings-section:last-child {
 .studio-shell :is(.ds-button--primary, .ds-button--secondary):active:not(:disabled),
 .studio-shell .segmented button:active:not(:disabled),
 .studio-shell .course-tab:active:not(:disabled),
-.studio-shell .nb-mode-switch button:active:not(:disabled),
 .studio-shell .today-ribbon-card:active:not(:disabled),
 .studio-shell .exam-card:active:not(:disabled),
 .studio-shell .n7-ddl-next:active:not(:disabled),
@@ -2086,8 +2008,7 @@ html[data-theme] .studio-shell .ds-settings-page .settings-section:last-child {
    -------------------------------------------------------------------------- */
 
 .studio-shell .segmented,
-.studio-shell .course-tabs,
-.studio-shell .nb-mode-switch {
+.studio-shell .course-tabs {
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
@@ -2101,8 +2022,7 @@ html[data-theme] .studio-shell .ds-settings-page .settings-section:last-child {
 }
 
 .studio-shell .segmented button,
-.studio-shell .course-tab,
-.studio-shell .nb-mode-switch button {
+.studio-shell .course-tab {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -2134,22 +2054,14 @@ html[data-theme] .studio-shell .ds-settings-page .settings-section:last-child {
   font-size: 12.5px;
 }
 
-.studio-shell .nb-mode-switch button {
-  height: 24px;
-  padding: 0 9px;
-  font-size: 11px;
-}
-
 .studio-shell .segmented button:hover:not(.active),
-.studio-shell .course-tab:hover:not(.active),
-.studio-shell .nb-mode-switch button:hover:not(.active) {
+.studio-shell .course-tab:hover:not(.active) {
   background: color-mix(in srgb, var(--craft-surface) 58%, transparent);
   color: var(--ds-text);
 }
 
 .studio-shell .segmented button.active,
-.studio-shell .course-tab.active,
-.studio-shell .nb-mode-switch button.active {
+.studio-shell .course-tab.active {
   border-color: var(--craft-border);
   background: var(--craft-pill-thumb);
   color: var(--ds-text);
@@ -2164,8 +2076,7 @@ html[data-theme] .studio-shell .ds-settings-page .settings-section:last-child {
 
 /* 键盘焦点环：页签与分段控件必须始终可见（roving tabindex 下焦点不落在激活项之外）。 */
 .studio-shell .segmented button:focus-visible,
-.studio-shell .course-tab:focus-visible,
-.studio-shell .nb-mode-switch button:focus-visible {
+.studio-shell .course-tab:focus-visible {
   outline: 0;
   box-shadow: var(--ds-focus-ring);
 }
@@ -2519,7 +2430,6 @@ html[data-theme='dark'] :is(.n7-ddl-next, .exam-card, .studio-course-shell .cour
 
   .studio-shell .segmented button,
   .studio-shell .course-tab,
-  .studio-shell .nb-mode-switch button,
   .n7-ddl-next,
   .studio-shell .course-rail-item,
   .studio-full-week-table .week-session,
@@ -2531,7 +2441,6 @@ html[data-theme='dark'] :is(.n7-ddl-next, .exam-card, .studio-course-shell .cour
   .studio-shell :is(.ds-button--primary, .ds-button--secondary):active:not(:disabled),
   .studio-shell .segmented button:active:not(:disabled),
   .studio-shell .course-tab:active:not(:disabled),
-  .studio-shell .nb-mode-switch button:active:not(:disabled),
   .studio-shell .today-ribbon-card:active:not(:disabled),
   .studio-shell .exam-card:active:not(:disabled),
   .studio-shell .n7-ddl-next:active:not(:disabled),

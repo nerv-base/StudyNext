@@ -31,13 +31,17 @@ import type { DashboardDataCondition, DashboardEmptyCopy } from '@shared/dashboa
 import { resolveCourseShelfMotifs } from '@shared/course-motif'
 import { getTaskStatusView } from '@shared/task-state'
 import { formatDateTime, relativeTime } from '../../lib/format'
+import { createModuleCx } from '../../lib/css-modules'
 import { Badge } from '../../ui/primitives'
 import { CourseMotifArt } from '../../components/CourseMotifArt'
 import { TodayRhythmCard } from '../../components/TodayRhythmCard'
 import { TodayActivitiesCard, type CourseActivityItem } from '../../components/TodayActivitiesCard'
 import { SourcePill } from '../../components/SourceBadges'
+import cardStyles from '../../components/notebook/NotebookCards.module.css'
 import { useCourseDisplayTools } from './course-display'
 import { platformTone } from './OpalHeroArtwork'
+
+const cardCx = createModuleCx(cardStyles)
 
 interface TodayBottomShelfProps {
   courses: Course[]
@@ -378,7 +382,7 @@ export function TodayBottomShelf({
                         </span>
                       </span>
                       {note.reviewState === 'to_review' ? (
-                        <span className="nb-review-dot is-to_review">待复习</span>
+                        <span className={cardCx('nb-review-dot', 'is-to_review')}>待复习</span>
                       ) : null}
                     </button>
                   )

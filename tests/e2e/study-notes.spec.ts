@@ -63,7 +63,9 @@ test('今天页待复习笔记直达、笔记编辑/清单勾选与跨重启持�
 
   await expect(page.locator('.studio-course-shell')).toBeVisible()
   await expect(page.getByRole('tab', { name: /学习笔记/ })).toHaveAttribute('aria-selected', 'true')
-  await expect(page.locator('.nb-title-input')).toHaveValue('最短路径算法对比与实验草稿')
+  await expect(page.locator('[data-testid="nb-title-input"]')).toHaveValue(
+    '最短路径算法对比与实验草稿'
+  )
 
   // Capture light-theme screenshot of the new Study Notebook studio view
   await page.waitForTimeout(350)
@@ -73,22 +75,24 @@ test('今天页待复习笔记直达、笔记编辑/清单勾选与跨重启持�
   const uncheckedToggle = page.locator('.md-task-item:not(.checked) .md-task-toggle').first()
   await expect(uncheckedToggle).toBeVisible()
   await uncheckedToggle.click()
-  await expect(page.locator('.nb-toolbar-stat', { hasText: '清单 3/3' })).toBeVisible()
+  await expect(
+    page.locator('[data-testid="nb-toolbar-stat"]', { hasText: '清单 3/3' })
+  ).toBeVisible()
 
   // 3. Create a new note, edit title/content, add a tag, mark as to_review
-  await page.locator('.nb-new-btn').click()
-  const titleInput = page.locator('.nb-title-input')
+  await page.locator('[data-testid="nb-new-btn"]').click()
+  const titleInput = page.locator('[data-testid="nb-title-input"]')
   await titleInput.fill('图论拓扑排序与关键路径')
-  const editor = page.locator('.nb-textarea')
+  const editor = page.locator('[data-testid="nb-textarea"]')
   await editor.fill('# 拓扑排序要点\n\n- [ ] 使用入度队列实现 Kahn 算法\n- [ ] 验证有向无环图判环')
   await page.keyboard.press('Control+s')
-  await expect(page.locator('.nb-save-status')).toHaveText('已保存')
+  await expect(page.locator('[data-testid="nb-save-status"]')).toHaveText('已保存')
 
-  await page.locator('.nb-add-tag-btn').click()
-  const tagInput = page.locator('.nb-tag-input')
+  await page.locator('[data-testid="nb-add-tag-btn"]').click()
+  const tagInput = page.locator('[data-testid="nb-tag-input"]')
   await tagInput.fill('期末重点')
   await tagInput.press('Enter')
-  await expect(page.locator('.nb-tag-pill', { hasText: '期末重点' })).toBeVisible()
+  await expect(page.locator('[data-testid="nb-tag-pill"]', { hasText: '期末重点' })).toBeVisible()
 
   // 4. Verify persistence across full Electron restart
   await app.close()
@@ -107,7 +111,7 @@ test('今天页待复习笔记直达、笔记编辑/清单勾选与跨重启持�
   await expect(noteOption).toBeVisible()
   await noteOption.click()
 
-  await expect(page.locator('.nb-title-input')).toHaveValue('图论拓扑排序与关键路径')
+  await expect(page.locator('[data-testid="nb-title-input"]')).toHaveValue('图论拓扑排序与关键路径')
   await expect(page.locator('.md-view')).toContainText('使用入度队列实现 Kahn 算法')
 })
 
@@ -122,17 +126,21 @@ test('章节、作业详情与通知中心双向联动闭环', async () => {
   await expect(page.getByRole('tab', { name: /学习笔记/ })).toHaveAttribute('aria-selected', 'true')
 
   // Jump back from linked chapter chip
-  await page.locator('.nb-jump-chip', { hasText: '跳转' }).click()
+  await page.locator('[data-testid="nb-jump-chip"]', { hasText: '跳转' }).click()
   await expect(page.getByRole('tab', { name: /章节学习/ })).toHaveAttribute('aria-selected', 'true')
 
   // 2. From Tasks -> TaskDetail, create a draft note linked to a task
   await page.locator('.studio-pill-item', { hasText: '作业' }).click()
   await page.locator('.task-row-main', { hasText: '海报概念提案' }).click()
   await expect(page.locator('.modal')).toBeVisible()
-  await page.locator('.nb-task-notes-section button', { hasText: '新建关联笔记' }).click()
+  await page
+    .locator('[data-testid="nb-task-notes-section"] button', { hasText: '新建关联笔记' })
+    .click()
 
   await expect(page.locator('.studio-course-shell')).toBeVisible()
-  await expect(page.locator('.nb-title-input')).toHaveValue('海报概念提案 · 作业草稿')
+  await expect(page.locator('[data-testid="nb-title-input"]')).toHaveValue(
+    '海报概念提案 · 作业草稿'
+  )
 
   // 3. From Notices, convert a notice into a pre-filled local task & also save a notice as note
   await page.locator('button[aria-label="通知收件箱"]').click()

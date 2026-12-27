@@ -863,14 +863,14 @@ test('多题作业：老师模板 needs_review、分题展示、载入模板与�
   await expect(page.locator('.studio-course-shell')).toBeVisible()
   await page.locator('.course-rail-item', { hasText: COURSE_NAME }).click()
   await page.getByRole('tab', { name: /学习笔记/ }).click()
-  await expect(page.locator('.nb-shell')).toBeVisible()
+  await expect(page.locator('[data-testid="nb-shell"]')).toBeVisible()
 
-  const noteItem = page.locator('.nb-note-item', { hasText: NOTE_TITLE })
+  const noteItem = page.locator('[data-testid="nb-note-item"]', { hasText: NOTE_TITLE })
   await expect(noteItem).toBeVisible()
   await noteItem.click()
-  await expect(page.locator('.nb-title-input')).toHaveValue(NOTE_TITLE)
+  await expect(page.locator('[data-testid="nb-title-input"]')).toHaveValue(NOTE_TITLE)
 
-  const sendButton = page.locator('.nb-send-hw-btn')
+  const sendButton = page.locator('[data-testid="nb-send-hw-btn"]')
   await expect(sendButton).toContainText('发送到作业提交区')
   await sendButton.click()
 
