@@ -90,8 +90,8 @@ test('课程工作台提供第 6 个课堂活动标签，只读监测提示清�
 
   const activitiesPane = page.locator('.course-activities-pane')
   await expect(activitiesPane).toBeVisible()
-  await expect(activitiesPane.locator('.act-readonly')).toContainText('只读监测')
-  await expect(activitiesPane.locator('.act-panel')).toBeVisible()
+  await expect(activitiesPane.getByTestId('act-readonly')).toContainText('只读监测')
+  await expect(activitiesPane.getByTestId('act-panel')).toBeVisible()
   await expectNoHorizontalOverflow(page, '课程-课堂活动')
 })
 

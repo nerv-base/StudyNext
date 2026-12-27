@@ -7,8 +7,11 @@ import {
   Loader2,
   RefreshCw
 } from 'lucide-react'
+import { createModuleCx } from '../lib/css-modules'
 import { formatDateTime, formatTime, relativeTime } from '../lib/format'
 import { Badge, Button, EmptyState } from '../ui/primitives'
+import sharedStyles from './activities/ActivitiesShared.module.css'
+import todayStyles from './activities/TodayActivitiesCard.module.css'
 import type {
   CourseActivityHealth,
   CourseActivityItem,
@@ -40,6 +43,8 @@ export interface TodayActivitiesCardProps {
   onOpenOfficialUrl?: ((activity: CourseActivityItem) => void) | undefined
   onOpenAll?: ((courseKey: string) => void) | undefined
 }
+
+const cx = createModuleCx(sharedStyles, todayStyles)
 
 const STATUS_ORDER: Record<CourseActivityItem['status'], number> = {
   active: 0,
@@ -178,31 +183,33 @@ export function TodayActivitiesCard({
 
   return (
     <section
-      className={activeCount > 0 ? 'act-card has-live' : 'act-card'}
+      className={cx('act-card', activeCount > 0 && 'has-live')}
       aria-label="今日课堂活动（只读）"
       aria-busy={loading}
     >
-      <header className="act-card-head">
-        <div className="act-card-heading">
+      <header className={cx('act-card-head')}>
+        <div className={cx('act-card-heading')}>
           <h2>课堂活动</h2>
-          <span className="act-readonly is-compact">{readOnly ? '只读工作区' : '只读监测'}</span>
+          <span className={cx('act-readonly', 'is-compact')}>
+            {readOnly ? '只读工作区' : '只读监测'}
+          </span>
           {activeCount > 0 ? (
-            <span className="act-card-live">
-              <span className="act-dot is-active" aria-hidden="true" />
+            <span className={cx('act-card-live')}>
+              <span className={cx('act-dot', 'is-active')} aria-hidden="true" />
               {activeCount} 项进行中
             </span>
           ) : null}
         </div>
-        <div className="act-card-head-actions">
+        <div className={cx('act-card-head-actions')}>
           {openAll ? (
-            <Button variant="ghost" size="sm" className="act-card-all" onClick={openAll}>
+            <Button variant="ghost" size="sm" className={cx('act-card-all')} onClick={openAll}>
               查看全部
             </Button>
           ) : null}
           <Button
             variant="ghost"
             size="sm"
-            className="act-card-refresh"
+            className={cx('act-card-refresh')}
             onClick={() => {
               void onRefresh?.()
             }}
@@ -217,7 +224,7 @@ export function TodayActivitiesCard({
             aria-label="重新读取课堂活动"
           >
             {loading ? (
-              <Loader2 size={12} className="act-spin" aria-hidden="true" />
+              <Loader2 size={12} className={cx('act-spin')} aria-hidden="true" />
             ) : (
               <RefreshCw size={12} aria-hidden="true" />
             )}
@@ -226,21 +233,21 @@ export function TodayActivitiesCard({
       </header>
 
       {error ? (
-        <div className="act-card-strip is-danger" role="alert">
+        <div className={cx('act-card-strip', 'is-danger')} role="alert">
           <AlertTriangle size={13} aria-hidden="true" />
           <span>{error}</span>
         </div>
       ) : null}
 
       {incompleteKeys.length > 0 ? (
-        <div className="act-card-strip is-warning" role="status">
+        <div className={cx('act-card-strip', 'is-warning')} role="status">
           <AlertTriangle size={13} aria-hidden="true" />
           <span>{incompleteKeys.length} 门课程扫描不完整，活动可能有缺失</span>
-          <span className="act-card-strip-note">读取失败不代表没有签到</span>
+          <span className={cx('act-card-strip-note')}>读取失败不代表没有签到</span>
           {onRefresh ? (
             <button
               type="button"
-              className="act-card-strip-action"
+              className={cx('act-card-strip-action')}
               onClick={() => {
                 void onRefresh()
               }}
@@ -253,14 +260,14 @@ export function TodayActivitiesCard({
       ) : null}
 
       {loading && visible.length === 0 ? (
-        <div className="act-card-loading" role="status" aria-live="polite">
-          <Loader2 size={13} className="act-spin" aria-hidden="true" />
+        <div className={cx('act-card-loading')} role="status" aria-live="polite">
+          <Loader2 size={13} className={cx('act-spin')} aria-hidden="true" />
           正在读取课堂活动…
         </div>
       ) : visible.length === 0 ? (
         <EmptyState
           compact
-          className="act-card-empty"
+          className={cx('act-card-empty')}
           icon={<CalendarClock size={16} aria-hidden="true" />}
           title="暂无进行中的课堂活动"
           description="只读监测不会自动签到；已忽略课程和已结束活动不会出现在这里。"
@@ -282,68 +289,70 @@ export function TodayActivitiesCard({
           }
         />
       ) : (
-        <ul className="act-card-list">
+        <ul className={cx('act-card-list')}>
           {visible.map((activity) => (
-            <li className="act-card-row" key={activityKey(activity)}>
-              <span className={`act-dot is-${activity.status}`} aria-hidden="true" />
-              <div className="act-card-main">
-                <div className="act-card-title-line">
+            <li className={cx('act-card-row')} key={activityKey(activity)}>
+              <span className={cx('act-dot', `is-${activity.status}`)} aria-hidden="true" />
+              <div className={cx('act-card-main')}>
+                <div className={cx('act-card-title-line')}>
                   {onOpenActivity ? (
                     <button
                       type="button"
-                      className="act-card-title-btn"
+                      className={cx('act-card-title-btn')}
                       onClick={() => onOpenActivity(activity)}
                       title={`在课程页定位活动：${activity.title}`}
                     >
                       {activity.title}
                     </button>
                   ) : (
-                    <span className="act-card-title">{activity.title}</span>
+                    <span className={cx('act-card-title')}>{activity.title}</span>
                   )}
                   {activity.status === 'active' ? (
-                    <span className="act-status is-active">{statusText(activity.status)}</span>
+                    <span className={cx('act-status', 'is-active')}>
+                      {statusText(activity.status)}
+                    </span>
                   ) : null}
                   {activity.participation !== 'unknown' ? (
                     <Badge
                       tone={participationTone(activity.participation)}
-                      className={`act-part is-${activity.participation}`}
+                      className={cx('act-part', `is-${activity.participation}`)}
                       title={activity.participationLabel ?? undefined}
                     >
                       {participationText(activity.participation)}
                     </Badge>
                   ) : null}
                 </div>
-                <div className="act-card-meta">
+                <div className={cx('act-card-meta')}>
                   {onOpenCourse ? (
                     <button
                       type="button"
-                      className="act-course-link"
+                      className={cx('act-course-link', 'act-card-course')}
                       onClick={() => onOpenCourse(activity.courseKey)}
                       title={`打开课程：${activity.courseName ?? activity.courseKey}`}
                     >
                       {activity.courseName ?? activity.courseKey}
                     </button>
                   ) : (
-                    <span className="act-course-name">
+                    <span className={cx('act-course-name', 'act-card-course')}>
                       {activity.courseName ?? activity.courseKey}
                     </span>
                   )}
-                  <span className="act-card-sep" aria-hidden="true">
+                  <span className={cx('act-card-sep')} aria-hidden="true">
                     ·
                   </span>
-                  <span className="act-card-time">
+                  <span className={cx('act-card-time')}>
                     <CalendarClock size={11} aria-hidden="true" />
                     {formatCardWindow(activity)}
                   </span>
                   {activity.participation === 'unknown' ? (
-                    <span className="act-card-hint">参与状态待确认</span>
+                    <span className={cx('act-card-hint')}>参与状态待确认</span>
                   ) : null}
                 </div>
               </div>
               {onOpenOfficialUrl ? (
                 <button
                   type="button"
-                  className="act-card-official"
+                  className={cx('act-card-official')}
                   onClick={() => onOpenOfficialUrl(activity)}
                   title="前往学习通官方页面查看并手动完成课堂互动"
                   aria-label={`前往官方页面：${activity.title}`}
@@ -357,13 +366,13 @@ export function TodayActivitiesCard({
       )}
 
       {totalRelevant > visible.length ? (
-        <button type="button" className="act-card-more" onClick={openAll} disabled={!openAll}>
+        <button type="button" className={cx('act-card-more')} onClick={openAll} disabled={!openAll}>
           另有 {totalRelevant - visible.length} 项未显示
           {openAll ? ' · 查看全部' : ''}
         </button>
       ) : null}
 
-      <footer className="act-card-foot">
+      <footer className={cx('act-card-foot')}>
         <span>
           <CheckCircle2 size={11} aria-hidden="true" />
           只读监测，不会自动签到

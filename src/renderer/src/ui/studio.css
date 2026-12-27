@@ -4981,31 +4981,8 @@ html[data-theme='light'] .studio-shell .platform-tag.reviewed {
   padding: 2px 2px var(--ds-space-6);
 }
 
-.course-activities-pane .act-panel {
-  padding-bottom: var(--ds-space-2);
-}
-
 .today-activities-block {
   min-width: 0;
-}
-
-.today-activities-block .act-card {
-  padding: 13px 14px 11px;
-  border-color: var(--ds-border-subtle);
-}
-
-.today-activities-block .act-card-head {
-  gap: 4px 8px;
-}
-
-.today-activities-block .act-card-title {
-  font-size: var(--ds-text-md);
-}
-
-@media (max-width: 1180px) {
-  .today-activities-block .act-card {
-    padding: 12px 12px 10px;
-  }
 }
 
 /* ---------------------------------------------------------------------------

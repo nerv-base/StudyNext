@@ -3,8 +3,7 @@
 
    全仓**唯一**的样式表入口（由 `main.tsx` 引入）。全仓严禁任何组件内裸 import
    `.css`：未声明 `@layer` 的规则在 CSS 规范中优先级**高于所有层**，会反向压过
-   本文件里挂载的高层规则（例如 `Calendar.tsx` / `TodayActivitiesCard.tsx` /
-   `CourseActivitiesPanel.tsx` 里的 `calendar.css` / `activities.css`）。
+   本文件里挂载的高层规则（例如 `Calendar.tsx` 里的 `calendar.css`）。
 
    ── 为什么是两层，而不是按文件拆成多层 ──────────────────────────────────
    把存量样式表拆进多个 `@layer` 会改变跨文件裁决：层优先级**先于**特异度生效，
@@ -16,10 +15,10 @@
 
      @layer legacy, redesigned;
 
-   - `legacy`：全部 16 张存量样式表同处一层。同一层内仍按「特异度 → 源码顺序」
+   - `legacy`：全部存量样式表同处一层。同一层内仍按「特异度 → 源码顺序」
      裁决，与未分层时**完全等价**；本文件的 @import 顺序严格复刻原 Vite 产物顺序
-     （`activities.css` / `calendar.css` 在产物中最先输出，随后是原 `main.tsx`
-     的 14 张表），因此跨文件顺序零重排、视觉零回归。
+     （`calendar.css` 在产物中最先输出，随后是原 `main.tsx` 的存量表），
+     因此跨文件顺序零重排、视觉零回归。
    - `redesigned`：所有重构后的新样式表。新页面进入此层后自动高于全部历史表，
      彻底告别 `html[data-theme] .app-shell.studio-shell …` 这类仅用于抢权重的
      特异度前缀。
@@ -33,7 +32,6 @@
 @layer legacy, redesigned;
 
 /* ── legacy：与原 Vite 产物完全一致的先后顺序 ─────────────────────────── */
-@import './activities.css' layer(legacy);
 @import './calendar.css' layer(legacy);
 @import '../styles.css' layer(legacy);
 @import './tokens.css' layer(legacy);

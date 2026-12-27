@@ -2442,26 +2442,7 @@ html[data-theme='dark'] .studio-full-week-table .week-session-place {
   box-shadow: var(--craft-card-shadow);
 }
 
-/* Anchor 3 — Today activities (live only) & course score panel */
-.studio-shell .act-card,
-.studio-shell .today-activities-block .act-card {
-  border-radius: 14px;
-  border: 1px solid var(--craft-border);
-  background: var(--craft-surface);
-  box-shadow: var(--craft-card-shadow);
-}
-
-.studio-shell .act-card.has-live,
-.studio-shell .today-activities-block .act-card.has-live {
-  background:
-    radial-gradient(
-      ellipse 72% 140% at 0% 0%,
-      color-mix(in srgb, var(--ds-success) var(--craft-glow-emerald), transparent),
-      transparent 72%
-    ),
-    var(--craft-surface);
-}
-
+/* Anchor 3 — course score panel */
 .studio-shell .score-panel {
   border-radius: 14px;
   border: 1px solid var(--craft-border);

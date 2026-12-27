@@ -14,7 +14,6 @@ const CORE_GLOBAL_CSS_FILES = new Set([
 
 const LEGACY_GLOBAL_CSS_FILES = new Set([
   'src/renderer/src/styles.css',
-  'src/renderer/src/ui/activities.css',
   'src/renderer/src/ui/calendar.css',
   'src/renderer/src/ui/course-studio.css',
   'src/renderer/src/ui/craft-delight.css',
@@ -57,7 +56,6 @@ const LEGACY_LINE_CEILINGS = {
   'src/main/portal/service.ts': 1520,
   'src/main/storage/store.ts': 870,
   'src/renderer/src/components/CommandPalette.tsx': 1460,
-  'src/renderer/src/components/CourseActivitiesPanel.tsx': 830,
   'src/renderer/src/components/CourseNotebook.tsx': 1570,
   'src/renderer/src/components/TaskDetail.tsx': 960,
   'src/renderer/src/pages/Calendar.tsx': 1580,
@@ -67,7 +65,6 @@ const LEGACY_LINE_CEILINGS = {
   'src/renderer/src/pages/Portal.tsx': 910,
   'src/renderer/src/pages/Tasks.tsx': 1470,
   'src/renderer/src/styles.css': 3200,
-  'src/renderer/src/ui/activities.css': 1290,
   'src/renderer/src/ui/course-studio.css': 2130,
   'src/renderer/src/ui/craft-delight.css': 4440,
   'src/renderer/src/ui/homework-submission.css': 1540,
