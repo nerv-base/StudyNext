@@ -29,7 +29,7 @@ async function openSettings(): Promise<void> {
 
 async function openNotices(): Promise<void> {
   await page.locator(`button[aria-label='通知收件箱']`).click()
-  await expect(page.locator('.notices-page')).toBeVisible()
+  await expect(page.locator('[data-testid="notices-page"]')).toBeVisible()
   await expect(page.getByRole('heading', { name: '通知中心' })).toBeVisible()
 }
 

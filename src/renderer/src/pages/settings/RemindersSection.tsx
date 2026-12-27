@@ -4,9 +4,13 @@ import type { AppInfo, AppSettings, BootstrapData } from '@shared/types'
 import { REMINDER_MAX_MINUTES, REMINDER_MIN_MINUTES, REMINDER_PRESETS } from '@shared/constants'
 import { normalizeReminderOffsets } from '@shared/domain'
 import type { ToastKind } from '../../components/ToastStack'
+import { createModuleCx } from '../../lib/css-modules'
 import { errorMessage, formatOptionalDateTime } from '../../lib/format'
+import styles from './DataAboutSection.module.css'
 import type { SettingsUpdater } from './helpers'
 import { getStudyNextApi } from '@renderer/api/client'
+
+const cx = createModuleCx(styles)
 
 export interface RemindersSectionProps {
   settings: AppSettings
@@ -136,7 +140,7 @@ export function RemindersSection({
             <BellRing size={13} /> 发送测试通知
           </button>
         </div>
-        <div className="setting-row setting-row-stack">
+        <div className={`setting-row setting-row-stack ${cx('stack-row')}`}>
           <div className="setting-copy">
             <div className="setting-label">Windows 系统级提醒</div>
             <div className="setting-desc">
@@ -169,7 +173,7 @@ export function RemindersSection({
                 ? ` 最近错误：${systemReminderStatus.lastError}`
                 : ''}
             </div>
-            <div className="settings-inline-note">
+            <div className={`settings-inline-note ${cx('inline-note')}`}>
               计划任务注册成功只代表 Windows 已接受任务，不代表通知已经实际送达。
             </div>
           </div>

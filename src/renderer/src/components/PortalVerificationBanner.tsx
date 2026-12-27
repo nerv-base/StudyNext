@@ -1,6 +1,10 @@
 import type { JSX } from 'react'
 import { RefreshCw, ShieldAlert, X } from 'lucide-react'
+import { createModuleCx } from '../lib/css-modules'
 import type { PortalVerificationBanner as PortalVerificationBannerState } from '../hooks/usePortalAndDownloads'
+import styles from './PortalVerificationBanner.module.css'
+
+const cx = createModuleCx(styles)
 
 export interface PortalVerificationBannerProps {
   banner: PortalVerificationBannerState
@@ -22,22 +26,22 @@ export function PortalVerificationBanner({
   busy = false
 }: PortalVerificationBannerProps): JSX.Element {
   return (
-    <div className="portal-verify-banner" role="alert" aria-live="polite">
-      <div className="portal-verify-banner-main">
+    <div className={cx('portal-verify-banner')} role="alert" aria-live="polite">
+      <div className={cx('portal-verify-banner-main')}>
         <ShieldAlert size={15} aria-hidden="true" />
         <span>
           <strong>学习通安全验证</strong>{' '}
           请在下方官方页面完成滑块或图形验证；若页面已正常显示且无验证提示，说明限制已解除，直接点击右侧按钮重新同步。
           {banner.detail ? (
-            <span className="portal-verify-banner-detail">（{banner.detail}）</span>
+            <span className={cx('portal-verify-banner-detail')}>（{banner.detail}）</span>
           ) : null}
         </span>
       </div>
 
-      <div className="portal-verify-banner-actions">
+      <div className={cx('portal-verify-banner-actions')}>
         <button
           type="button"
-          className="portal-verify-banner-link"
+          className={cx('portal-verify-banner-link')}
           onClick={onOpenCoursesEntry}
           disabled={busy}
         >
@@ -45,7 +49,7 @@ export function PortalVerificationBanner({
         </button>
         <button
           type="button"
-          className="portal-verify-banner-cta"
+          className={cx('portal-verify-banner-cta')}
           onClick={onRetrySync}
           disabled={busy}
         >
@@ -54,7 +58,7 @@ export function PortalVerificationBanner({
         </button>
         <button
           type="button"
-          className="portal-verify-banner-close"
+          className={cx('portal-verify-banner-close')}
           aria-label="关闭安全验证提示"
           onClick={onDismiss}
         >

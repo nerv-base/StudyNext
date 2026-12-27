@@ -447,7 +447,7 @@ test('正方教务六模块只读同步、离线重启、隐私授权与退出�
 
     await test.step('教务通知与学习通通知可分开筛选', async () => {
       await view.openNotices()
-      const notice = page.locator('.notice-row').filter({ hasText: jwxtNotice })
+      const notice = page.locator('[data-testid="notice-row"]').filter({ hasText: jwxtNotice })
       await expect(notice.locator('.source-pill.jwxt')).toHaveText('教务')
       await expect(page.getByText(cxNotice, { exact: true })).toBeVisible()
       await page

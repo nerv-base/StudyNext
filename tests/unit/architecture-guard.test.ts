@@ -43,14 +43,14 @@ function makeFixture(): string {
     [
       '@layer legacy, redesigned;',
       "@import './calendar.css' layer(legacy);",
-      "@import './feedback-v2.css' layer(redesigned);",
+      "@import './settings-v2.css' layer(redesigned);",
       ''
     ].join('\n')
   )
   writeFile(root, 'src/renderer/src/ui/calendar.css', '.legacy { color: red; }\n')
   writeFile(
     root,
-    'src/renderer/src/ui/feedback-v2.css',
+    'src/renderer/src/ui/settings-v2.css',
     ['.redesign { color: blue; }', "html[data-theme='dark'] .redesign { color: white; }", ''].join(
       '\n'
     )
@@ -174,7 +174,7 @@ describe('architecture guard', () => {
     writeFile(
       root,
       'src/renderer/src/ui/layers.css',
-      ["@import './calendar.css';", "@import './feedback-v2.css' layer(redesigned);", ''].join('\n')
+      ["@import './calendar.css';", "@import './settings-v2.css' layer(redesigned);", ''].join('\n')
     )
 
     const result = runArchitectureCheck(root)
@@ -220,7 +220,7 @@ describe('architecture guard', () => {
       [
         '@layer legacy, redesigned;',
         "@import './calendar.css' layer(legacy);",
-        "@import './feedback-v2.css' layer(redesigned);",
+        "@import './settings-v2.css' layer(redesigned);",
         "@import './tasks-v2.css' layer(redesigned);",
         ''
       ].join('\n')

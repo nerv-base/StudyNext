@@ -136,8 +136,8 @@ test('章节、作业详情与通知中心双向联动闭环', async () => {
 
   // 3. From Notices, convert a notice into a pre-filled local task & also save a notice as note
   await page.locator('button[aria-label="通知收件箱"]').click()
-  await expect(page.locator('.notices-page')).toBeVisible()
-  const firstNotice = page.locator('.notice-row').first()
+  await expect(page.locator('[data-testid="notices-page"]')).toBeVisible()
+  const firstNotice = page.locator('[data-testid="notice-row"]').first()
   await firstNotice.locator('button', { hasText: '转为任务' }).click()
   await expect(page.locator('.modal')).toBeVisible()
   const taskTitleInput = page.locator('#task-editor-form input').first()

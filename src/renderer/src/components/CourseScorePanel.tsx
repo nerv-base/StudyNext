@@ -1,6 +1,11 @@
 import { useId, type JSX } from 'react'
 import { AlertTriangle, BarChart3, ExternalLink, Megaphone, RefreshCw } from 'lucide-react'
 import type { PlatformId } from '@shared/types'
+import { createModuleCx } from '../lib/css-modules'
+import baseStyles from './CourseScorePanel.module.css'
+import detailStyles from './CourseScorePanelDetails.module.css'
+
+const cx = createModuleCx(baseStyles, detailStyles)
 
 /** 与主进程 `CourseScoreWeight` 结构一致（避免渲染进程依赖主进程模块）。 */
 export interface ScorePanelWeight {
@@ -114,10 +119,6 @@ function formatNoticeTime(value: string): string {
   if (diff >= 0 && diff < day) return `${Math.round(diff / hour)} 小时前`
   if (diff >= 0 && diff < 7 * day) return `${Math.round(diff / day)} 天前`
   return STAMP_FORMAT.format(date)
-}
-
-function classNames(...values: Array<string | false | null | undefined>): string {
-  return values.filter(Boolean).join(' ')
 }
 
 function hasStudySummaryMetrics(
@@ -245,7 +246,7 @@ export function CourseScorePanel({
   const refreshButton = (
     <button
       type="button"
-      className="score-action score-action--primary"
+      className={cx('score-action', 'score-action--primary')}
       onClick={onRefresh}
       disabled={loading || !onRefresh}
     >
@@ -256,24 +257,24 @@ export function CourseScorePanel({
 
   return (
     <section
-      className={classNames('score-panel', className)}
+      className={`${cx('score-panel')}${className ? ` ${className}` : ''}`}
       aria-labelledby={headingId}
       data-availability={availability}
     >
-      <header className="score-panel-head">
-        <div className="score-panel-heading">
-          <h3 className="score-panel-title" id={headingId}>
+      <header className={cx('score-panel-head')}>
+        <div className={cx('score-panel-heading')}>
+          <h3 className={cx('score-panel-title')} id={headingId}>
             成绩与平时分
           </h3>
-          <p className="score-panel-sub">
+          <p className={cx('score-panel-sub')}>
             {courseName || '当前课程'} · {sourceNote}
           </p>
         </div>
-        <div className="score-panel-actions">
-          {stamp ? <span className="score-sync-stamp">同步于 {stamp}</span> : null}
+        <div className={cx('score-panel-actions')}>
+          {stamp ? <span className={cx('score-sync-stamp')}>同步于 {stamp}</span> : null}
           {onRefresh && hasOverview ? refreshButton : null}
           {onOpenOfficial ? (
-            <button type="button" className="score-action" onClick={onOpenOfficial}>
+            <button type="button" className={cx('score-action')} onClick={onOpenOfficial}>
               <ExternalLink size={12} aria-hidden />
               打开官方统计页
             </button>
@@ -282,7 +283,7 @@ export function CourseScorePanel({
       </header>
 
       {overview && warnings.length > 0 ? (
-        <div className="score-warning" role="status">
+        <div className={cx('score-warning')} role="status">
           <AlertTriangle size={14} aria-hidden />
           <div>
             <span>成绩数据不完整，以下内容以平台实际返回为准：</span>
@@ -297,7 +298,7 @@ export function CourseScorePanel({
       ) : null}
 
       {showSkeleton ? (
-        <div className="score-skeleton" aria-busy="true" aria-label="正在读取成绩">
+        <div className={cx('score-skeleton')} aria-busy="true" aria-label="正在读取成绩">
           <span />
           <span />
           <span />
@@ -306,25 +307,28 @@ export function CourseScorePanel({
       ) : null}
 
       {showEmpty ? (
-        <div className="score-empty">
+        <div className={cx('score-empty')}>
           <BarChart3 size={22} aria-hidden />
-          <p className="score-empty-title">
+          <p className={cx('score-empty-title')}>
             {overview ? '本次未读取到成绩与权重' : '尚未同步成绩构成'}
           </p>
-          <p className="score-empty-body">{emptyNote}</p>
-          {onRefresh ? <div className="score-empty-actions">{refreshButton}</div> : null}
+          <p className={cx('score-empty-body')}>{emptyNote}</p>
+          {onRefresh ? <div className={cx('score-empty-actions')}>{refreshButton}</div> : null}
         </div>
       ) : null}
 
       {overview && hasOverview ? (
         <>
-          <div className="score-overview">
-            <div className="score-total">
-              <span className="score-total-label">课程总评</span>
-              <span className="score-total-value score-num">
+          <div className={cx('score-overview')}>
+            <div className={cx('score-total')} data-testid="score-total">
+              <span className={cx('score-total-label')}>课程总评</span>
+              <span
+                className={cx('score-total-value', 'score-num')}
+                data-testid="score-total-value"
+              >
                 {overview.overallScore === null ? '—' : formatNumber(overview.overallScore)}
                 {overview.maxScore !== null ? (
-                  <span className="score-total-max score-num">
+                  <span className={cx('score-total-max', 'score-num')}>
                     {' '}
                     / {formatNumber(overview.maxScore)}
                   </span>
@@ -332,18 +336,18 @@ export function CourseScorePanel({
               </span>
             </div>
 
-            <div className="score-progress">
-              <div className="score-progress-head">
-                <span className="score-progress-label">学习进度</span>
-                <span className="score-num score-progress-value">
+            <div className={cx('score-progress')}>
+              <div className={cx('score-progress-head')}>
+                <span className={cx('score-progress-label')}>学习进度</span>
+                <span className={cx('score-num', 'score-progress-value')}>
                   {progress === null ? '未知' : formatPercent(progress)}
                 </span>
               </div>
               {progress === null ? (
-                <div className="score-progress-track is-unknown" aria-hidden />
+                <div className={cx('score-progress-track', 'is-unknown')} aria-hidden />
               ) : (
                 <div
-                  className="score-progress-track"
+                  className={cx('score-progress-track')}
                   role="progressbar"
                   aria-label="课程学习进度"
                   aria-valuemin={0}
@@ -357,80 +361,80 @@ export function CourseScorePanel({
           </div>
 
           {studyCells.length > 0 ? (
-            <div className="score-study-block">
-              <div className="score-section-head">
+            <div className={cx('score-study-block')}>
+              <div className={cx('score-section-head')}>
                 <h4>学习数据统计</h4>
-                <span className="score-muted">来自{platformName} PC 学习数据（只读）</span>
+                <span className={cx('score-muted')}>来自{platformName} PC 学习数据（只读）</span>
               </div>
-              <div className="score-study-grid">
+              <div className={cx('score-study-grid')}>
                 {studyCells.map((cell) => (
-                  <div className="score-study-cell" key={cell.key}>
-                    <span className="score-study-label">{cell.label}</span>
-                    <span className="score-study-value score-num">{cell.value}</span>
-                    {cell.note ? <span className="score-study-note">{cell.note}</span> : null}
+                  <div className={cx('score-study-cell')} key={cell.key}>
+                    <span className={cx('score-study-label')}>{cell.label}</span>
+                    <span className={cx('score-study-value', 'score-num')}>{cell.value}</span>
+                    {cell.note ? <span className={cx('score-study-note')}>{cell.note}</span> : null}
                   </div>
                 ))}
               </div>
             </div>
           ) : null}
 
-          <div className="score-weights-block">
-            <div className="score-section-head">
+          <div className={cx('score-weights-block')}>
+            <div className={cx('score-section-head')}>
               <h4>成绩构成</h4>
-              <span className="score-muted">
+              <span className={cx('score-muted')}>
                 {weights.length > 0 ? `${weights.length} 项权重` : '无权重配置'}
               </span>
             </div>
             {weights.length > 0 ? (
-              <ul className="score-weights">
+              <ul className={cx('score-weights')}>
                 {weights.map((weight) => (
-                  <li className="score-weight" key={weight.key}>
-                    <div className="score-weight-row">
-                      <span className="score-weight-label">{weight.label}</span>
-                      <span className="score-weight-pct score-num">
+                  <li className={cx('score-weight')} key={weight.key}>
+                    <div className={cx('score-weight-row')}>
+                      <span className={cx('score-weight-label')}>{weight.label}</span>
+                      <span className={cx('score-weight-pct', 'score-num')}>
                         {weight.weightPercent === null
                           ? '权重未公开'
                           : formatPercent(weight.weightPercent)}
                       </span>
                     </div>
                     {weight.weightPercent !== null ? (
-                      <div className="score-weight-track" aria-hidden>
+                      <div className={cx('score-weight-track')} aria-hidden>
                         <span style={{ width: `${clampPercent(weight.weightPercent)}%` }} />
                       </div>
                     ) : null}
-                    <div className="score-weight-foot">
-                      <span className="score-num">
+                    <div className={cx('score-weight-foot')}>
+                      <span className={cx('score-num')}>
                         得分 {weight.earnedScore === null ? '—' : formatNumber(weight.earnedScore)}{' '}
                         / {weight.fullScore === null ? '—' : formatNumber(weight.fullScore)}
                       </span>
                       {weight.detail ? (
-                        <span className="score-weight-detail">{weight.detail}</span>
+                        <span className={cx('score-weight-detail')}>{weight.detail}</span>
                       ) : null}
                     </div>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="score-muted score-weights-empty">
+              <p className={cx('score-muted', 'score-weights-empty')}>
                 本课程未返回可展示的权重配置，成绩以官方统计页为准。
               </p>
             )}
           </div>
 
           {noticeItems.length > 0 ? (
-            <div className="score-notices">
-              <div className="score-section-head">
+            <div className={cx('score-notices')}>
+              <div className={cx('score-section-head')}>
                 <h4>
                   <Megaphone size={13} aria-hidden /> 课程公告
                 </h4>
-                <span className="score-muted">最近 {noticeItems.length} 条</span>
+                <span className={cx('score-muted')}>最近 {noticeItems.length} 条</span>
               </div>
-              <ul className="score-notice-list">
+              <ul className={cx('score-notice-list')}>
                 {noticeItems.map((notice) => (
-                  <li className="score-notice" key={notice.externalId}>
+                  <li className={cx('score-notice')} key={notice.externalId}>
                     {notice.url ? (
                       <a
-                        className="score-notice-title"
+                        className={cx('score-notice-title')}
                         href={notice.url}
                         target="_blank"
                         rel="noreferrer noopener"
@@ -438,13 +442,13 @@ export function CourseScorePanel({
                         {notice.title}
                       </a>
                     ) : (
-                      <span className="score-notice-title">{notice.title}</span>
+                      <span className={cx('score-notice-title')}>{notice.title}</span>
                     )}
-                    <div className="score-notice-meta">
+                    <div className={cx('score-notice-meta')}>
                       {notice.sender ? `${notice.sender} · ` : ''}
                       {formatNoticeTime(notice.publishedAt)}
                     </div>
-                    {notice.body ? <p className="score-notice-body">{notice.body}</p> : null}
+                    {notice.body ? <p className={cx('score-notice-body')}>{notice.body}</p> : null}
                   </li>
                 ))}
               </ul>

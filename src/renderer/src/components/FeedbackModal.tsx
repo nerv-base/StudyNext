@@ -19,7 +19,9 @@ import {
   type FeedbackCategory,
   type FeedbackEnvironmentContext
 } from '@shared/feedback'
+import { createModuleCx } from '../lib/css-modules'
 import { errorMessage } from '../lib/format'
+import styles from './FeedbackModal.module.css'
 import { Modal } from './Modal'
 import type { ToastKind } from './ToastStack'
 import { getStudyNextApi } from '@renderer/api/client'
@@ -44,6 +46,8 @@ const THEME_LABEL: Record<string, string> = {
 }
 
 const TITLE_MAX_LENGTH = 100
+
+const cx = createModuleCx(styles)
 
 function labelOf(map: Record<string, string>, key: string, fallback: string): string {
   return Object.hasOwn(map, key) ? (map[key] ?? fallback) : fallback
@@ -160,7 +164,7 @@ export function FeedbackModal({
       subtitle="自动附带脱敏运行环境（不含账号、学号与域名），10 秒提交高质量反馈"
       onClose={onClose}
       footer={
-        <div className="fb-footer">
+        <div className={cx('fb-footer')}>
           <button
             type="button"
             className="btn small ghost"
@@ -168,7 +172,7 @@ export function FeedbackModal({
           >
             <ExternalLink size={13} /> 查看全部 Issues
           </button>
-          <div className="fb-footer-right">
+          <div className={cx('fb-footer-right')}>
             <button type="button" className="btn small" onClick={() => void handleCopyTemplate()}>
               <Copy size={13} /> 复制完整模板
             </button>
@@ -183,8 +187,8 @@ export function FeedbackModal({
         </div>
       }
     >
-      <div className="fb-modal">
-        <div className="fb-cats" role="group" aria-label="反馈类型">
+      <div className={cx('fb-modal')}>
+        <div className={cx('fb-cats')} role="group" aria-label="反馈类型">
           {FEEDBACK_CATEGORIES.map((item) => {
             const Icon = CATEGORY_ICON[item.id]
             const active = item.id === category
@@ -192,28 +196,28 @@ export function FeedbackModal({
               <button
                 key={item.id}
                 type="button"
-                className="fb-cat"
+                className={cx('fb-cat')}
                 aria-pressed={active}
                 onClick={() => setCategory(item.id)}
               >
-                <Icon size={15} className="fb-cat-icon" aria-hidden="true" />
-                <span className="fb-cat-copy">
-                  <span className="fb-cat-title">{item.label}</span>
-                  <span className="fb-cat-desc">{item.summary}</span>
+                <Icon size={15} className={cx('fb-cat-icon')} aria-hidden="true" />
+                <span className={cx('fb-cat-copy')}>
+                  <span className={cx('fb-cat-title')}>{item.label}</span>
+                  <span className={cx('fb-cat-desc')}>{item.summary}</span>
                 </span>
               </button>
             )
           })}
         </div>
 
-        <details className="fb-quick">
+        <details className={cx('fb-quick')}>
           <summary>
-            <ChevronDown size={13} className="fb-quick-chevron" aria-hidden="true" />3
+            <ChevronDown size={13} className={cx('fb-quick-chevron')} aria-hidden="true" />3
             秒自查：先排除 {FEEDBACK_QUICK_CHECKS.length} 个高频故障
           </summary>
-          <ul className="fb-quick-list">
+          <ul className={cx('fb-quick-list')}>
             {FEEDBACK_QUICK_CHECKS.map((check) => (
-              <li key={check.id} className="fb-quick-item">
+              <li key={check.id} className={cx('fb-quick-item')}>
                 <strong>{check.title}</strong>
                 <span>{check.detail}</span>
               </li>
@@ -221,11 +225,11 @@ export function FeedbackModal({
           </ul>
         </details>
 
-        <label className="fb-field">
-          <span className="fb-label">标题</span>
+        <label className={cx('fb-field')}>
+          <span className={cx('fb-label')}>标题</span>
           <input
             type="text"
-            className="fb-input"
+            className={cx('fb-input')}
             value={title}
             maxLength={TITLE_MAX_LENGTH}
             placeholder={meta.titlePlaceholder}
@@ -233,10 +237,10 @@ export function FeedbackModal({
           />
         </label>
 
-        <label className="fb-field">
-          <span className="fb-label">现象与建议</span>
+        <label className={cx('fb-field')}>
+          <span className={cx('fb-label')}>现象与建议</span>
           <textarea
-            className="fb-textarea"
+            className={cx('fb-textarea')}
             value={detail}
             placeholder={meta.detailPlaceholder}
             onChange={(event) => setDetail(event.target.value)}
@@ -244,10 +248,10 @@ export function FeedbackModal({
         </label>
 
         {category === 'bug' ? (
-          <label className="fb-field">
-            <span className="fb-label">复现步骤（可选）</span>
+          <label className={cx('fb-field')}>
+            <span className={cx('fb-label')}>复现步骤（可选）</span>
             <textarea
-              className="fb-textarea fb-textarea-sm"
+              className={cx('fb-textarea', 'fb-textarea-sm')}
               value={steps}
               placeholder="1. 打开 StudyNext 并登录  2. 进入相关页面  3. 描述观察到的现象"
               onChange={(event) => setSteps(event.target.value)}
@@ -255,19 +259,19 @@ export function FeedbackModal({
           </label>
         ) : null}
 
-        <div className="fb-env">
-          <div className="fb-env-pills">
+        <div className={cx('fb-env')}>
+          <div className={cx('fb-env-pills')}>
             {pills.map((pill) => (
-              <span key={pill} className="fb-pill">
+              <span key={pill} className={cx('fb-pill')}>
                 {pill}
               </span>
             ))}
           </div>
-          <p className="fb-privacy">
+          <p className={cx('fb-privacy')}>
             <ShieldCheck size={13} aria-hidden="true" />
             零隐私：不含密码、学号、姓名与学校域名
           </p>
-          <div className="fb-attach">
+          <div className={cx('fb-attach')}>
             <button
               type="button"
               className="btn small"

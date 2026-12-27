@@ -20,9 +20,13 @@ import type {
 } from '@shared/types'
 import { UpdateDownloadProgress } from '../../components/AppUpdateBanner'
 import type { ToastKind } from '../../components/ToastStack'
+import { createModuleCx } from '../../lib/css-modules'
 import { errorMessage } from '../../lib/format'
+import styles from './DataAboutSection.module.css'
 import type { SettingsUpdater } from './helpers'
 import { getStudyNextApi } from '@renderer/api/client'
+
+const cx = createModuleCx(styles)
 
 export interface DataAboutSectionProps {
   settings: AppSettings
@@ -203,7 +207,7 @@ export function DataAboutSection({
             <Database size={13} /> 打开目录
           </button>
         </div>
-        <div className="setting-row setting-row-stack">
+        <div className={`setting-row setting-row-stack ${cx('stack-row')}`}>
           <div className="setting-copy">
             <div className="setting-label">个人数据备份与迁移</div>
             <div className="setting-desc">
@@ -238,7 +242,7 @@ export function DataAboutSection({
           </div>
           {backupExportError ? (
             <div
-              className="import-result failure settings-inline-banner"
+              className={`import-result failure settings-inline-banner ${cx('inline-banner')}`}
               role="alert"
               style={{ fontSize: 12 }}
             >
@@ -246,7 +250,10 @@ export function DataAboutSection({
             </div>
           ) : null}
           {backupImportResult ? (
-            <div className="import-result success settings-inline-banner" role="status">
+            <div
+              className={`import-result success settings-inline-banner ${cx('inline-banner')}`}
+              role="status"
+            >
               <div>
                 新增笔记 {backupImportResult.importedNotes}（跳过重复{' '}
                 {backupImportResult.skippedNotes}）· 新增手动任务 {backupImportResult.importedTasks}
@@ -288,8 +295,8 @@ export function DataAboutSection({
             {exportingDiagnostics ? '导出中…' : '导出诊断包'}
           </button>
         </div>
-        <div className="setting-row setting-row-stack">
-          <div className="app-update-heading">
+        <div className={`setting-row setting-row-stack ${cx('stack-row')}`}>
+          <div className={`app-update-heading ${cx('update-heading')}`}>
             <div className="setting-copy">
               <div className="setting-label">版本更新检查</div>
               <div className="setting-desc">
@@ -312,7 +319,7 @@ export function DataAboutSection({
               />
             </button>
           </div>
-          <div className="setting-actions app-update-actions">
+          <div className={`setting-actions app-update-actions ${cx('update-actions')}`}>
             <button
               type="button"
               className="btn small"
@@ -349,7 +356,7 @@ export function DataAboutSection({
           </div>
           {updateState && (updateStage !== 'idle' || updateState.checkedAt) && (
             <div
-              className={`import-result settings-inline-banner ${updateStage === 'error' ? 'failure' : ''}`}
+              className={`import-result settings-inline-banner ${cx('inline-banner')} ${updateStage === 'error' ? 'failure' : ''}`}
               role="status"
             >
               <div className="app-update-status">
@@ -360,7 +367,9 @@ export function DataAboutSection({
               </div>
               {updateStage === 'downloading' && <UpdateDownloadProgress state={updateState} />}
               {updateState.notesPreview && (
-                <div className="settings-inline-note">更新摘要：{updateState.notesPreview}</div>
+                <div className={`settings-inline-note ${cx('inline-note')}`}>
+                  更新摘要：{updateState.notesPreview}
+                </div>
               )}
             </div>
           )}

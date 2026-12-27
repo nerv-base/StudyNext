@@ -183,8 +183,8 @@ test.describe('UX 回归测试：冷启动引导、笔记卸载自动保存、�
     await expect(courseEmpty.getByRole('button', { name: '登录学习通' })).toBeVisible()
 
     await page.locator('button[aria-label="通知收件箱"]').click()
-    await expect(page.locator('.notices-page')).toBeVisible()
-    const noticesList = page.locator('.notices-list')
+    await expect(page.locator('[data-testid="notices-page"]')).toBeVisible()
+    const noticesList = page.locator('[data-testid="notices-list"]')
     await expect(noticesList.getByRole('button', { name: '登录学习通' })).toBeVisible()
     await expect(noticesList).not.toContainText('在设置页点击“仅同步学习通”')
 

@@ -707,7 +707,7 @@ test('Unipus completes official login, captures textbook progress and restores t
     await expect(unit.getByRole('button', { name: '去学习' })).toBeEnabled()
     await expect(page.getByText('学习任务', { exact: true })).toHaveCount(0)
     await page.getByRole('tab', { name: '成绩与动态' }).click()
-    await expect(page.locator('.score-total-value')).toHaveText('86')
+    await expect(page.locator('[data-testid="score-total-value"]')).toHaveText('86')
 
     const resourcePage = 'https://uai.unipus.cn/app/cmgt/resource-detail/book'
     const textbookOrigin = 'https://ucontent.unipus.cn'

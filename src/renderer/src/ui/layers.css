@@ -43,7 +43,6 @@
 @import './settings.css' layer(legacy);
 @import './studio.css' layer(legacy);
 @import './notebook.css' layer(legacy);
-@import './score-panel.css' layer(legacy);
 @import './homework-submission.css' layer(legacy);
 @import './craft-delight.css' layer(legacy);
 @import './course-studio.css' layer(legacy);
@@ -51,6 +50,4 @@
 
 /* ── redesigned：重构后的新样式表（层叠顺序最高） ─────────────────────── */
 @import './tasks-v2.css' layer(redesigned);
-@import './notices-v2.css' layer(redesigned);
-@import './feedback-v2.css' layer(redesigned);
 @import './settings-v2.css' layer(redesigned);

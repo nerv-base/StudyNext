@@ -1,8 +1,4 @@
-/* ==========================================================================
-   StudyNext — Course Score & Overview Panel
-   Scope: .score-* only. Inherits Quiet Architectural Studio tokens (--ds-*)
-   so light/dark and 75%–135% UI zoom stay consistent with the Studio shell.
-   ========================================================================== */
+/* Course Score & Overview Panel — 基础布局、头部、总评、进度与空态。 */
 
 .score-panel {
   display: flex;
@@ -11,6 +7,20 @@
   min-width: 0;
   padding: 18px 18px 16px;
   color: var(--ds-text);
+  border-radius: 14px;
+  border: 1px solid var(--craft-border);
+  background:
+    radial-gradient(
+      ellipse 72% 145% at 4% 0%,
+      color-mix(
+        in srgb,
+        var(--craft-course-tone, var(--ds-accent)) var(--craft-hero-wash-pct),
+        transparent
+      ),
+      transparent 72%
+    ),
+    var(--craft-surface);
+  box-shadow: var(--craft-card-shadow);
 }
 
 /* Header ------------------------------------------------------------------ */
@@ -233,168 +243,6 @@
   box-shadow: none;
 }
 
-/* Section headings -------------------------------------------------------- */
-
-.score-section-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 6px;
-}
-
-.score-section-head h4 {
-  margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: var(--ds-text-sm);
-  font-weight: var(--ds-weight-semibold);
-  color: var(--ds-text-secondary);
-}
-
-.score-section-head h4 svg {
-  color: var(--ds-text-faint);
-}
-
-.score-muted {
-  margin: 0;
-  font-size: var(--ds-text-xs);
-  color: var(--ds-text-faint);
-}
-
-/* Weight rows ------------------------------------------------------------- */
-
-.score-weights-block {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.score-weights {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.score-weight {
-  padding: 9px 0;
-  border-top: 1px solid var(--ds-border-subtle);
-}
-
-.score-weight:first-child {
-  padding-top: 2px;
-  border-top: 0;
-}
-
-.score-weight-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.score-weight-label {
-  font-size: var(--ds-text-base);
-  font-weight: 540;
-  color: var(--ds-text);
-  overflow-wrap: anywhere;
-}
-
-.score-weight-pct {
-  flex-shrink: 0;
-  font-size: var(--ds-text-sm);
-  font-weight: 600;
-  color: var(--ds-text-secondary);
-}
-
-.score-weight-track {
-  height: 5px;
-  margin: 6px 0 5px;
-  border-radius: var(--ds-radius-pill);
-  background: var(--ds-surface-muted);
-  overflow: hidden;
-}
-
-.score-weight-track > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: color-mix(in srgb, var(--ds-accent) 72%, var(--ds-text-secondary) 28%);
-}
-
-.score-weight-foot {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  font-size: var(--ds-text-xs);
-  color: var(--ds-text-faint);
-}
-
-.score-weight-detail {
-  color: var(--ds-text-muted);
-  overflow-wrap: anywhere;
-}
-
-.score-weights-empty {
-  padding: 4px 0 2px;
-  line-height: var(--ds-leading-normal);
-}
-
-/* Learning-data grid (PC stat2-ans summary) ------------------------------ */
-
-.score-study-block {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.score-study-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(152px, 100%), 1fr));
-  gap: 1px;
-  min-width: 0;
-  border: 1px solid var(--ds-border);
-  border-radius: var(--ds-radius-sm);
-  background: var(--ds-border);
-  overflow: hidden;
-}
-
-.score-study-cell {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-  padding: 9px 11px 10px;
-  background: var(--ds-surface);
-}
-
-.score-study-label {
-  font-size: var(--ds-text-xs);
-  font-weight: 540;
-  letter-spacing: 0.01em;
-  color: var(--ds-text-muted);
-}
-
-.score-study-value {
-  font-size: var(--ds-text-md);
-  font-weight: 600;
-  line-height: var(--ds-leading-snug);
-  color: var(--ds-text);
-  overflow-wrap: anywhere;
-}
-
-.score-study-note {
-  font-size: var(--ds-text-xs);
-  line-height: var(--ds-leading-snug);
-  color: var(--ds-text-faint);
-  overflow-wrap: anywhere;
-}
-
 /* Empty / loading --------------------------------------------------------- */
 
 .score-empty {
@@ -460,72 +308,6 @@
   width: 46%;
 }
 
-/* Course announcements ---------------------------------------------------- */
-
-.score-notices {
-  display: flex;
-  flex-direction: column;
-  padding-top: 13px;
-  border-top: 1px solid var(--ds-border);
-}
-
-.score-notice-list {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.score-notice {
-  padding: 8px 0;
-  border-top: 1px solid var(--ds-border-subtle);
-}
-
-.score-notice:first-child {
-  padding-top: 2px;
-  border-top: 0;
-}
-
-.score-notice-title {
-  display: inline-block;
-  font-size: var(--ds-text-base);
-  font-weight: 540;
-  line-height: var(--ds-leading-snug);
-  color: var(--ds-text);
-  text-decoration: none;
-  overflow-wrap: anywhere;
-}
-
-a.score-notice-title:hover {
-  color: var(--ds-accent);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-a.score-notice-title:focus-visible {
-  outline: none;
-  border-radius: 3px;
-  box-shadow: var(--ds-focus-ring);
-}
-
-.score-notice-meta {
-  margin-top: 2px;
-  font-size: var(--ds-text-xs);
-  color: var(--ds-text-faint);
-}
-
-.score-notice-body {
-  display: -webkit-box;
-  margin: 4px 0 0;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  font-size: var(--ds-text-sm);
-  line-height: var(--ds-leading-snug);
-  color: var(--ds-text-muted);
-}
-
 /* Narrow layouts / high zoom --------------------------------------------- */
 
 @media (max-width: 720px) {
@@ -536,10 +318,6 @@ a.score-notice-title:focus-visible {
 
   .score-total-value {
     font-size: 26px;
-  }
-
-  .score-study-grid {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 
