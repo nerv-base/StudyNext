@@ -7,12 +7,18 @@ import {
   type ScheduleWeekday
 } from '@shared/schedule-rules'
 import type { ToastKind } from '../../components/ToastStack'
+import { createModuleCx } from '../../lib/css-modules'
+import controlStyles from './SettingsControls.module.css'
+import layoutStyles from './SettingsLayout.module.css'
 import {
   persistScheduleAdjustments,
   SCHEDULE_WEEKDAY_LABELS,
   SCHEDULE_WEEKDAY_OPTIONS,
   type SettingsUpdater
 } from './helpers'
+
+const layoutCx = createModuleCx(layoutStyles)
+const controlsCx = createModuleCx(controlStyles)
 
 export interface BehaviorSectionProps {
   settings: AppSettings
@@ -95,19 +101,22 @@ export function BehaviorSection({
 
   return (
     <section
-      className="settings-section"
+      className={`settings-section ${layoutCx('settings-section')}`}
       id="settings-behavior"
       aria-labelledby="settings-behavior-title"
+      data-testid="settings-section"
     >
-      <div className="settings-section-head">
+      <div className={`settings-section-head ${layoutCx('settings-section-head')}`}>
         <h2 id="settings-behavior-title">应用行为</h2>
         <p>控制关闭窗口、开机启动和提示方式。</p>
       </div>
-      <div className="settings-rows">
-        <div className="setting-row">
-          <div className="setting-copy">
-            <div className="setting-label">关闭窗口时最小化到托盘</div>
-            <div className="setting-desc">
+      <div className={`settings-rows ${layoutCx('settings-rows')}`}>
+        <div className={`setting-row ${layoutCx('setting-row')}`} data-testid="setting-row">
+          <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+            <div className={`setting-label ${layoutCx('setting-label')}`}>
+              关闭窗口时最小化到托盘
+            </div>
+            <div className={`setting-desc ${layoutCx('setting-desc')}`}>
               关闭后应用仍在运行，DDL 提醒可继续触发；可从托盘菜单彻底退出。
             </div>
           </div>
@@ -119,10 +128,10 @@ export function BehaviorSection({
             onClick={() => void update({ closeToTray: !settings.closeToTray })}
           />
         </div>
-        <div className="setting-row">
-          <div className="setting-copy">
-            <div className="setting-label">开机时启动</div>
-            <div className="setting-desc">
+        <div className={`setting-row ${layoutCx('setting-row')}`} data-testid="setting-row">
+          <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+            <div className={`setting-label ${layoutCx('setting-label')}`}>开机时启动</div>
+            <div className={`setting-desc ${layoutCx('setting-desc')}`}>
               登录 Windows 后自动启动；设置只在打包版本中注册系统登录项。
             </div>
           </div>
@@ -134,10 +143,10 @@ export function BehaviorSection({
             onClick={() => void update({ launchAtLogin: !settings.launchAtLogin })}
           />
         </div>
-        <div className="setting-row">
-          <div className="setting-copy">
-            <div className="setting-label">启用系统通知</div>
-            <div className="setting-desc">
+        <div className={`setting-row ${layoutCx('setting-row')}`} data-testid="setting-row">
+          <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+            <div className={`setting-label ${layoutCx('setting-label')}`}>启用系统通知</div>
+            <div className={`setting-desc ${layoutCx('setting-desc')}`}>
               关闭后不会发送 DDL 提醒；任务仍会保留并显示在仪表盘。
             </div>
           </div>
@@ -149,10 +158,10 @@ export function BehaviorSection({
             onClick={() => void update({ notificationsEnabled: !settings.notificationsEnabled })}
           />
         </div>
-        <div className="setting-row">
-          <div className="setting-copy">
-            <div className="setting-label">启动时补发错过的提醒</div>
-            <div className="setting-desc">
+        <div className={`setting-row ${layoutCx('setting-row')}`} data-testid="setting-row">
+          <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+            <div className={`setting-label ${layoutCx('setting-label')}`}>启动时补发错过的提醒</div>
+            <div className={`setting-desc ${layoutCx('setting-desc')}`}>
               应用重启时，仅补发最近 10 分钟内本应触发的提醒，避免旧提醒集中弹出。
             </div>
           </div>
@@ -166,10 +175,12 @@ export function BehaviorSection({
             }
           />
         </div>
-        <div className="setting-row">
-          <div className="setting-copy">
-            <div className="setting-label">每周起始日</div>
-            <div className="setting-desc">影响周课表与日历月视图的排列；不改变教学周次的计算。</div>
+        <div className={`setting-row ${layoutCx('setting-row')}`} data-testid="setting-row">
+          <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+            <div className={`setting-label ${layoutCx('setting-label')}`}>每周起始日</div>
+            <div className={`setting-desc ${layoutCx('setting-desc')}`}>
+              影响周课表与日历月视图的排列；不改变教学周次的计算。
+            </div>
           </div>
           <select
             className="select"
@@ -183,35 +194,49 @@ export function BehaviorSection({
           </select>
         </div>
 
-        <div className="setting-block schedule-adjust-block">
+        <div
+          className={`setting-block schedule-adjust-block ${controlsCx('setting-block')} ${controlsCx('schedule-adjust-block')}`}
+        >
           <div className="schedule-adjust-head">
-            <div className="setting-copy">
-              <div className="setting-label">课表调休与放假覆盖</div>
-              <div className="setting-desc">
+            <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+              <div className={`setting-label ${layoutCx('setting-label')}`}>课表调休与放假覆盖</div>
+              <div className={`setting-desc ${layoutCx('setting-desc')}`}>
                 放假停课会隐藏当天课程；调休补课让当天按指定星期的课表上课。规则同时作用于今日课程、周课表与
                 .ics 导出，同一天只保留一条。
               </div>
             </div>
           </div>
           {scheduleAdjustments.length > 0 ? (
-            <ul className="schedule-adjust-list">
+            <ul className={`schedule-adjust-list ${controlsCx('schedule-adjust-list')}`}>
               {scheduleAdjustments.map((item) => (
-                <li className="schedule-adjust-row" key={item.id}>
-                  <span className="schedule-adjust-date">{item.date}</span>
-                  <span className={`schedule-adjust-badge is-${item.kind}`}>
+                <li
+                  className={`schedule-adjust-row ${controlsCx('schedule-adjust-row')}`}
+                  key={item.id}
+                >
+                  <span className={`schedule-adjust-date ${controlsCx('schedule-adjust-date')}`}>
+                    {item.date}
+                  </span>
+                  <span
+                    className={`schedule-adjust-badge is-${item.kind} ${controlsCx('schedule-adjust-badge')} ${controlsCx(item.kind === 'holiday' ? 'is-holiday' : 'is-swap')}`}
+                  >
                     {item.kind === 'holiday'
                       ? '放假停课'
                       : `补周${SCHEDULE_WEEKDAY_LABELS[(item.sourceWeekday ?? 1) - 1] ?? '一'}课`}
                   </span>
                   {item.kind === 'swap' && item.sourceWeek ? (
-                    <span className="schedule-adjust-week">第 {item.sourceWeek} 周</span>
+                    <span className={`schedule-adjust-week ${controlsCx('schedule-adjust-week')}`}>
+                      第 {item.sourceWeek} 周
+                    </span>
                   ) : null}
-                  <span className="schedule-adjust-label" title={item.label}>
+                  <span
+                    className={`schedule-adjust-label ${controlsCx('schedule-adjust-label')}`}
+                    title={item.label}
+                  >
                     {item.label}
                   </span>
                   <button
                     type="button"
-                    className="schedule-adjust-remove"
+                    className={`schedule-adjust-remove ${controlsCx('schedule-adjust-remove')}`}
                     disabled={adjustmentDisabled}
                     aria-label={`删除规则 ${item.label}`}
                     onClick={() => void removeScheduleAdjustment(item.id)}
@@ -222,15 +247,17 @@ export function BehaviorSection({
               ))}
             </ul>
           ) : (
-            <div className="schedule-adjust-empty">还没有调休规则，默认按课表周次上课。</div>
+            <div className={`schedule-adjust-empty ${controlsCx('schedule-adjust-empty')}`}>
+              还没有调休规则，默认按课表周次上课。
+            </div>
           )}
           <form
-            className="schedule-adjust-form"
+            className={`schedule-adjust-form ${controlsCx('schedule-adjust-form')}`}
             onSubmit={(event) => void addScheduleAdjustment(event)}
           >
             <input
               type="date"
-              className="schedule-adjust-input"
+              className={`schedule-adjust-input ${controlsCx('schedule-adjust-input')}`}
               aria-label="调休或放假日期"
               disabled={adjustmentDisabled}
               value={adjustmentDate}
@@ -270,7 +297,7 @@ export function BehaviorSection({
                   type="number"
                   min={1}
                   max={60}
-                  className="schedule-adjust-input schedule-adjust-week-input"
+                  className={`schedule-adjust-input schedule-adjust-week-input ${controlsCx('schedule-adjust-input')} ${controlsCx('schedule-adjust-week-input')}`}
                   placeholder="周次(可选)"
                   aria-label="指定教学周(可选)"
                   disabled={adjustmentDisabled}
@@ -282,7 +309,7 @@ export function BehaviorSection({
             <input
               type="text"
               maxLength={80}
-              className="schedule-adjust-input schedule-adjust-label-input"
+              className={`schedule-adjust-input schedule-adjust-label-input ${controlsCx('schedule-adjust-input')} ${controlsCx('schedule-adjust-label-input')}`}
               placeholder="如：国庆放假 / 调休补周五课"
               aria-label="调休说明"
               disabled={adjustmentDisabled}

@@ -22,11 +22,15 @@ import { UpdateDownloadProgress } from '../../components/AppUpdateBanner'
 import type { ToastKind } from '../../components/ToastStack'
 import { createModuleCx } from '../../lib/css-modules'
 import { errorMessage } from '../../lib/format'
+import controlStyles from './SettingsControls.module.css'
+import layoutStyles from './SettingsLayout.module.css'
 import styles from './DataAboutSection.module.css'
 import type { SettingsUpdater } from './helpers'
 import { getStudyNextApi } from '@renderer/api/client'
 
 const cx = createModuleCx(styles)
+const layoutCx = createModuleCx(layoutStyles)
+const controlsCx = createModuleCx(controlStyles)
 
 export interface DataAboutSectionProps {
   settings: AppSettings
@@ -139,27 +143,28 @@ export function DataAboutSection({
 
   return (
     <section
-      className="settings-section"
+      className={`settings-section ${layoutCx('settings-section')}`}
       id="settings-about"
       aria-labelledby="settings-about-title"
+      data-testid="settings-section"
     >
-      <div className="settings-section-head">
+      <div className={`settings-section-head ${layoutCx('settings-section-head')}`}>
         <h2 id="settings-about-title">数据与关于</h2>
         <p>本地数据位置、快速开始指南、脱敏诊断与应用版本信息。</p>
       </div>
-      <div className="settings-rows">
-        <div className="info-grid">
-          <div className="info-box">
+      <div className={`settings-rows ${layoutCx('settings-rows')}`}>
+        <div className={`info-grid ${controlsCx('info-grid')}`}>
+          <div className={`info-box ${controlsCx('info-box')}`}>
             <span>应用版本</span>
             <strong>StudyNext {appInfo.version}</strong>
           </div>
-          <div className="info-box">
+          <div className={`info-box ${controlsCx('info-box')}`}>
             <span>运行平台</span>
             <strong>
               {appInfo.platform} · {appInfo.isPackaged ? '安装版' : '开发版'}
             </strong>
           </div>
-          <div className="info-box" style={{ gridColumn: '1 / -1' }}>
+          <div className={`info-box ${controlsCx('info-box')}`} style={{ gridColumn: '1 / -1' }}>
             <span>数据工作区</span>
             <strong>
               {appInfo.workspace.mode === 'local'
@@ -169,16 +174,16 @@ export function DataAboutSection({
                   : `账号独立数据库 · ${appInfo.workspace.id}`}
             </strong>
           </div>
-          <div className="info-box" style={{ gridColumn: '1 / -1' }}>
+          <div className={`info-box ${controlsCx('info-box')}`} style={{ gridColumn: '1 / -1' }}>
             <span>数据目录</span>
             <strong>{appInfo.dataPath}</strong>
           </div>
         </div>
         {onOpenQuickStart ? (
-          <div className="setting-row">
-            <div className="setting-copy">
-              <div className="setting-label">快速开始与功能指南</div>
-              <div className="setting-desc">
+          <div className={`setting-row ${layoutCx('setting-row')}`} data-testid="setting-row">
+            <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+              <div className={`setting-label ${layoutCx('setting-label')}`}>快速开始与功能指南</div>
+              <div className={`setting-desc ${layoutCx('setting-desc')}`}>
                 重新打开 5
                 步实景交互导览，回顾多平台连接、今日工作台、课程空间、作业成绩与隐私边界。
               </div>
@@ -188,10 +193,10 @@ export function DataAboutSection({
             </button>
           </div>
         ) : null}
-        <div className="setting-row">
-          <div className="setting-copy">
-            <div className="setting-label">打开本地数据目录</div>
-            <div className="setting-desc">
+        <div className={`setting-row ${layoutCx('setting-row')}`} data-testid="setting-row">
+          <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+            <div className={`setting-label ${layoutCx('setting-label')}`}>打开本地数据目录</div>
+            <div className={`setting-desc ${layoutCx('setting-desc')}`}>
               SQLite 数据库、窗口状态与会话数据均保存在此目录，不会自动上传。
             </div>
           </div>
@@ -207,10 +212,13 @@ export function DataAboutSection({
             <Database size={13} /> 打开目录
           </button>
         </div>
-        <div className={`setting-row setting-row-stack ${cx('stack-row')}`}>
-          <div className="setting-copy">
-            <div className="setting-label">个人数据备份与迁移</div>
-            <div className="setting-desc">
+        <div
+          className={`setting-row setting-row-stack ${layoutCx('setting-row')} ${layoutCx('setting-row-stack')} ${cx('stack-row')}`}
+          data-testid="setting-row"
+        >
+          <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+            <div className={`setting-label ${layoutCx('setting-label')}`}>个人数据备份与迁移</div>
+            <div className={`setting-desc ${layoutCx('setting-desc')}`}>
               导出或非破坏合并学习笔记、手动任务、已归档状态与调休偏好（JSON
               格式，绝不含密码、Cookie 与学号）。
             </div>
@@ -277,10 +285,10 @@ export function DataAboutSection({
             </div>
           ) : null}
         </div>
-        <div className="setting-row">
-          <div className="setting-copy">
-            <div className="setting-label">导出脱敏诊断包</div>
-            <div className="setting-desc">
+        <div className={`setting-row ${layoutCx('setting-row')}`} data-testid="setting-row">
+          <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+            <div className={`setting-label ${layoutCx('setting-label')}`}>导出脱敏诊断包</div>
+            <div className={`setting-desc ${layoutCx('setting-desc')}`}>
               生成不含 Cookie、密码、令牌、学号、学校和本机路径的 JSON
               诊断报告，便于反馈同步或课表问题。
             </div>
@@ -295,11 +303,14 @@ export function DataAboutSection({
             {exportingDiagnostics ? '导出中…' : '导出诊断包'}
           </button>
         </div>
-        <div className={`setting-row setting-row-stack ${cx('stack-row')}`}>
+        <div
+          className={`setting-row setting-row-stack ${layoutCx('setting-row')} ${layoutCx('setting-row-stack')} ${cx('stack-row')}`}
+          data-testid="setting-row"
+        >
           <div className={`app-update-heading ${cx('update-heading')}`}>
-            <div className="setting-copy">
-              <div className="setting-label">版本更新检查</div>
-              <div className="setting-desc">
+            <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+              <div className={`setting-label ${layoutCx('setting-label')}`}>版本更新检查</div>
+              <div className={`setting-desc ${layoutCx('setting-desc')}`}>
                 当前版本 v{appInfo.version}
                 {updateStage === 'idle' && !updateState?.checkedAt ? ' · 尚未检查更新' : ''}
               </div>
@@ -367,17 +378,19 @@ export function DataAboutSection({
               </div>
               {updateStage === 'downloading' && <UpdateDownloadProgress state={updateState} />}
               {updateState.notesPreview && (
-                <div className={`settings-inline-note ${cx('inline-note')}`}>
+                <div
+                  className={`settings-inline-note ${controlsCx('settings-inline-note')} ${cx('inline-note')}`}
+                >
                   更新摘要：{updateState.notesPreview}
                 </div>
               )}
             </div>
           )}
         </div>
-        <div className="setting-row">
-          <div className="setting-copy">
-            <div className="setting-label">问题反馈与社区支持</div>
-            <div className="setting-desc">
+        <div className={`setting-row ${layoutCx('setting-row')}`} data-testid="setting-row">
+          <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+            <div className={`setting-label ${layoutCx('setting-label')}`}>问题反馈与社区支持</div>
+            <div className={`setting-desc ${layoutCx('setting-desc')}`}>
               遇到异常、新学校教务不兼容或想接入雨课堂/Canvas 等新平台？一键带脱敏环境提 Issue。
             </div>
           </div>

@@ -6,11 +6,15 @@ import { normalizeReminderOffsets } from '@shared/domain'
 import type { ToastKind } from '../../components/ToastStack'
 import { createModuleCx } from '../../lib/css-modules'
 import { errorMessage, formatOptionalDateTime } from '../../lib/format'
+import controlStyles from './SettingsControls.module.css'
+import layoutStyles from './SettingsLayout.module.css'
 import styles from './DataAboutSection.module.css'
 import type { SettingsUpdater } from './helpers'
 import { getStudyNextApi } from '@renderer/api/client'
 
 const cx = createModuleCx(styles)
+const layoutCx = createModuleCx(layoutStyles)
+const controlsCx = createModuleCx(controlStyles)
 
 export interface RemindersSectionProps {
   settings: AppSettings
@@ -73,19 +77,26 @@ export function RemindersSection({
 
   return (
     <section
-      className="settings-section"
+      className={`settings-section ${layoutCx('settings-section')}`}
       id="settings-reminders"
       aria-labelledby="settings-reminders-title"
+      data-testid="settings-section"
     >
-      <div className="settings-section-head">
+      <div className={`settings-section-head ${layoutCx('settings-section-head')}`}>
         <h2 id="settings-reminders-title">DDL 提醒</h2>
         <p>新建任务时默认勾选这些提前量；每个任务仍可单独调整。</p>
       </div>
-      <div className="settings-rows">
-        <div className="setting-row" style={{ alignItems: 'flex-start' }}>
-          <div className="setting-copy">
-            <div className="setting-label">默认提醒时间</div>
-            <div className="setting-desc">可多选。自定义提醒在编辑任务时按分钟添加。</div>
+      <div className={`settings-rows ${layoutCx('settings-rows')}`}>
+        <div
+          className={`setting-row ${layoutCx('setting-row')}`}
+          style={{ alignItems: 'flex-start' }}
+          data-testid="setting-row"
+        >
+          <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+            <div className={`setting-label ${layoutCx('setting-label')}`}>默认提醒时间</div>
+            <div className={`setting-desc ${layoutCx('setting-desc')}`}>
+              可多选。自定义提醒在编辑任务时按分钟添加。
+            </div>
             <div className="reminder-options" style={{ marginTop: 9 }}>
               {REMINDER_PRESETS.map((preset) => (
                 <button
@@ -104,10 +115,10 @@ export function RemindersSection({
             </div>
           </div>
         </div>
-        <div className="setting-row">
-          <div className="setting-copy">
-            <div className="setting-label">提醒运行状态</div>
-            <div className="setting-desc">
+        <div className={`setting-row ${layoutCx('setting-row')}`} data-testid="setting-row">
+          <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+            <div className={`setting-label ${layoutCx('setting-label')}`}>提醒运行状态</div>
+            <div className={`setting-desc ${layoutCx('setting-desc')}`}>
               {!settings.notificationsEnabled ? (
                 'DDL 提醒已关闭，当前不会发送通知或触发 Windows 计划任务。'
               ) : (
@@ -140,10 +151,13 @@ export function RemindersSection({
             <BellRing size={13} /> 发送测试通知
           </button>
         </div>
-        <div className={`setting-row setting-row-stack ${cx('stack-row')}`}>
-          <div className="setting-copy">
-            <div className="setting-label">Windows 系统级提醒</div>
-            <div className="setting-desc">
+        <div
+          className={`setting-row setting-row-stack ${layoutCx('setting-row')} ${layoutCx('setting-row-stack')} ${cx('stack-row')}`}
+          data-testid="setting-row"
+        >
+          <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+            <div className={`setting-label ${layoutCx('setting-label')}`}>Windows 系统级提醒</div>
+            <div className={`setting-desc ${layoutCx('setting-desc')}`}>
               {!settings.notificationsEnabled
                 ? '系统通知已关闭，不会注册 Windows 检查任务。'
                 : !systemReminderStatus.supported
@@ -173,7 +187,9 @@ export function RemindersSection({
                 ? ` 最近错误：${systemReminderStatus.lastError}`
                 : ''}
             </div>
-            <div className={`settings-inline-note ${cx('inline-note')}`}>
+            <div
+              className={`settings-inline-note ${controlsCx('settings-inline-note')} ${cx('inline-note')}`}
+            >
               计划任务注册成功只代表 Windows 已接受任务，不代表通知已经实际送达。
             </div>
           </div>
@@ -215,10 +231,10 @@ export function RemindersSection({
             ) : null}
           </div>
         </div>
-        <div className="setting-row">
-          <div className="setting-copy">
-            <div className="setting-label">提醒时间范围</div>
-            <div className="setting-desc">
+        <div className={`setting-row ${layoutCx('setting-row')}`} data-testid="setting-row">
+          <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+            <div className={`setting-label ${layoutCx('setting-label')}`}>提醒时间范围</div>
+            <div className={`setting-desc ${layoutCx('setting-desc')}`}>
               支持提前 {REMINDER_MIN_MINUTES} 分钟至 {Math.round(REMINDER_MAX_MINUTES / 1440)}{' '}
               天。启用系统级提醒后，完全退出应用仍可由 Windows
               任务计划程序检查；应用重启时会补发最近 10 分钟内错过的项目。

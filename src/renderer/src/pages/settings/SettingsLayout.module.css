@@ -1,0 +1,396 @@
+@layer redesigned {
+  .ds-settings-page {
+    --settings-nav-width: 184px;
+  }
+
+  .ds-settings-page .settings-layout {
+    display: grid;
+  }
+
+  .ds-settings-page .settings-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .ds-settings-page .settings-nav-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ds-settings-page .settings-nav-label {
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .ds-settings-page .settings-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    min-width: 0;
+    font-family: var(--ds-font-ui);
+    line-height: 1;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .ds-settings-page .settings-nav-item:not([class~='active']) {
+    background: transparent;
+  }
+
+  .ds-settings-page .settings-nav-item svg {
+    flex: 0 0 auto;
+    transition: color var(--ds-duration-fast) var(--ds-ease-standard);
+  }
+
+  .ds-settings-page .settings-nav-item:not([class~='active']) svg {
+    color: var(--ds-text-faint);
+  }
+
+  .ds-settings-page .settings-nav-item span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ds-settings-page .settings-content {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .ds-settings-page .settings-section {
+    border-bottom: 1px solid var(--ds-border);
+    scroll-margin-top: 16px;
+  }
+
+  .ds-settings-page .settings-section-head h2 {
+    margin: 0;
+    font-family: var(--ds-font-ui);
+    line-height: 1.35;
+  }
+
+  .ds-settings-page .settings-section-head p {
+    margin: 4px 0 0;
+    line-height: 1.55;
+  }
+
+  .ds-settings-page .settings-section > .settings-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .ds-settings-page .settings-section .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0;
+    background: transparent;
+  }
+
+  .ds-settings-page .setting-copy {
+    min-width: 0;
+  }
+
+  .ds-settings-page .setting-label {
+    line-height: 1.45;
+  }
+
+  .ds-settings-page .setting-row > [class~='btn'],
+  .ds-settings-page .setting-row > [class~='select'],
+  .ds-settings-page .setting-row > [class~='theme-options'] {
+    flex: 0 0 auto;
+  }
+
+  .ds-settings-page [class~='settings-section'] [class~='chaoxing-card'],
+  .ds-settings-page [class~='settings-section'] [class~='security-card'] {
+    border-radius: var(--ds-radius-md);
+  }
+
+  .ds-settings-page [class~='settings-section'] [class~='security-card'] {
+    margin-top: 8px;
+  }
+
+  .ds-settings-page [class~='settings-section'] [class~='chaoxing-grid'] {
+    gap: 8px;
+  }
+
+  .ds-settings-page [class~='settings-section'] [class~='security-item'] {
+    min-width: 0;
+  }
+
+  @media (max-width: 1100px) {
+    .ds-settings-page {
+      --settings-nav-width: 168px;
+    }
+
+    .ds-settings-page .settings-layout {
+      gap: 16px;
+    }
+
+    .ds-settings-page .settings-section {
+      padding: 20px 20px 22px;
+    }
+  }
+
+  @media (max-width: 901px) {
+    .ds-settings-page .settings-nav {
+      width: 100%;
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
+    }
+
+    .ds-settings-page .settings-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ds-settings-page .settings-nav .settings-nav-item {
+      flex: 0 0 auto;
+      width: auto;
+      white-space: nowrap;
+    }
+
+    .ds-settings-page .settings-content {
+      border-radius: var(--ds-radius-md);
+    }
+
+    .ds-settings-page .settings-section {
+      padding: 18px 16px 20px;
+      scroll-margin-top: 52px;
+    }
+
+    .ds-settings-page .setting-copy {
+      max-width: 100%;
+    }
+
+    .ds-settings-page .settings-section .setting-row {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .ds-settings-page .setting-row > [class~='btn'],
+    .ds-settings-page .setting-row > [class~='select'],
+    .ds-settings-page .setting-row > [class~='theme-options'] {
+      align-self: flex-start;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .ds-settings-page .settings-section {
+      padding: 16px 14px 18px;
+    }
+  }
+
+  [class~='c3-shell'] .ds-settings-page {
+    max-width: 1240px;
+  }
+
+  [class~='c3-shell'] .ds-settings-page .settings-layout {
+    gap: 26px;
+  }
+
+  [class~='c3-shell'] .ds-settings-page .settings-nav {
+    top: 18px;
+  }
+
+  [class~='c3-shell'] .ds-settings-page .settings-nav-group {
+    gap: 1px;
+  }
+
+  [class~='c3-shell'] .ds-settings-page .settings-nav-label {
+    padding: 14px 8px 5px;
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+  }
+
+  [class~='c3-shell'] .ds-settings-page .settings-nav-group:first-child .settings-nav-label {
+    padding-top: 4px;
+  }
+
+  [class~='c3-shell'] .ds-settings-page .settings-nav-item {
+    height: 32px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  [class~='c3-shell'] .ds-settings-page .settings-nav-item:not([class~='active']) {
+    color: var(--ds-text-muted);
+  }
+
+  [class~='c3-shell'] .ds-settings-page .settings-content {
+    border-color: var(--c3-line);
+  }
+
+  [class~='c3-shell'] .ds-settings-page .settings-section {
+    border-bottom-color: var(--c3-line);
+  }
+
+  [class~='c3-shell'] .ds-settings-page .settings-section-head {
+    margin-bottom: 16px;
+  }
+
+  [class~='c3-shell'] .ds-settings-page .settings-section-head h2 {
+    letter-spacing: -0.015em;
+  }
+
+  [class~='c3-shell'] .ds-settings-page .settings-section-head p {
+    max-width: 68ch;
+  }
+
+  [class~='c3-shell'] .ds-settings-page .setting-desc {
+    margin-top: 3px;
+    line-height: 1.5;
+  }
+
+  [class~='c3-shell'] .ds-settings-page .setting-copy {
+    max-width: 66%;
+  }
+
+  [class~='c3-shell'] .ds-settings-page .setting-row-stack {
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  [class~='c3-shell'] .ds-settings-page .setting-row-stack .setting-copy {
+    max-width: none;
+  }
+
+  @media (max-width: 720px) {
+    [class~='c3-shell'] .ds-settings-page .setting-row-stack {
+      flex-direction: column;
+    }
+  }
+
+  [class~='c3-shell'] .ds-settings-page .settings-section .setting-row input[type='text'],
+  [class~='c3-shell'] .ds-settings-page .settings-section .setting-row input[type='password'],
+  [class~='c3-shell'] .ds-settings-page .settings-section .setting-row input[type='number'],
+  [class~='c3-shell'] .ds-settings-page .settings-section .setting-row select,
+  [class~='c3-shell'] .ds-settings-page [class~='settings-form'] input,
+  [class~='c3-shell'] .ds-settings-page [class~='settings-form'] select {
+    height: 32px;
+    border-color: var(--c3-line);
+    border-radius: 5px;
+    background: var(--ds-surface);
+    font-size: 12px;
+  }
+
+  [class~='c3-shell'] .ds-settings-page .settings-section .setting-row input:focus-visible,
+  [class~='c3-shell'] .ds-settings-page .settings-section .setting-row select:focus-visible,
+  [class~='c3-shell'] .ds-settings-page [class~='settings-form'] input:focus-visible,
+  [class~='c3-shell'] .ds-settings-page [class~='settings-form'] select:focus-visible {
+    outline: 0;
+    border-color: var(--ds-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-accent) 12%, transparent);
+  }
+
+  [class~='c3-shell'] .ds-settings-page [class~='settings-section'] [class~='chaoxing-card'],
+  [class~='c3-shell'] .ds-settings-page [class~='settings-section'] [class~='security-card'] {
+    border-color: var(--c3-line);
+    background: var(--ds-surface-muted);
+  }
+
+  .ds-settings-page .settings-layout {
+    grid-template-columns: 176px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .ds-settings-page .settings-nav {
+    position: sticky;
+    top: 16px;
+  }
+
+  .ds-settings-page .settings-nav-label {
+    padding: 5px 8px 3px;
+    color: var(--ds-text-faint);
+    font-size: 10.5px;
+    font-weight: 600;
+  }
+
+  .ds-settings-page .settings-nav-item {
+    height: 30px;
+    padding: 0 9px;
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+
+  .ds-settings-page .settings-nav-item:not([class~='active']) {
+    color: var(--ds-text-secondary);
+  }
+
+  .ds-settings-page .settings-nav-item:not([class~='active']):hover {
+    background: var(--ds-surface-muted);
+    color: var(--ds-text);
+  }
+
+  [class~='c3-shell'] .ds-settings-page .settings-content {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  [class~='c3-shell'] .ds-settings-page .settings-section {
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  [class~='c3-shell'] .ds-settings-page .settings-section-head {
+    margin: 0;
+    padding: 13px 18px 11px;
+    border-bottom: 1px solid var(--ds-border-subtle);
+  }
+
+  [class~='c3-shell'] .ds-settings-page .settings-section-head h2 {
+    color: var(--ds-text);
+    font-size: 13.5px;
+    font-weight: 640;
+  }
+
+  [class~='c3-shell'] .ds-settings-page .settings-section-head p {
+    margin-top: 2px;
+    color: var(--ds-text-faint);
+    font-size: 11.5px;
+  }
+
+  [class~='c3-shell'] .ds-settings-page .settings-section > .settings-rows {
+    padding: 4px 18px 14px;
+  }
+
+  [class~='c3-shell'] .ds-settings-page .settings-section .setting-row {
+    min-height: 48px;
+    gap: 16px;
+    padding: 12px 0;
+    border-top: 1px solid var(--ds-border-subtle);
+  }
+
+  [class~='c3-shell'] .ds-settings-page .settings-section .setting-row:first-child {
+    padding-top: 10px;
+    border-top: 0;
+  }
+
+  [class~='c3-shell'] .ds-settings-page .settings-section .setting-row:last-child {
+    padding-bottom: 2px;
+  }
+
+  [class~='c3-shell'] .ds-settings-page .setting-label {
+    color: var(--ds-text);
+    font-size: 13px;
+    font-weight: 560;
+  }
+
+  [class~='c3-shell'] .ds-settings-page .setting-desc {
+    color: var(--ds-text-faint);
+    font-size: 11.5px;
+  }
+}

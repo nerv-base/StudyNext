@@ -2,13 +2,19 @@ import { useRef, useState, type JSX } from 'react'
 import { Download, FolderOpen, Import } from 'lucide-react'
 import type { ImportResult, SnapshotImportResult } from '@shared/types'
 import type { ToastKind } from '../../components/ToastStack'
+import { createModuleCx } from '../../lib/css-modules'
 import { errorMessage } from '../../lib/format'
 import { getStudyNextApi } from '@renderer/api/client'
+import controlStyles from './SettingsControls.module.css'
+import layoutStyles from './SettingsLayout.module.css'
 
 import {
   READ_ONLY_WORKSPACE_HINT,
   type WorkspaceCapabilities
 } from '../../lib/workspace-capabilities'
+
+const layoutCx = createModuleCx(layoutStyles)
+const controlsCx = createModuleCx(controlStyles)
 
 export interface ImportSectionProps {
   capabilities?: WorkspaceCapabilities
@@ -91,11 +97,12 @@ export function ImportSection({
 
   return (
     <section
-      className="settings-section"
+      className={`settings-section ${layoutCx('settings-section')}`}
       id="settings-import"
       aria-labelledby="settings-import-title"
+      data-testid="settings-section"
     >
-      <div className="settings-section-head">
+      <div className={`settings-section-head ${layoutCx('settings-section-head')}`}>
         <h2 id="settings-import-title">手动导入</h2>
         {!canImport ? <p role="status">{READ_ONLY_WORKSPACE_HINT}</p> : null}
         <p>
@@ -103,8 +110,8 @@ export function ImportSection({
           学习快照。
         </p>
       </div>
-      <div className="settings-rows">
-        <div className="import-zone">
+      <div className={`settings-rows ${layoutCx('settings-rows')}`}>
+        <div className={`import-zone ${controlsCx('import-zone')}`}>
           <Import />
           <div className="import-copy">
             <div className="import-title">导入任务文件</div>
@@ -146,7 +153,7 @@ export function ImportSection({
             ) : null}
           </div>
         ) : null}
-        <div className="import-zone">
+        <div className={`import-zone ${controlsCx('import-zone')}`}>
           <FolderOpen />
           <div className="import-copy">
             <div className="import-title">导入学习快照（JSON）</div>
@@ -194,16 +201,16 @@ export function ImportSection({
             ) : null}
           </div>
         ) : null}
-        <div className="info-grid" style={{ marginTop: 12 }}>
-          <div className="info-box">
+        <div className={`info-grid ${controlsCx('info-grid')}`} style={{ marginTop: 12 }}>
+          <div className={`info-box ${controlsCx('info-box')}`}>
             <span>CSV</span>
             <strong>UTF-8 编码，首行为字段名；标题和截止时间必填。</strong>
           </div>
-          <div className="info-box">
+          <div className={`info-box ${controlsCx('info-box')}`}>
             <span>ICS</span>
             <strong>支持本地时间、UTC Z 时间与 TZID；重复事件暂按单次处理。</strong>
           </div>
-          <div className="info-box">
+          <div className={`info-box ${controlsCx('info-box')}`}>
             <span>JSON 快照</span>
             <strong>需包含 courses，可选 chapters/points/homeworks/exams；最大 2 MB。</strong>
           </div>

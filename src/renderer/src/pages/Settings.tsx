@@ -12,6 +12,7 @@ import type {
   UnipusSessionStatus
 } from '@shared/types'
 import type { ToastKind } from '../components/ToastStack'
+import { createModuleCx } from '../lib/css-modules'
 import { errorMessage } from '../lib/format'
 import { PageHeader } from '../ui/primitives'
 import { SETTINGS_SECTION_IDS, type SettingsSectionId } from '@shared/settings-scroll-spy'
@@ -33,6 +34,7 @@ import {
   type WorkspaceCapabilities
 } from '../lib/workspace-capabilities'
 import { useSettingsScrollSpy } from './settings/use-settings-scroll-spy'
+import layoutStyles from './settings/SettingsLayout.module.css'
 
 export type { SettingsUnipusActions }
 
@@ -103,6 +105,8 @@ const SETTINGS_NAV_GROUPS: Array<{
     ]
   }
 ]
+
+const layoutCx = createModuleCx(layoutStyles)
 
 export function Settings({
   capabilities,
@@ -227,18 +231,31 @@ export function Settings({
   }
 
   return (
-    <div className="page settings-page ds-settings-page">
+    <div
+      className={`page settings-page ds-settings-page ${layoutCx('ds-settings-page')}`}
+      data-testid="ds-settings-page"
+    >
       <PageHeader
         title="偏好与数据"
         subtitle="控制外观、提醒规则、多平台连接、同步隐私与本地数据。所有设置仅保存在本机。"
       />
 
       {permissions.readOnly ? <p role="status">{READ_ONLY_WORKSPACE_HINT}</p> : null}
-      <div className="settings-layout">
-        <nav ref={navRef} className="settings-nav" aria-label="设置分区">
+      <div className={`settings-layout ${layoutCx('settings-layout')}`}>
+        <nav
+          ref={navRef}
+          className={`settings-nav ${layoutCx('settings-nav')}`}
+          aria-label="设置分区"
+          data-testid="settings-nav"
+        >
           {SETTINGS_NAV_GROUPS.map((group) => (
-            <div key={group.label} className="settings-nav-group">
-              <div className="settings-nav-label">{group.label}</div>
+            <div
+              key={group.label}
+              className={`settings-nav-group ${layoutCx('settings-nav-group')}`}
+            >
+              <div className={`settings-nav-label ${layoutCx('settings-nav-label')}`}>
+                {group.label}
+              </div>
               {group.items.map((item) => {
                 const Icon = item.icon
                 const active = activeId === item.id
@@ -246,7 +263,12 @@ export function Settings({
                   <button
                     key={item.id}
                     type="button"
-                    className={active ? 'settings-nav-item active' : 'settings-nav-item'}
+                    className={
+                      active
+                        ? `settings-nav-item active ${layoutCx('settings-nav-item')}`
+                        : `settings-nav-item ${layoutCx('settings-nav-item')}`
+                    }
+                    data-testid="settings-nav-item"
                     aria-controls={item.id}
                     aria-current={active ? 'location' : undefined}
                     data-settings-nav={item.id}
@@ -260,7 +282,7 @@ export function Settings({
             </div>
           ))}
         </nav>
-        <div className="settings-content">
+        <div className={`settings-content ${layoutCx('settings-content')}`}>
           {/* 只读工作区：控件保持可点击，由主进程拒绝写入并回传干净的错误提示（不泄露 IPC 原文）。 */}
           <AppearanceSection settings={settings} update={update} />
           <BehaviorSection

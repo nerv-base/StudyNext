@@ -2,7 +2,13 @@ import type { JSX } from 'react'
 import { Laptop, Minus, Moon, Plus, RotateCcw, Sun } from 'lucide-react'
 import type { AppSettings, ThemeMode } from '@shared/types'
 import { UI_ZOOM_MAX, UI_ZOOM_MIN, UI_ZOOM_PRESETS, UI_ZOOM_STEP } from '@shared/constants'
+import { createModuleCx } from '../../lib/css-modules'
+import controlStyles from './SettingsControls.module.css'
+import layoutStyles from './SettingsLayout.module.css'
 import type { SettingsUpdater } from './helpers'
+
+const layoutCx = createModuleCx(layoutStyles)
+const controlsCx = createModuleCx(controlStyles)
 
 export interface AppearanceSectionProps {
   settings: AppSettings
@@ -54,21 +60,24 @@ function ThemeMiniPreview({ mode }: { mode: ThemeMode }): JSX.Element {
 export function AppearanceSection({ settings, update }: AppearanceSectionProps): JSX.Element {
   return (
     <section
-      className="settings-section"
+      className={`settings-section ${layoutCx('settings-section')}`}
       id="settings-appearance"
       aria-labelledby="settings-appearance-title"
+      data-testid="settings-section"
     >
-      <div className="settings-section-head">
+      <div className={`settings-section-head ${layoutCx('settings-section-head')}`}>
         <h2 id="settings-appearance-title">外观</h2>
         <p>主题会立即应用；跟随系统会随 Windows 深浅色设置切换。</p>
       </div>
-      <div className="settings-rows">
-        <div className="setting-row">
-          <div className="setting-copy">
-            <div className="setting-label">主题模式</div>
-            <div className="setting-desc">界面配色与原生窗口背景同步更新。</div>
+      <div className={`settings-rows ${layoutCx('settings-rows')}`}>
+        <div className={`setting-row ${layoutCx('setting-row')}`} data-testid="setting-row">
+          <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+            <div className={`setting-label ${layoutCx('setting-label')}`}>主题模式</div>
+            <div className={`setting-desc ${layoutCx('setting-desc')}`}>
+              界面配色与原生窗口背景同步更新。
+            </div>
           </div>
-          <div className="theme-options">
+          <div className={`theme-options ${controlsCx('theme-options')}`}>
             {(
               [
                 ['system', '跟随系统', Laptop],
@@ -81,9 +90,10 @@ export function AppearanceSection({ settings, update }: AppearanceSectionProps):
                 type="button"
                 className={
                   settings.theme === value
-                    ? `theme-option ${value} active`
-                    : `theme-option ${value}`
+                    ? `theme-option ${value} active ${controlsCx('theme-option')} ${controlsCx('active')}`
+                    : `theme-option ${value} ${controlsCx('theme-option')}`
                 }
+                data-testid={`theme-option-${value}`}
                 onClick={() => void update({ theme: value })}
               >
                 <ThemeMiniPreview mode={value} />
@@ -96,15 +106,22 @@ export function AppearanceSection({ settings, update }: AppearanceSectionProps):
           </div>
         </div>
 
-        <div className="setting-row setting-row-zoom">
-          <div className="setting-copy">
-            <div className="setting-label">界面缩放比例</div>
-            <div className="setting-desc">
+        <div
+          className={`setting-row setting-row-zoom ${layoutCx('setting-row')} ${controlsCx('setting-row-zoom')}`}
+          data-testid="setting-row"
+        >
+          <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+            <div className={`setting-label ${layoutCx('setting-label')}`}>界面缩放比例</div>
+            <div className={`setting-desc ${layoutCx('setting-desc')}`}>
               自由调节全局界面大小，高分屏推荐 85%–95%；支持快捷键 Ctrl +/-/0 缩放。
             </div>
           </div>
-          <div className="zoom-setting-controls">
-            <div className="zoom-stepper" role="group" aria-label="微调界面缩放">
+          <div className={`zoom-setting-controls ${controlsCx('zoom-setting-controls')}`}>
+            <div
+              className={`zoom-stepper ${controlsCx('zoom-stepper')}`}
+              role="group"
+              aria-label="微调界面缩放"
+            >
               <button
                 type="button"
                 className="zoom-step-btn"
@@ -120,7 +137,9 @@ export function AppearanceSection({ settings, update }: AppearanceSectionProps):
               >
                 <Minus size={12} />
               </button>
-              <span className="zoom-readout">{Math.round(settings.uiZoom * 100)}%</span>
+              <span className={`zoom-readout ${controlsCx('zoom-readout')}`}>
+                {Math.round(settings.uiZoom * 100)}%
+              </span>
               <button
                 type="button"
                 className="zoom-step-btn"
@@ -138,7 +157,7 @@ export function AppearanceSection({ settings, update }: AppearanceSectionProps):
               </button>
               <button
                 type="button"
-                className="zoom-reset-btn"
+                className={`zoom-reset-btn ${controlsCx('zoom-reset-btn')}`}
                 aria-label="重置缩放为 100%"
                 title="重置为 100%"
                 disabled={Math.abs(settings.uiZoom - 1) < 0.005}
@@ -148,7 +167,11 @@ export function AppearanceSection({ settings, update }: AppearanceSectionProps):
                 重置
               </button>
             </div>
-            <div className="zoom-presets" role="group" aria-label="选择界面缩放预设">
+            <div
+              className={`zoom-presets ${controlsCx('zoom-presets')}`}
+              role="group"
+              aria-label="选择界面缩放预设"
+            >
               {UI_ZOOM_PRESETS.map((preset) => {
                 const active = Math.abs(settings.uiZoom - preset) < 0.005
                 return (
