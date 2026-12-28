@@ -247,6 +247,7 @@ export function TodayWorkColumn({
             <button
               type="button"
               className={cx('studio-count-pill', 'overdue', 'studio-count-pill-btn')}
+              data-testid="today-overdue-pill"
               title="查看已逾期的待交作业"
               onClick={onOpenOverdueTasks}
             >

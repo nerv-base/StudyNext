@@ -208,7 +208,7 @@ describe('任务与课程的渲染契约', () => {
       />
     )
     expect(html).toMatch(
-      /<button type="button" class="studio-count-pill overdue studio-count-pill-btn"[^>]*>逾期 1<\/button>/
+      /<button type="button"[^>]*data-testid="today-overdue-pill"[^>]*>逾期 1<\/button>/
     )
   })
 
@@ -244,7 +244,7 @@ describe('任务与课程的渲染契约', () => {
         onOpenDownloadDirectory={noop}
       />
     )
-    expect(html).toContain('studio-overdue-hint')
+    expect(html).toContain('data-testid="tasks-overdue-hint"')
     expect(html).toMatch(
       /role="group" aria-label="按截止时间筛选"><button[^>]+aria-pressed="true"><span>已逾期<\/span>/
     )
