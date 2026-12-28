@@ -30,9 +30,11 @@ import { formatOptionalDateTime } from '../../lib/format'
 import { createModuleCx } from '../../lib/css-modules'
 import type { WorkspaceCapabilities } from '../../lib/workspace-capabilities'
 import cardStyles from './JwxtConnectorCard.module.css'
+import connectorStyles from './SettingsConnectors.module.css'
 import unipusStyles from '../../components/Unipus.module.css'
 
 const cardCx = createModuleCx(cardStyles, unipusStyles)
+const connectorCx = createModuleCx(connectorStyles)
 
 export interface JwxtConnectorActions {
   syncing: boolean
@@ -233,21 +235,31 @@ export function JwxtConnectorCard({
   const hasLoginEntry = loginEntryUrl.trim().length > 0
 
   return (
-    <div className="st-conn-card" data-testid="jwxt-settings-card" id="settings-jwxt" tabIndex={-1}>
-      <div className="st-conn-head">
-        <div className="st-conn-head-main">
-          <span className="st-conn-icon is-jwxt" aria-hidden="true">
+    <div
+      className={connectorCx('st-conn-card')}
+      data-testid="jwxt-settings-card"
+      id="settings-jwxt"
+      tabIndex={-1}
+    >
+      <div className={connectorCx('st-conn-head')}>
+        <div className={connectorCx('st-conn-head-main')}>
+          <span className={connectorCx('st-conn-icon', 'is-jwxt')} aria-hidden="true">
             <GraduationCap size={17} />
           </span>
-          <div className="st-conn-head-copy">
+          <div className={connectorCx('st-conn-head-copy')}>
             <div className="setting-label">学校教务系统（只读）</div>
             <div className="setting-desc">
               隔离窗口手动登录 · 只读同步与离线缓存 · 绝不执行选课/评教/退课 · 不保存密码
             </div>
           </div>
         </div>
-        <span className={`st-conn-status ${configured ? AUTH_STATE_TONE[authState] : 'is-idle'}`}>
-          <span className="dot" aria-hidden="true" />
+        <span
+          className={connectorCx(
+            'st-conn-status',
+            configured ? AUTH_STATE_TONE[authState] : 'is-idle'
+          )}
+        >
+          <span className={connectorCx('dot')} aria-hidden="true" />
           {configured ? AUTH_STATE_LABEL[authState] : '未配置'}
         </span>
       </div>
@@ -282,7 +294,7 @@ export function JwxtConnectorCard({
         ) : null}
       </div>
 
-      <div className={configured ? 'st-conn-vendor-row' : 'st-conn-vendor-row is-solo'}>
+      <div className={connectorCx('st-conn-vendor-row', !configured && 'is-solo')}>
         {configured ? (
           <div className={cardCx('jwxt-capability-pills')}>
             <span className={cardCx('jwxt-pill')} title={adapter.summary}>
@@ -301,10 +313,10 @@ export function JwxtConnectorCard({
             {hasLoginEntry ? <span className={cardCx('jwxt-pill')}>已配置统一认证入口</span> : null}
           </div>
         ) : null}
-        <label className="st-conn-vendor-picker">
-          <span className="st-conn-vendor-label">教务类型</span>
+        <label className={connectorCx('st-conn-vendor-picker')}>
+          <span className={connectorCx('st-conn-vendor-label')}>教务类型</span>
           <select
-            className="select st-conn-select"
+            className={`select ${connectorCx('st-conn-select')}`}
             aria-label="教务系统类型"
             value={adapterOverride}
             disabled={!canWriteSettings}
@@ -324,28 +336,34 @@ export function JwxtConnectorCard({
             ))}
           </select>
         </label>
-        {adapterOverride ? <span className="st-micro-badge">手动指定</span> : null}
+        {adapterOverride ? <span className={connectorCx('st-micro-badge')}>手动指定</span> : null}
       </div>
 
       <details
-        className="st-conn-advanced"
+        className={connectorCx('st-conn-advanced')}
         open={advancedOpen}
         onToggle={(event) => {
           const next = event.currentTarget.open
           if (next !== advancedOpen) setAdvancedOpen(next)
         }}
       >
-        <summary className="st-conn-advanced-summary">
-          <span className="st-conn-advanced-title">跨校认证、SSO 与 WebVPN 高级配置</span>
-          <span className="st-conn-advanced-badges">
-            {hasLoginEntry ? <span className="st-micro-badge">已配入口</span> : null}
+        <summary className={connectorCx('st-conn-advanced-summary')}>
+          <span className={connectorCx('st-conn-advanced-title')}>
+            跨校认证、SSO 与 WebVPN 高级配置
+          </span>
+          <span className={connectorCx('st-conn-advanced-badges')}>
+            {hasLoginEntry ? <span className={connectorCx('st-micro-badge')}>已配入口</span> : null}
             {trustedDomains.length > 0 ? (
-              <span className="st-micro-badge">{trustedDomains.length} 个域</span>
+              <span className={connectorCx('st-micro-badge')}>{trustedDomains.length} 个域</span>
             ) : null}
           </span>
-          <ChevronDown size={14} className="st-conn-advanced-chevron" aria-hidden="true" />
+          <ChevronDown
+            size={14}
+            className={connectorCx('st-conn-advanced-chevron')}
+            aria-hidden="true"
+          />
         </summary>
-        <div className="st-conn-advanced-body">
+        <div className={connectorCx('st-conn-advanced-body')}>
           <div className={cardCx('jwxt-login-entry')}>
             <div className="setting-label">统一认证 / 门户登录入口（可选）</div>
             <div className="setting-desc">
@@ -429,7 +447,7 @@ export function JwxtConnectorCard({
         </div>
       </details>
 
-      <div className="st-conn-actions">
+      <div className={connectorCx('st-conn-actions')}>
         <button
           type="button"
           className="btn small primary"
@@ -495,7 +513,7 @@ export function JwxtConnectorCard({
         {configured && (authState === 'authenticated' || hasCachedData) ? (
           <button
             type="button"
-            className="btn small st-action-end"
+            className={`btn small ${connectorCx('st-action-end')}`}
             onClick={onOpenLogout}
             disabled={busy}
           >
@@ -662,7 +680,7 @@ export function JwxtConnectorCard({
         </div>
       ) : null}
 
-      <div className="setting-row st-conn-toggle-row">
+      <div className={`setting-row ${connectorCx('st-conn-toggle-row')}`}>
         <div className="setting-copy">
           <div className="setting-label">允许本机 Agent / MCP 读取教务成绩与学业进度</div>
           <div className="setting-desc">
@@ -689,7 +707,7 @@ export function JwxtConnectorCard({
         </label>
       </div>
 
-      <div className="setting-row st-conn-toggle-row">
+      <div className={`setting-row ${connectorCx('st-conn-toggle-row')}`}>
         <div className="setting-copy">
           <div className="setting-label">成绩与绩点隐私遮罩</div>
           <div className="setting-desc">

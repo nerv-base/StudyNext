@@ -43,14 +43,14 @@ function makeFixture(): string {
     [
       '@layer legacy, redesigned;',
       "@import './calendar.css' layer(legacy);",
-      "@import './settings-v2.css' layer(redesigned);",
+      "@import './tasks-v2.css' layer(redesigned);",
       ''
     ].join('\n')
   )
   writeFile(root, 'src/renderer/src/ui/calendar.css', '.legacy { color: red; }\n')
   writeFile(
     root,
-    'src/renderer/src/ui/settings-v2.css',
+    'src/renderer/src/ui/tasks-v2.css',
     ['.redesign { color: blue; }', "html[data-theme='dark'] .redesign { color: white; }", ''].join(
       '\n'
     )
@@ -174,7 +174,7 @@ describe('architecture guard', () => {
     writeFile(
       root,
       'src/renderer/src/ui/layers.css',
-      ["@import './calendar.css';", "@import './settings-v2.css' layer(redesigned);", ''].join('\n')
+      ["@import './calendar.css';", "@import './tasks-v2.css' layer(redesigned);", ''].join('\n')
     )
 
     const result = runArchitectureCheck(root)
@@ -195,7 +195,7 @@ describe('architecture guard', () => {
     const root = makeFixture()
     writeFile(
       root,
-      'src/renderer/src/ui/settings-v2.css',
+      'src/renderer/src/ui/tasks-v2.css',
       [
         '/* html[data-theme] .app-shell.studio-shell */',
         "html[data-theme='dark'] .good { color: white; }",
@@ -207,7 +207,7 @@ describe('architecture guard', () => {
 
     writeFile(
       root,
-      'src/renderer/src/ui/tasks-v2.css',
+      'src/renderer/src/ui/settings.css',
       [
         '.app-shell.studio-shell .bad { color: red; }',
         'html[data-theme] .bad { color: blue; }',
@@ -220,8 +220,8 @@ describe('architecture guard', () => {
       [
         '@layer legacy, redesigned;',
         "@import './calendar.css' layer(legacy);",
-        "@import './settings-v2.css' layer(redesigned);",
         "@import './tasks-v2.css' layer(redesigned);",
+        "@import './settings.css' layer(redesigned);",
         ''
       ].join('\n')
     )
@@ -232,11 +232,11 @@ describe('architecture guard', () => {
       (violation) => violation.rule === 'no-specificity-hack-in-redesigned'
     )
     expect(
-      specificityViolations.filter((violation) => violation.file.endsWith('tasks-v2.css'))
+      specificityViolations.filter((violation) => violation.file.endsWith('settings.css'))
     ).toHaveLength(2)
-    expect(
-      specificityViolations.some((violation) => violation.file.endsWith('settings-v2.css'))
-    ).toBe(false)
+    expect(specificityViolations.some((violation) => violation.file.endsWith('tasks-v2.css'))).toBe(
+      false
+    )
   })
 
   it('allows CSS Modules default and namespace imports in renderer code', () => {

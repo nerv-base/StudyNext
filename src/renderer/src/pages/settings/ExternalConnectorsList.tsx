@@ -26,8 +26,10 @@ import { formatOptionalDateTime } from '../../lib/format'
 import { createModuleCx } from '../../lib/css-modules'
 import type { WorkspaceCapabilities } from '../../lib/workspace-capabilities'
 import unipusStyles from '../../components/Unipus.module.css'
+import connectorStyles from './SettingsConnectors.module.css'
+import thirdPartyStyles from './SettingsThirdParty.module.css'
 
-const cx = createModuleCx(unipusStyles)
+const cx = createModuleCx(connectorStyles, thirdPartyStyles, unipusStyles)
 
 type Id = ExternalConnectorId
 type Snapshot = ExternalConnectorSnapshot
@@ -128,18 +130,25 @@ export function PlatformTile({
   onExpand
 }: PlatformTileProps): JSX.Element {
   return (
-    <div className="st-tp-tile">
-      <span className={`st-conn-icon is-${id}`} aria-hidden="true">
+    <div className={cx('st-tp-tile')} data-testid="st-tp-tile">
+      <span className={cx('st-conn-icon', `is-${id}`, 'st-tp-icon')} aria-hidden="true">
         <Icon size={15} />
       </span>
-      <div className="st-tp-copy">
-        <div className="st-tp-title-row">
-          <div className="st-tp-title">{label}</div>
-          <span className="st-micro-badge">{authTag}</span>
+      <div className={cx('st-tp-copy')}>
+        <div className={cx('st-tp-title-row')}>
+          <div className={cx('st-tp-title')} data-testid="st-tp-title">
+            {label}
+          </div>
+          <span className={cx('st-micro-badge')}>{authTag}</span>
         </div>
-        <div className="st-tp-pitch">{pitch}</div>
+        <div className={cx('st-tp-pitch')}>{pitch}</div>
       </div>
-      <button type="button" className="st-ext-cta" aria-label={`接入 ${label}`} onClick={onExpand}>
+      <button
+        type="button"
+        className={cx('st-ext-cta')}
+        aria-label={`接入 ${label}`}
+        onClick={onExpand}
+      >
         接入
       </button>
     </div>
@@ -205,7 +214,7 @@ export function ExternalConnectorCard({
     const input = (name: string, type: string, hint: string, key: string): JSX.Element => (
       <input
         type={type}
-        className="input st-ext-input"
+        className={`input ${cx('st-ext-input')}`}
         aria-label={name}
         placeholder={hint}
         value={draft(key, initial(key))}
@@ -223,9 +232,9 @@ export function ExternalConnectorCard({
       const selected = draft(presetKey, snapshot.presetId || 'changjiang') as YuketangPresetId
       const saveCustom = (): void => save(() => ({ presetId: 'custom', baseUrl: base() }))
       return (
-        <div className="st-ext-form">
+        <div className={cx('st-ext-form')}>
           <select
-            className="select st-conn-select"
+            className={`select ${cx('st-conn-select')}`}
             aria-label="雨课堂子站预设"
             value={selected}
             disabled={busy}
@@ -256,7 +265,7 @@ export function ExternalConnectorCard({
         save(() => (token() ? { baseUrl: base(), apiToken: token() } : { baseUrl: base() }))
       return (
         <>
-          <div className="st-ext-form">
+          <div className={cx('st-ext-form')}>
             {input('Canvas 域名', 'url', 'https://oc.sjtu.edu.cn 或学校 Canvas 域名', baseKey)}
             {input('Canvas 令牌', 'password', 'Personal Access Token（可选）', tokenKey)}
             {actionButton('保存并同步', Save, saveCanvas, {
@@ -265,12 +274,12 @@ export function ExternalConnectorCard({
             })}
           </div>
           {snapshot.hasApiToken ? (
-            <div className="st-token-badge">
+            <div className={cx('st-token-badge')}>
               <ShieldCheck size={13} aria-hidden="true" />
               <span>已本机加密保存令牌</span>
               <button
                 type="button"
-                className="st-ext-link"
+                className={cx('st-ext-link')}
                 onClick={() => void c.handleConfigure(id, { clearToken: true })}
                 disabled={busy}
               >
@@ -284,7 +293,7 @@ export function ExternalConnectorCard({
     if (id === 'ics_subscription') {
       const saveIcs = (): void => save(() => ({ baseUrl: base(), label: label() }))
       return (
-        <div className="st-ext-form">
+        <div className={cx('st-ext-form')}>
           {input('订阅名称', 'text', 'Moodle / Blackboard 作业日历（可选）', labelKey)}
           {input('.ics 订阅地址', 'url', 'https://moodle.学校.edu.cn/calendar.ics', baseKey)}
           {actionButton('保存并立即拉取', Save, saveIcs, {
@@ -295,7 +304,7 @@ export function ExternalConnectorCard({
       )
     }
     const notice = READ_ONLY_NOTICE[id]
-    return notice ? <p className="st-ext-notice">{notice}</p> : null
+    return notice ? <p className={cx('st-ext-notice')}>{notice}</p> : null
   }
 
   const renderStatus = (): JSX.Element => {
@@ -316,16 +325,16 @@ export function ExternalConnectorCard({
     return (
       <>
         {hasMetrics ? (
-          <div className="st-conn-metrics">
+          <div className={cx('st-conn-metrics')}>
             {metrics.map(([name, value]) => (
-              <span className="st-metric" key={name}>
+              <span className={cx('st-metric')} key={name}>
                 <span>{name}</span>
                 <strong>{value}</strong>
               </span>
             ))}
           </div>
         ) : null}
-        {line ? <p className="st-conn-statusline">{line}</p> : null}
+        {line ? <p className={cx('st-conn-statusline')}>{line}</p> : null}
         {snapshot.warnings.length > 0 ? (
           <ul className={cx('unipus-settings-warnings')}>
             {snapshot.warnings.slice(0, 4).map((warning) => (
@@ -370,7 +379,7 @@ export function ExternalConnectorCard({
     if (isExternalActive(snapshot))
       specs.push([isIcs ? '移除订阅' : '退出并清理', LogOut, askLogout, { disabled: locked }])
     return (
-      <div className="st-conn-actions">
+      <div className={cx('st-conn-actions')}>
         {specs.map(([label, icon, onClick, options]) => (
           <Fragment key={label}>{actionButton(label, icon, onClick, options)}</Fragment>
         ))}
@@ -384,29 +393,34 @@ export function ExternalConnectorCard({
   }
 
   return (
-    <div className="st-conn-card">
-      <div className="st-conn-head">
-        <div className="st-conn-head-main">
-          <span className={`st-conn-icon is-${id}`} aria-hidden="true">
+    <div className={cx('st-conn-card')} data-testid="st-conn-card">
+      <div className={cx('st-conn-head')}>
+        <div className={cx('st-conn-head-main')}>
+          <span className={cx('st-conn-icon', `is-${id}`)} aria-hidden="true">
             <Icon size={17} />
           </span>
-          <div className="st-conn-head-copy">
+          <div className={cx('st-conn-head-copy')}>
             <div className="setting-label">
               {manifest.label}
-              <span className="st-micro-badge st-ext-tier">
+              <span className={cx('st-micro-badge', 'st-ext-tier')}>
                 {manifest.maturity === 'verified' ? '官方协议' : '实验性适配'}
               </span>
             </div>
             <div className="setting-desc">{manifest.summary}</div>
           </div>
         </div>
-        <div className="st-ext-head-side">
-          <span className={`st-conn-status ${statusTone(snapshot)}`}>
-            <span className="dot" aria-hidden="true" />
+        <div className={cx('st-ext-head-side')}>
+          <span className={cx('st-conn-status', statusTone(snapshot))}>
+            <span className={cx('dot')} aria-hidden="true" />
             {statusLabel(snapshot)}
           </span>
           {active ? null : (
-            <button type="button" className="st-ext-collapse" onClick={onCollapse}>
+            <button
+              type="button"
+              className={cx('st-ext-collapse')}
+              data-testid="st-ext-collapse"
+              onClick={onCollapse}
+            >
               收起
             </button>
           )}
@@ -430,7 +444,7 @@ export function ExternalConnectorCard({
             </>
           }
         >
-          <label className="st-ext-check">
+          <label className={cx('st-ext-check')}>
             <input
               type="checkbox"
               checked={clearLocalData}
@@ -468,21 +482,21 @@ export function ExternalConnectorSkeletonModal({
       }
     >
       {c.skeletonLoading ? (
-        <p className="st-ext-report">正在采集脱敏 DOM 骨架…</p>
+        <p className={cx('st-ext-report')}>正在采集脱敏 DOM 骨架…</p>
       ) : c.skeletonError ? (
-        <p className="st-ext-report">{c.skeletonError}</p>
+        <p className={cx('st-ext-report')}>{c.skeletonError}</p>
       ) : report ? (
         <>
-          <div className="st-ext-report-chips">
+          <div className={cx('st-ext-report-chips')}>
             <span>遮罩单元格 {report.redactionSummary.maskedCells}</span>
             <span>剥离输入值 {report.redactionSummary.strippedInputValues}</span>
             <span>剥离脚本 {report.redactionSummary.strippedScripts}</span>
             <span>遮罩凭据 {report.redactionSummary.redactedSecrets}</span>
           </div>
-          <pre className="st-ext-skeleton">{report.skeletonJson.slice(0, 4000)}</pre>
+          <pre className={cx('st-ext-skeleton')}>{report.skeletonJson.slice(0, 4000)}</pre>
         </>
       ) : (
-        <p className="st-ext-report">暂无脱敏骨架数据。</p>
+        <p className={cx('st-ext-report')}>暂无脱敏骨架数据。</p>
       )}
     </Modal>
   )

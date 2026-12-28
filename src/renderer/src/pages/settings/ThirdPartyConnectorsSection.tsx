@@ -18,6 +18,8 @@ import {
 import { formatOptionalDateTime } from '../../lib/format'
 import { createModuleCx } from '../../lib/css-modules'
 import sectionStyles from './ThirdPartyConnectorsSection.module.css'
+import connectorStyles from './SettingsConnectors.module.css'
+import thirdPartyStyles from './SettingsThirdParty.module.css'
 import unipusStyles from '../../components/Unipus.module.css'
 import {
   EXTERNAL_PLATFORM_META,
@@ -28,7 +30,7 @@ import {
 } from './ExternalConnectorsList'
 import type { ExternalConnectorsActions } from '../../hooks/useExternalConnectors'
 
-const sectionCx = createModuleCx(sectionStyles, unipusStyles)
+const sectionCx = createModuleCx(sectionStyles, connectorStyles, thirdPartyStyles, unipusStyles)
 
 /** 设置页「第三方学习平台接入」暴露的 U校园 操作集合（由 App 注入）。 */
 export interface SettingsUnipusActions {
@@ -127,42 +129,45 @@ export function ThirdPartyConnectorsSection({
       tabIndex={-1}
       aria-labelledby="third-party-connectors-title"
     >
-      <div className={`${sectionCx('third-party-connectors-head')} st-tp-head`}>
-        <div className="st-tp-head-main">
+      <div className={sectionCx('third-party-connectors-head', 'st-tp-head')}>
+        <div className={sectionCx('st-tp-head-main')}>
           <h3 id="third-party-connectors-title">第三方学习平台接入（可选）</h3>
           <p>
             除学习通与教务系统外的外部学习平台统一在此接入；支持同时接入多个平台，未接入时不打扰主界面。
           </p>
         </div>
-        <span className="st-tp-count">
+        <span className={sectionCx('st-tp-count')}>
           {connectedCount > 0 ? `已接入 ${connectedCount} / ${totalCount}` : '支持多平台同时接入'}
         </span>
       </div>
 
-      <div className="st-conn-stack">
+      <div className={sectionCx('st-conn-stack')}>
         {unipusCardVisible ? (
-          <div className="st-conn-card">
-            <div className="st-conn-head">
-              <div className="st-conn-head-main">
-                <span className="st-conn-icon is-unipus" aria-hidden="true">
+          <div className={sectionCx('st-conn-card')} data-testid="st-conn-card">
+            <div className={sectionCx('st-conn-head')}>
+              <div className={sectionCx('st-conn-head-main')}>
+                <span className={sectionCx('st-conn-icon', 'is-unipus')} aria-hidden="true">
                   <Languages size={17} />
                 </span>
-                <div className="st-conn-head-copy">
+                <div className={sectionCx('st-conn-head-copy')}>
                   <div className="setting-label">{UNIPUS_LABEL}</div>
                   <div className="setting-desc">
                     官方隔离会话只读同步 · 纯 HTTPS 接口 · 不保存账号密码
                   </div>
                 </div>
               </div>
-              <div className="st-ext-head-side">
-                <span className={`st-conn-status ${UNIPUS_AUTH_STATE_TONE[unipus.authState]}`}>
-                  <span className="dot" aria-hidden="true" />
+              <div className={sectionCx('st-ext-head-side')}>
+                <span
+                  className={sectionCx('st-conn-status', UNIPUS_AUTH_STATE_TONE[unipus.authState])}
+                >
+                  <span className={sectionCx('dot')} aria-hidden="true" />
                   {UNIPUS_AUTH_STATE_LABEL[unipus.authState]}
                 </span>
                 {unipusActive ? null : (
                   <button
                     type="button"
-                    className="st-ext-collapse"
+                    className={sectionCx('st-ext-collapse')}
+                    data-testid="st-ext-collapse"
                     onClick={() => setUnipusExpanded(false)}
                   >
                     收起
@@ -172,54 +177,54 @@ export function ThirdPartyConnectorsSection({
             </div>
 
             {unipusConnected ? (
-              <div className="st-conn-metrics">
-                <span className="st-metric">
+              <div className={sectionCx('st-conn-metrics')}>
+                <span className={sectionCx('st-metric')}>
                   <span>账号</span>
                   <strong>{unipus.displayName ?? '—'}</strong>
                 </span>
-                <span className="st-metric">
+                <span className={sectionCx('st-metric')}>
                   <span>学校</span>
                   <strong>{unipus.school ?? '—'}</strong>
                 </span>
-                <span className="st-metric">
+                <span className={sectionCx('st-metric')}>
                   <span>最近同步</span>
                   <strong>{formatOptionalDateTime(unipus.lastSyncAt)}</strong>
                 </span>
-                <span className="st-metric">
+                <span className={sectionCx('st-metric')}>
                   <span>课程 / 作业</span>
                   <strong>
                     {unipus.syncedCourses} / {unipus.syncedTasks}
                   </strong>
                 </span>
-                <span className="st-metric">
+                <span className={sectionCx('st-metric')}>
                   <span>单元 / 考试</span>
                   <strong>
                     {unipus.syncedChapters} / {unipus.syncedExams}
                   </strong>
                 </span>
-                <span className="st-metric">
+                <span className={sectionCx('st-metric')}>
                   <span>通知 / 资料</span>
                   <strong>
                     {unipus.syncedNotices} / {unipus.syncedMaterials}
                   </strong>
                 </span>
-                <span className="st-metric">
+                <span className={sectionCx('st-metric')}>
                   <span>账号绑定</span>
                   <strong>{unipus.accountBound ? '已绑定当前工作区' : '未绑定'}</strong>
                 </span>
               </div>
             ) : unipus.authState === 'expired' && unipus.message ? (
-              <p className="st-conn-statusline">{unipus.message}</p>
+              <p className={sectionCx('st-conn-statusline')}>{unipus.message}</p>
             ) : (
-              <p className="st-conn-statusline">
+              <p className={sectionCx('st-conn-statusline')}>
                 尚未连接 U校园。登录后可只读同步课程、作业、单元、考试、通知与资料。
               </p>
             )}
 
             {unipusConnected ? (
-              <p className="st-conn-statusline">
+              <p className={sectionCx('st-conn-statusline')}>
                 {unipus.message}
-                <span className="st-micro-badge">
+                <span className={sectionCx('st-micro-badge')}>
                   {unipusFreshnessLabel(unipus.lastSyncAt, settings.autoRefreshMinutes)}
                 </span>
               </p>
@@ -236,7 +241,7 @@ export function ThirdPartyConnectorsSection({
               </ul>
             ) : null}
 
-            <div className="st-conn-actions">
+            <div className={sectionCx('st-conn-actions')}>
               {unipus.authState === 'authenticated' ? (
                 <button
                   type="button"
@@ -301,7 +306,7 @@ export function ThirdPartyConnectorsSection({
               {unipus.authState === 'authenticated' ? (
                 <button
                   type="button"
-                  className="btn small st-action-end"
+                  className={`btn small ${sectionCx('st-action-end')}`}
                   onClick={unipusActions.handleOpenLogout}
                   disabled={unipusActions.syncing}
                 >
@@ -310,7 +315,7 @@ export function ThirdPartyConnectorsSection({
               ) : null}
             </div>
 
-            <div className="setting-row st-conn-toggle-row">
+            <div className={`setting-row ${sectionCx('st-conn-toggle-row')}`}>
               <div className="setting-copy">
                 <div className="setting-label">后台自动同步 U校园</div>
                 <div className="setting-desc">
@@ -356,7 +361,7 @@ export function ThirdPartyConnectorsSection({
           : null}
 
         {showGrid ? (
-          <div className="st-tp-grid">
+          <div className={sectionCx('st-tp-grid')}>
             {unipusCardVisible ? null : (
               <PlatformTile
                 id="unipus"

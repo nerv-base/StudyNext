@@ -80,22 +80,22 @@ test('第三方平台统一接入：冷启动直达设置区块、六平台网�
     const section = page.locator('#settings-unipus')
     await expect(section).toBeVisible()
     await expect(section).toBeFocused()
-    const titles = section.locator('.st-tp-tile .st-tp-title')
+    const titles = section.locator('[data-testid="st-tp-tile"] [data-testid="st-tp-title"]')
     await expect(titles).toHaveText(PLATFORM_TITLES)
     await expect(section.getByText('更多主流学习平台接入')).toHaveCount(0)
 
     for (const label of ['雨课堂', 'Canvas LMS', '日历订阅']) {
       await section.getByRole('button', { name: `接入 ${label}` }).click()
     }
-    await expect(section.locator('.st-conn-card')).toHaveCount(3)
+    await expect(section.locator('[data-testid="st-conn-card"]')).toHaveCount(3)
     await expect(section.getByRole('combobox', { name: '雨课堂子站预设' })).toBeVisible()
     await expect(section.getByRole('textbox', { name: 'Canvas 域名' })).toBeVisible()
     await expect(section.getByRole('textbox', { name: '.ics 订阅地址' })).toBeVisible()
 
-    const collapseButtons = section.locator('.st-ext-collapse')
+    const collapseButtons = section.locator('[data-testid="st-ext-collapse"]')
     await expect(collapseButtons).toHaveCount(3)
     while ((await collapseButtons.count()) > 0) await collapseButtons.first().click()
-    await expect(section.locator('.st-conn-card')).toHaveCount(0)
+    await expect(section.locator('[data-testid="st-conn-card"]')).toHaveCount(0)
     await expect(titles).toHaveText(PLATFORM_TITLES)
     await expectNoRendererErrors(page)
   } finally {
@@ -142,7 +142,7 @@ test('日历订阅：自动验证拉取、来源筛选与精准清除本地数�
 
     const section = await openConnectorSettings(page)
     await section.getByRole('button', { name: '接入 日历订阅' }).click()
-    const card = section.locator('.st-conn-card').filter({ hasText: '日历订阅' })
+    const card = section.locator('[data-testid="st-conn-card"]').filter({ hasText: '日历订阅' })
     await expect(card).toBeVisible()
     await card.getByLabel('订阅名称').fill('课程日历')
     await card.getByLabel('.ics 订阅地址').fill(ICS_URL)

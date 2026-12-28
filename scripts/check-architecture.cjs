@@ -5,7 +5,7 @@ const DEFAULT_TS_MAX_LINES = 800
 const DEFAULT_CSS_MAX_LINES = 1050
 const CSS_MODULE_MAX_LINES = 500
 
-// 终态只保留设计 token、基础层与 CSS Modules；迁移期额外允许以下 11 张存量全局样式表。
+// 终态只保留设计 token、基础层与 CSS Modules；迁移期额外允许以下 10 张存量全局样式表。
 const CORE_GLOBAL_CSS_FILES = new Set([
   'src/renderer/src/ui/tokens.css',
   'src/renderer/src/ui/base.css',
@@ -21,7 +21,6 @@ const LEGACY_GLOBAL_CSS_FILES = new Set([
   'src/renderer/src/ui/pages.css',
   'src/renderer/src/ui/primitives.css',
   'src/renderer/src/ui/settings.css',
-  'src/renderer/src/ui/settings-v2.css',
   'src/renderer/src/ui/studio.css',
   'src/renderer/src/ui/tasks-v2.css'
 ])

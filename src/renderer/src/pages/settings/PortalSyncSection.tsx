@@ -29,7 +29,9 @@ import { isChaoxingSecurityBlocked } from '@shared/sync-feedback'
 import type { ManualSyncResult, SyncRunResult } from '@shared/sync-controller'
 import type { ToastKind } from '../../components/ToastStack'
 import { errorMessage, formatOptionalDateTime } from '../../lib/format'
+import { createModuleCx } from '../../lib/css-modules'
 import { getStudyNextApi } from '@renderer/api/client'
+import connectorStyles from './SettingsConnectors.module.css'
 import {
   ThirdPartyConnectorsSection,
   type SettingsUnipusActions
@@ -45,6 +47,8 @@ import {
 } from './helpers'
 
 import { workspaceCapabilities, type WorkspaceCapabilities } from '../../lib/workspace-capabilities'
+
+const connectorCx = createModuleCx(connectorStyles)
 
 export interface PortalSyncSectionProps {
   capabilities?: WorkspaceCapabilities
@@ -253,77 +257,79 @@ export function PortalSyncSection({
       </div>
       <div className="settings-rows">
         {/* 上半部分：平台连接卡（学习通 / U校园 / 教务） */}
-        <div className="st-conn-stack">
-          <div className="st-conn-card">
-            <div className="st-conn-head">
-              <div className="st-conn-head-main">
-                <span className="st-conn-icon is-chaoxing" aria-hidden="true">
+        <div className={connectorCx('st-conn-stack')}>
+          <div className={connectorCx('st-conn-card')} data-testid="st-conn-card">
+            <div className={connectorCx('st-conn-head')}>
+              <div className={connectorCx('st-conn-head-main')}>
+                <span className={connectorCx('st-conn-icon', 'is-chaoxing')} aria-hidden="true">
                   <BookOpen size={17} />
                 </span>
-                <div className="st-conn-head-copy">
+                <div className={connectorCx('st-conn-head-copy')}>
                   <div className="setting-label">学习通连接</div>
                   <div className="setting-desc">官方隔离会话 · 课表/课程/作业/通知只读同步</div>
                 </div>
               </div>
-              <span className={`st-conn-status ${chaoxingAuthStateTone(chaoxing.authState)}`}>
-                <span className="dot" aria-hidden="true" />
+              <span
+                className={connectorCx('st-conn-status', chaoxingAuthStateTone(chaoxing.authState))}
+              >
+                <span className={connectorCx('dot')} aria-hidden="true" />
                 {AUTH_STATE_LABEL[chaoxing.authState]}
               </span>
             </div>
 
             {chaoxingConnected ? (
               <>
-                <div className="st-conn-metrics">
-                  <span className="st-metric">
+                <div className={connectorCx('st-conn-metrics')}>
+                  <span className={connectorCx('st-metric')}>
                     <span>账号</span>
                     <strong>{chaoxing.displayName ?? '—'}</strong>
                   </span>
-                  <span className="st-metric">
+                  <span className={connectorCx('st-metric')}>
                     <span>学校</span>
                     <strong>{chaoxing.school ?? '—'}</strong>
                   </span>
-                  <span className="st-metric">
+                  <span className={connectorCx('st-metric')}>
                     <span>最近同步</span>
                     <strong>{formatOptionalDateTime(chaoxing.lastSyncAt)}</strong>
                   </span>
-                  <span className="st-metric">
+                  <span className={connectorCx('st-metric')}>
                     <span>课程 / 作业</span>
                     <strong>
                       {chaoxing.syncedCourses} / {chaoxing.syncedTasks}
                     </strong>
                   </span>
-                  <span className="st-metric">
+                  <span className={connectorCx('st-metric')}>
                     <span>章节 / 考试</span>
                     <strong>
                       {chaoxing.syncedChapters} / {chaoxing.syncedExams}
                     </strong>
                   </span>
-                  <span className="st-metric">
+                  <span className={connectorCx('st-metric')}>
                     <span>通知 / 资料</span>
                     <strong>
                       {chaoxing.syncedNotices} / {chaoxing.syncedMaterials}
                     </strong>
                   </span>
                 </div>
-                <p className="st-conn-statusline">
+                <p className={connectorCx('st-conn-statusline')}>
                   {chaoxing.message}
                   {chaoxing.detail ? ` ${chaoxing.detail}` : ''}
-                  <span className="st-micro-badge">{chaoxingFreshness}</span>
+                  <span className={connectorCx('st-micro-badge')}>{chaoxingFreshness}</span>
                 </p>
               </>
             ) : chaoxing.authState === 'expired' && chaoxing.message ? (
-              <p className="st-conn-statusline">
+              <p className={connectorCx('st-conn-statusline')}>
                 {chaoxing.message}
                 {chaoxing.detail ? ` ${chaoxing.detail}` : ''}
-                <span className="st-micro-badge">{chaoxingFreshness}</span>
+                <span className={connectorCx('st-micro-badge')}>{chaoxingFreshness}</span>
               </p>
             ) : (
-              <p className="st-conn-statusline">
+              <p className={connectorCx('st-conn-statusline')}>
                 尚未连接学习通。登录后可只读同步课程、作业、章节、考试、通知与资料。
               </p>
             )}
 
-            <div className="st-conn-actions">
+            <div className={connectorCx('st-conn-actions')}>
               {isChaoxingSecurityBlocked(chaoxing) ? (
                 <button
                   type="button"
@@ -397,7 +403,7 @@ export function PortalSyncSection({
               {chaoxing.authState === 'authenticated' ? (
                 <button
                   type="button"
-                  className="btn small st-action-end"
+                  className={`btn small ${connectorCx('st-action-end')}`}
                   onClick={onLogout}
                   disabled={accountBusy}
                 >
@@ -407,7 +413,7 @@ export function PortalSyncSection({
             </div>
 
             {syncProgress ? (
-              <div className="chaoxing-progress">
+              <div className={connectorCx('chaoxing-progress')} data-testid="chaoxing-progress">
                 <span>{syncProgress.message}</span>
                 <span>
                   {syncProgress.total > 0 ? `${syncProgress.current}/${syncProgress.total}` : ''}
@@ -415,7 +421,7 @@ export function PortalSyncSection({
               </div>
             ) : null}
 
-            <p className="st-conn-note">
+            <p className={connectorCx('st-conn-note')}>
               同步会短暂切换官方页面读取数据；结束后会尝试恢复同步前的页面。如果同步期间你主动操作了页面，应用不会覆盖你的操作。
             </p>
           </div>
@@ -442,8 +448,8 @@ export function PortalSyncSection({
         </div>
 
         {/* 下半部分：跨平台通用的同步 / SSO / 本机协作 */}
-        <div className="st-subpanel">
-          <div className="st-subpanel-head">
+        <div className={connectorCx('st-subpanel')}>
+          <div className={connectorCx('st-subpanel-head')}>
             <h3>同步、SSO 与本机协作</h3>
             <p>以下设置对全部已接入平台同时生效，与具体平台无关。</p>
           </div>
@@ -489,8 +495,8 @@ export function PortalSyncSection({
             </div>
           ) : null}
 
-          <div className="st-subpanel-rows">
-            <div className="setting-row">
+          <div className={connectorCx('st-subpanel-rows')}>
+            <div className={`setting-row ${connectorCx('st-subpanel-row')}`}>
               <div className="setting-copy">
                 <div className="setting-label">自动刷新</div>
                 <div className="setting-desc">
@@ -514,14 +520,14 @@ export function PortalSyncSection({
               </select>
             </div>
 
-            <div className="setting-row">
+            <div className={`setting-row ${connectorCx('st-subpanel-row')}`}>
               <div className="setting-copy">
                 <div className="setting-label">资料下载目录</div>
                 <div className="setting-desc">
                   {settings.downloadDirectory || '默认保存在系统下载目录下的 StudyNext 文件夹'}
                 </div>
               </div>
-              <div className="st-conn-actions">
+              <div className={connectorCx('st-conn-actions')}>
                 <button
                   type="button"
                   className="btn small"
@@ -543,7 +549,7 @@ export function PortalSyncSection({
               </div>
             </div>
 
-            <div className="setting-row">
+            <div className={`setting-row ${connectorCx('st-subpanel-row')}`}>
               <div className="setting-copy">
                 <div className="setting-label" id="agent-note-write-label">
                   允许本地 Agent 写入笔记
@@ -567,23 +573,23 @@ export function PortalSyncSection({
             </div>
           </div>
 
-          <div className="st-sso-form">
-            <label className="st-sso-label" htmlFor="sso-domains">
+          <div className={connectorCx('st-sso-form')}>
+            <label className={connectorCx('st-sso-label')} htmlFor="sso-domains">
               校园 SSO 域名（可选）
             </label>
             <textarea
               id="sso-domains"
-              className="textarea st-sso-textarea"
+              className={`textarea ${connectorCx('st-sso-textarea')}`}
               rows={2}
               value={ssoDomainsText}
               disabled={!permissions.canWriteSettings}
               onChange={(event) => setDomainsDraft(event.target.value)}
               placeholder={'例如：sso.example.edu.cn\n多个域名可换行或逗号分隔'}
             />
-            <div className="st-sso-hint">
+            <div className={connectorCx('st-sso-hint')}>
               允许各平台官方登录页跳转至本校 HTTPS 统一认证域名（支持子域，不支持 http 或通配符）。
             </div>
-            <div className="st-sso-actions">
+            <div className={connectorCx('st-sso-actions')}>
               <button
                 type="button"
                 className="btn small"
@@ -592,18 +598,22 @@ export function PortalSyncSection({
               >
                 <Save size={13} /> {ssoSaving ? '保存中…' : '保存 SSO 域名'}
               </button>
-              <span className="st-sso-tip">留空表示仅允许平台官方域名。</span>
+              <span className={connectorCx('st-sso-tip')}>留空表示仅允许平台官方域名。</span>
             </div>
           </div>
         </div>
 
-        <details className="st-security-disclosure">
-          <summary className="st-security-summary">
+        <details className={connectorCx('st-security-disclosure')}>
+          <summary className={connectorCx('st-security-summary')}>
             <LockKeyhole size={13} aria-hidden="true" />
             <span>隔离沙箱与会话安全详情</span>
-            <ChevronDown size={13} className="st-conn-advanced-chevron" aria-hidden="true" />
+            <ChevronDown
+              size={13}
+              className={connectorCx('st-conn-advanced-chevron')}
+              aria-hidden="true"
+            />
           </summary>
-          <div className="security-grid st-security-grid">
+          <div className={`security-grid ${connectorCx('st-security-grid')}`}>
             <div className="security-item">
               <strong>sandbox</strong>
               {security ? String(security.sandbox) : '检查中'}

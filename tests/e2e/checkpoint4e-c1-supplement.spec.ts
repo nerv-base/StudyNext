@@ -440,11 +440,11 @@ test('导入结果和同步事件跨导航保持；文件 input 按现有行为�
     })
   })
   await nav.getByRole('button', { name: '账号与同步', exact: true }).click()
-  await expect(page.locator('.chaoxing-progress')).toContainText('C1 模拟同步')
-  await expect(page.locator('.chaoxing-progress')).toContainText('1/3')
+  await expect(page.locator('[data-testid="chaoxing-progress"]')).toContainText('C1 模拟同步')
+  await expect(page.locator('[data-testid="chaoxing-progress"]')).toContainText('1/3')
   await nav.getByRole('button', { name: '外观', exact: true }).click()
   await nav.getByRole('button', { name: '账号与同步', exact: true }).click()
-  await expect(page.locator('.chaoxing-progress')).toContainText('C1 模拟同步')
+  await expect(page.locator('[data-testid="chaoxing-progress"]')).toContainText('C1 模拟同步')
 })
 
 test('首次平滑滚动到达目标并保持 active 与几何位置一致', async () => {
