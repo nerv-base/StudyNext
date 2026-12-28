@@ -64,7 +64,7 @@ const LEGACY_LINE_CEILINGS = {
   'src/renderer/src/ui/craft-delight.css': 4150,
   'src/renderer/src/ui/morning-opal.css': 3480,
   'src/renderer/src/ui/pages.css': 3000,
-  'src/renderer/src/ui/settings.css': 1660,
+  'src/renderer/src/ui/settings.css': 1260,
   'src/renderer/src/ui/studio.css': 5410,
   'src/shared/materials.ts': 920,
   'src/shared/today-schedule.ts': 940,

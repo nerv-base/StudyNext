@@ -19,6 +19,7 @@ import { formatOptionalDateTime } from '../../lib/format'
 import { createModuleCx } from '../../lib/css-modules'
 import sectionStyles from './ThirdPartyConnectorsSection.module.css'
 import connectorStyles from './SettingsConnectors.module.css'
+import layoutStyles from './SettingsLayout.module.css'
 import thirdPartyStyles from './SettingsThirdParty.module.css'
 import unipusStyles from '../../components/Unipus.module.css'
 import {
@@ -31,6 +32,7 @@ import {
 import type { ExternalConnectorsActions } from '../../hooks/useExternalConnectors'
 
 const sectionCx = createModuleCx(sectionStyles, connectorStyles, thirdPartyStyles, unipusStyles)
+const layoutCx = createModuleCx(layoutStyles)
 
 /** 设置页「第三方学习平台接入」暴露的 U校园 操作集合（由 App 注入）。 */
 export interface SettingsUnipusActions {
@@ -150,8 +152,8 @@ export function ThirdPartyConnectorsSection({
                   <Languages size={17} />
                 </span>
                 <div className={sectionCx('st-conn-head-copy')}>
-                  <div className="setting-label">{UNIPUS_LABEL}</div>
-                  <div className="setting-desc">
+                  <div className={`setting-label ${layoutCx('setting-label')}`}>{UNIPUS_LABEL}</div>
+                  <div className={`setting-desc ${layoutCx('setting-desc')}`}>
                     官方隔离会话只读同步 · 纯 HTTPS 接口 · 不保存账号密码
                   </div>
                 </div>
@@ -315,10 +317,15 @@ export function ThirdPartyConnectorsSection({
               ) : null}
             </div>
 
-            <div className={`setting-row ${sectionCx('st-conn-toggle-row')}`}>
-              <div className="setting-copy">
-                <div className="setting-label">后台自动同步 U校园</div>
-                <div className="setting-desc">
+            <div
+              className={`setting-row ${layoutCx('setting-row')} ${sectionCx('st-conn-toggle-row')}`}
+              data-testid="setting-row"
+            >
+              <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+                <div className={`setting-label ${layoutCx('setting-label')}`}>
+                  后台自动同步 U校园
+                </div>
+                <div className={`setting-desc ${layoutCx('setting-desc')}`}>
                   默认关闭：U校园登录凭证有效期较短，推荐需要更新数据时手动同步；开启后仅在会话有效期间按上方刷新频率自动同步，过期后立即停止。
                 </div>
               </div>

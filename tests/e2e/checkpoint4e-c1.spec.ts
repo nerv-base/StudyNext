@@ -49,7 +49,7 @@ async function openSettings(): Promise<void> {
 }
 
 async function expectActive(label: string): Promise<void> {
-  const nav = page.locator('.settings-nav')
+  const nav = page.locator('[data-testid="settings-nav"]')
   const item = nav.getByRole('button', { name: label, exact: true })
   await expect(item).toHaveAttribute('aria-current', 'location')
 }
@@ -68,14 +68,14 @@ test.afterAll(async () => {
 
 test('六个 section 常驻，点击导航滚动并同步 active 状态', async () => {
   await openSettings()
-  const nav = page.locator('.settings-nav')
+  const nav = page.locator('[data-testid="settings-nav"]')
   for (const label of ['外观', '应用行为', 'DDL 提醒', '账号与同步', '手动导入', '数据与关于']) {
     await expect(nav.getByRole('button', { name: label, exact: true })).toHaveAttribute(
       'aria-controls',
       /settings-/
     )
   }
-  await expect(page.locator('.settings-section')).toHaveCount(6)
+  await expect(page.locator('[data-testid="settings-section"]')).toHaveCount(6)
   await expectActive('外观')
 
   await nav.getByRole('button', { name: '账号与同步', exact: true }).click()
@@ -105,7 +105,7 @@ test('六个 section 常驻，点击导航滚动并同步 active 状态', async 
 
 test('导航不卸载 section，未保存表单值和 DOM 节点保持', async () => {
   await openSettings()
-  const nav = page.locator('.settings-nav')
+  const nav = page.locator('[data-testid="settings-nav"]')
   await nav.getByRole('button', { name: '账号与同步', exact: true }).click()
   const sso = page.locator('#sso-domains')
   await sso.fill('sso.c1.example.test')
@@ -135,7 +135,7 @@ test('导航不卸载 section，未保存表单值和 DOM 节点保持', async (
 test('键盘激活导航，900px 横向导航保持 active 可见且无页面横向溢出', async () => {
   await page.setViewportSize({ width: 900, height: 900 })
   await openSettings()
-  const nav = page.locator('.settings-nav')
+  const nav = page.locator('[data-testid="settings-nav"]')
   const dataButton = nav.getByRole('button', { name: '数据与关于', exact: true })
   await dataButton.focus()
   await expect(dataButton).toBeFocused()
@@ -152,7 +152,9 @@ test('键盘激活导航，900px 横向导航保持 active 可见且无页面横
   }
   const overflow = await page.evaluate(() => ({
     page: document.documentElement.scrollWidth - window.innerWidth,
-    navOverflowX: getComputedStyle(document.querySelector<HTMLElement>('.settings-nav')!).overflowX
+    navOverflowX: getComputedStyle(
+      document.querySelector<HTMLElement>('[data-testid="settings-nav"]')!
+    ).overflowX
   }))
   expect(overflow.page).toBeLessThanOrEqual(1)
   expect(overflow.navOverflowX).toBe('auto')
@@ -161,7 +163,7 @@ test('键盘激活导航，900px 横向导航保持 active 可见且无页面横
 test('宽屏切换至 900px 后 active 导航保持完整可见', async () => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await openSettings()
-  const nav = page.locator('.settings-nav')
+  const nav = page.locator('[data-testid="settings-nav"]')
   await nav.getByRole('button', { name: '数据与关于', exact: true }).click()
   await expectActive('数据与关于')
   await page.evaluate(() => {
@@ -171,7 +173,7 @@ test('宽屏切换至 900px 后 active 导航保持完整可见', async () => {
   await page.setViewportSize({ width: 900, height: 900 })
   await expectActive('数据与关于')
   const overflow = await page.evaluate(() => {
-    const element = document.querySelector<HTMLElement>('.settings-nav')
+    const element = document.querySelector<HTMLElement>('[data-testid="settings-nav"]')
     const active = element?.querySelector<HTMLElement>('[aria-current="location"]')
     if (!element || !active) return Number.POSITIVE_INFINITY
     const navRect = element.getBoundingClientRect()

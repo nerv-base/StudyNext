@@ -31,10 +31,12 @@ import { createModuleCx } from '../../lib/css-modules'
 import type { WorkspaceCapabilities } from '../../lib/workspace-capabilities'
 import cardStyles from './JwxtConnectorCard.module.css'
 import connectorStyles from './SettingsConnectors.module.css'
+import layoutStyles from './SettingsLayout.module.css'
 import unipusStyles from '../../components/Unipus.module.css'
 
 const cardCx = createModuleCx(cardStyles, unipusStyles)
 const connectorCx = createModuleCx(connectorStyles)
+const layoutCx = createModuleCx(layoutStyles)
 
 export interface JwxtConnectorActions {
   syncing: boolean
@@ -247,8 +249,8 @@ export function JwxtConnectorCard({
             <GraduationCap size={17} />
           </span>
           <div className={connectorCx('st-conn-head-copy')}>
-            <div className="setting-label">学校教务系统（只读）</div>
-            <div className="setting-desc">
+            <div className={`setting-label ${layoutCx('setting-label')}`}>学校教务系统（只读）</div>
+            <div className={`setting-desc ${layoutCx('setting-desc')}`}>
               隔离窗口手动登录 · 只读同步与离线缓存 · 绝不执行选课/评教/退课 · 不保存密码
             </div>
           </div>
@@ -365,8 +367,10 @@ export function JwxtConnectorCard({
         </summary>
         <div className={connectorCx('st-conn-advanced-body')}>
           <div className={cardCx('jwxt-login-entry')}>
-            <div className="setting-label">统一认证 / 门户登录入口（可选）</div>
-            <div className="setting-desc">
+            <div className={`setting-label ${layoutCx('setting-label')}`}>
+              统一认证 / 门户登录入口（可选）
+            </div>
+            <div className={`setting-desc ${layoutCx('setting-desc')}`}>
               如果学校无法直接登录教务、必须经过统一身份认证（CAS/SSO）或校内门户跳转，可填入登录入口地址（完整保留
               ?service=... 参数）。留空则直接打开教务登录页。
             </div>
@@ -394,7 +398,9 @@ export function JwxtConnectorCard({
           </div>
 
           <div className={cardCx('jwxt-domains')}>
-            <div className="setting-label">可信 SSO / WebVPN 域名</div>
+            <div className={`setting-label ${layoutCx('setting-label')}`}>
+              可信 SSO / WebVPN 域名
+            </div>
             {trustedDomains.length > 0 ? (
               <div className={cardCx('jwxt-domain-chips')}>
                 {trustedDomains.map((domain) => (
@@ -413,7 +419,7 @@ export function JwxtConnectorCard({
                 ))}
               </div>
             ) : (
-              <div className="setting-desc">
+              <div className={`setting-desc ${layoutCx('setting-desc')}`}>
                 {
                   '尚未信任任何额外域名；遇到统一身份认证、校内门户、WebVPN 或扫码登录跳转时可在此管理可信域名。'
                 }
@@ -680,10 +686,15 @@ export function JwxtConnectorCard({
         </div>
       ) : null}
 
-      <div className={`setting-row ${connectorCx('st-conn-toggle-row')}`}>
-        <div className="setting-copy">
-          <div className="setting-label">允许本机 Agent / MCP 读取教务成绩与学业进度</div>
-          <div className="setting-desc">
+      <div
+        className={`setting-row ${layoutCx('setting-row')} ${connectorCx('st-conn-toggle-row')}`}
+        data-testid="setting-row"
+      >
+        <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+          <div className={`setting-label ${layoutCx('setting-label')}`}>
+            允许本机 Agent / MCP 读取教务成绩与学业进度
+          </div>
+          <div className={`setting-desc ${layoutCx('setting-desc')}`}>
             默认关闭。开启后，本机 MCP
             接口可只读读取离线缓存的教务成绩与培养方案；关闭时这些数据仅在你的界面内可见。
           </div>
@@ -707,10 +718,13 @@ export function JwxtConnectorCard({
         </label>
       </div>
 
-      <div className={`setting-row ${connectorCx('st-conn-toggle-row')}`}>
-        <div className="setting-copy">
-          <div className="setting-label">成绩与绩点隐私遮罩</div>
-          <div className="setting-desc">
+      <div
+        className={`setting-row ${layoutCx('setting-row')} ${connectorCx('st-conn-toggle-row')}`}
+        data-testid="setting-row"
+      >
+        <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+          <div className={`setting-label ${layoutCx('setting-label')}`}>成绩与绩点隐私遮罩</div>
+          <div className={`setting-desc ${layoutCx('setting-desc')}`}>
             默认关闭。开启后「作业记录」中的教务官方成绩单会模糊显示分数、绩点与学分，直到你点击「显示分数」。
           </div>
         </div>

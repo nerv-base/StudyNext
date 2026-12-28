@@ -50,7 +50,7 @@ async function openSettings(): Promise<void> {
 
 async function expectActive(label: string): Promise<void> {
   await expect(
-    page.locator('.settings-nav').getByRole('button', { name: label, exact: true })
+    page.locator('[data-testid="settings-nav"]').getByRole('button', { name: label, exact: true })
   ).toHaveAttribute('aria-current', 'location')
 }
 
@@ -120,10 +120,12 @@ type SettingsGeometrySnapshot = {
 async function readSettingsGeometry(): Promise<SettingsGeometrySnapshot> {
   return page.evaluate(() => {
     const container = document.querySelector<HTMLElement>('.main-scroll')
-    const nav = document.querySelector<HTMLElement>('.settings-nav')
+    const nav = document.querySelector<HTMLElement>('[data-testid="settings-nav"]')
     if (!container) throw new Error('缺少 .main-scroll')
 
-    const sections = Array.from(document.querySelectorAll<HTMLElement>('.settings-section'))
+    const sections = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-testid="settings-section"]')
+    )
     if (sections.length === 0) throw new Error('缺少 settings-section')
     const containerRect = container.getBoundingClientRect()
     const activationOffset = window.matchMedia('(max-width: 901px)').matches
@@ -208,7 +210,7 @@ async function waitForStableActiveId(id: string, stableFrames = 8): Promise<void
       for (let frame = 0; frame < 180; frame += 1) {
         await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
         const active = document.querySelector<HTMLElement>(
-          '.settings-nav-item[aria-current="location"]'
+          '[data-testid="settings-nav-item"][aria-current="location"]'
         )?.dataset.settingsNav
         streak = active === expected ? streak + 1 : 0
         if (streak >= frames) return
@@ -268,7 +270,7 @@ async function resetSettingsView(): Promise<void> {
 
 async function activeNavOverflow(): Promise<number> {
   return page.evaluate(() => {
-    const nav = document.querySelector<HTMLElement>('.settings-nav')
+    const nav = document.querySelector<HTMLElement>('[data-testid="settings-nav"]')
     const active = nav?.querySelector<HTMLElement>('[aria-current="location"]')
     if (!nav || !active) return Number.POSITIVE_INFINITY
     const navRect = nav.getBoundingClientRect()
@@ -297,7 +299,7 @@ test('真实 125%/150% 缩放：布局、active 可见性和 Light/Dark 截图',
   await openSettings()
   const baseDpr = await page.evaluate(() => window.devicePixelRatio)
   await page
-    .locator('.settings-nav')
+    .locator('[data-testid="settings-nav"]')
     .getByRole('button', { name: '账号与同步', exact: true })
     .click()
   await expectActive('账号与同步')
@@ -309,7 +311,8 @@ test('真实 125%/150% 缩放：布局、active 可见性和 Light/Dark 截图',
     innerHeight: window.innerHeight,
     dpr: window.devicePixelRatio,
     zoom: window.visualViewport?.scale ?? null,
-    navOverflow: document.querySelector<HTMLElement>('.settings-nav')?.scrollWidth ?? 0
+    navOverflow:
+      document.querySelector<HTMLElement>('[data-testid="settings-nav"]')?.scrollWidth ?? 0
   }))
   expect(metrics125.innerWidth).toBe(1280)
   expect(metrics125.dpr).toBeCloseTo(baseDpr * 1.25, 2)
@@ -319,7 +322,7 @@ test('真实 125%/150% 缩放：布局、active 可见性和 Light/Dark 截图',
 
   await setTheme('dark')
   await page
-    .locator('.settings-nav')
+    .locator('[data-testid="settings-nav"]')
     .getByRole('button', { name: '数据与关于', exact: true })
     .click()
   await expectActive('数据与关于')
@@ -330,12 +333,12 @@ test('真实 125%/150% 缩放：布局、active 可见性和 Light/Dark 截图',
   await setContentSizeAndZoom(1350, 900, 1.5)
   await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(900)
   await page
-    .locator('.settings-nav')
+    .locator('[data-testid="settings-nav"]')
     .getByRole('button', { name: '数据与关于', exact: true })
     .click()
   await expectActive('数据与关于')
   const metrics150 = await page.evaluate(() => {
-    const nav = document.querySelector<HTMLElement>('.settings-nav')!
+    const nav = document.querySelector<HTMLElement>('[data-testid="settings-nav"]')!
     const content = document.querySelector<HTMLElement>('.settings-content')!
     return {
       innerWidth: window.innerWidth,
@@ -381,7 +384,7 @@ test('真实 125%/150% 缩放：布局、active 可见性和 Light/Dark 截图',
 
   await setTheme('light')
   await page
-    .locator('.settings-nav')
+    .locator('[data-testid="settings-nav"]')
     .getByRole('button', { name: '数据与关于', exact: true })
     .click()
   await expectActive('数据与关于')
@@ -397,7 +400,7 @@ test('真实 125%/150% 缩放：布局、active 可见性和 Light/Dark 截图',
 
 test('导入结果和同步事件跨导航保持；文件 input 按现有行为清空', async () => {
   await resetSettingsView()
-  const nav = page.locator('.settings-nav')
+  const nav = page.locator('[data-testid="settings-nav"]')
   await nav.getByRole('button', { name: '手动导入', exact: true }).click()
 
   const fixture = join(DATA_DIR, 'c1-supplement.csv')
@@ -449,7 +452,7 @@ test('导入结果和同步事件跨导航保持；文件 input 按现有行为�
 
 test('首次平滑滚动到达目标并保持 active 与几何位置一致', async () => {
   await resetSettingsView()
-  const nav = page.locator('.settings-nav')
+  const nav = page.locator('[data-testid="settings-nav"]')
 
   await nav.getByRole('button', { name: '账号与同步', exact: true }).click()
   await waitForSectionAtActivation('settings-portal')
@@ -464,7 +467,7 @@ test('首次平滑滚动到达目标并保持 active 与几何位置一致', asy
 
 test('重复点击后 Scroll-spy 仍能响应布局变化', async () => {
   await resetSettingsView()
-  const nav = page.locator('.settings-nav')
+  const nav = page.locator('[data-testid="settings-nav"]')
 
   await nav.getByRole('button', { name: '应用行为', exact: true }).click()
   await waitForSectionAtActivation('settings-behavior')
@@ -506,7 +509,7 @@ test('重复点击后 Scroll-spy 仍能响应布局变化', async () => {
 
 test('末节在最大滚动位置重复点击后仍能响应布局变化', async () => {
   await resetSettingsView()
-  const nav = page.locator('.settings-nav')
+  const nav = page.locator('[data-testid="settings-nav"]')
 
   await nav.getByRole('button', { name: '数据与关于', exact: true }).click()
   await waitForSectionAtActivation('settings-about', true)
@@ -547,7 +550,7 @@ test('末节在最大滚动位置重复点击后仍能响应布局变化', async
 
 test('连续导航在首次滚动未完成时切换到邻近 Section', async () => {
   await resetSettingsView()
-  const nav = page.locator('.settings-nav')
+  const nav = page.locator('[data-testid="settings-nav"]')
 
   await nav.getByRole('button', { name: '账号与同步', exact: true }).click()
   const target = await targetScrollFor('settings-portal')
@@ -570,7 +573,7 @@ test('连续导航在首次滚动未完成时切换到邻近 Section', async () 
 
 test('平滑滚动途中 PageUp 中断并恢复到实际位置', async () => {
   await resetSettingsView()
-  const nav = page.locator('.settings-nav')
+  const nav = page.locator('[data-testid="settings-nav"]')
 
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await nav.getByRole('button', { name: '数据与关于', exact: true }).focus()
@@ -638,7 +641,7 @@ test('静止时内容高度变化会重新计算 active', async () => {
 
 test('900px 布局切换后 active 导航保持可见', async () => {
   await resetSettingsView()
-  const nav = page.locator('.settings-nav')
+  const nav = page.locator('[data-testid="settings-nav"]')
   await nav.getByRole('button', { name: '数据与关于', exact: true }).click()
   await expectActive('数据与关于')
   await page.evaluate(() => {

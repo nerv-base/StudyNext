@@ -27,9 +27,11 @@ import { createModuleCx } from '../../lib/css-modules'
 import type { WorkspaceCapabilities } from '../../lib/workspace-capabilities'
 import unipusStyles from '../../components/Unipus.module.css'
 import connectorStyles from './SettingsConnectors.module.css'
+import layoutStyles from './SettingsLayout.module.css'
 import thirdPartyStyles from './SettingsThirdParty.module.css'
 
 const cx = createModuleCx(connectorStyles, thirdPartyStyles, unipusStyles)
+const layoutCx = createModuleCx(layoutStyles)
 
 type Id = ExternalConnectorId
 type Snapshot = ExternalConnectorSnapshot
@@ -400,13 +402,13 @@ export function ExternalConnectorCard({
             <Icon size={17} />
           </span>
           <div className={cx('st-conn-head-copy')}>
-            <div className="setting-label">
+            <div className={`setting-label ${layoutCx('setting-label')}`}>
               {manifest.label}
               <span className={cx('st-micro-badge', 'st-ext-tier')}>
                 {manifest.maturity === 'verified' ? '官方协议' : '实验性适配'}
               </span>
             </div>
-            <div className="setting-desc">{manifest.summary}</div>
+            <div className={`setting-desc ${layoutCx('setting-desc')}`}>{manifest.summary}</div>
           </div>
         </div>
         <div className={cx('st-ext-head-side')}>

@@ -32,6 +32,7 @@ import { errorMessage, formatOptionalDateTime } from '../../lib/format'
 import { createModuleCx } from '../../lib/css-modules'
 import { getStudyNextApi } from '@renderer/api/client'
 import connectorStyles from './SettingsConnectors.module.css'
+import layoutStyles from './SettingsLayout.module.css'
 import {
   ThirdPartyConnectorsSection,
   type SettingsUnipusActions
@@ -49,6 +50,7 @@ import {
 import { workspaceCapabilities, type WorkspaceCapabilities } from '../../lib/workspace-capabilities'
 
 const connectorCx = createModuleCx(connectorStyles)
+const layoutCx = createModuleCx(layoutStyles)
 
 export interface PortalSyncSectionProps {
   capabilities?: WorkspaceCapabilities
@@ -245,17 +247,18 @@ export function PortalSyncSection({
 
   return (
     <section
-      className="settings-section"
+      className={`settings-section ${layoutCx('settings-section')}`}
       id="settings-portal"
       aria-labelledby="settings-portal-title"
+      data-testid="settings-section"
     >
-      <div className="settings-section-head">
+      <div className={`settings-section-head ${layoutCx('settings-section-head')}`}>
         <h2 id="settings-portal-title">账号与同步</h2>
         <p>
           接入学习通、学校教务系统与第三方学习平台。保留隔离的 Web Session，不在本地保存登录密码。
         </p>
       </div>
-      <div className="settings-rows">
+      <div className={`settings-rows ${layoutCx('settings-rows')}`}>
         {/* 上半部分：平台连接卡（学习通 / U校园 / 教务） */}
         <div className={connectorCx('st-conn-stack')}>
           <div className={connectorCx('st-conn-card')} data-testid="st-conn-card">
@@ -265,8 +268,10 @@ export function PortalSyncSection({
                   <BookOpen size={17} />
                 </span>
                 <div className={connectorCx('st-conn-head-copy')}>
-                  <div className="setting-label">学习通连接</div>
-                  <div className="setting-desc">官方隔离会话 · 课表/课程/作业/通知只读同步</div>
+                  <div className={`setting-label ${layoutCx('setting-label')}`}>学习通连接</div>
+                  <div className={`setting-desc ${layoutCx('setting-desc')}`}>
+                    官方隔离会话 · 课表/课程/作业/通知只读同步
+                  </div>
                 </div>
               </div>
               <span
@@ -496,10 +501,13 @@ export function PortalSyncSection({
           ) : null}
 
           <div className={connectorCx('st-subpanel-rows')}>
-            <div className={`setting-row ${connectorCx('st-subpanel-row')}`}>
-              <div className="setting-copy">
-                <div className="setting-label">自动刷新</div>
-                <div className="setting-desc">
+            <div
+              className={`setting-row ${layoutCx('setting-row')} ${connectorCx('st-subpanel-row')}`}
+              data-testid="setting-row"
+            >
+              <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+                <div className={`setting-label ${layoutCx('setting-label')}`}>自动刷新</div>
+                <div className={`setting-desc ${layoutCx('setting-desc')}`}>
                   前台运行时按间隔检查学习通数据；从后台恢复或启动时也会检查一次。设为关闭后仍可手动同步。
                 </div>
               </div>
@@ -520,10 +528,13 @@ export function PortalSyncSection({
               </select>
             </div>
 
-            <div className={`setting-row ${connectorCx('st-subpanel-row')}`}>
-              <div className="setting-copy">
-                <div className="setting-label">资料下载目录</div>
-                <div className="setting-desc">
+            <div
+              className={`setting-row ${layoutCx('setting-row')} ${connectorCx('st-subpanel-row')}`}
+              data-testid="setting-row"
+            >
+              <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+                <div className={`setting-label ${layoutCx('setting-label')}`}>资料下载目录</div>
+                <div className={`setting-desc ${layoutCx('setting-desc')}`}>
                   {settings.downloadDirectory || '默认保存在系统下载目录下的 StudyNext 文件夹'}
                 </div>
               </div>
@@ -549,12 +560,18 @@ export function PortalSyncSection({
               </div>
             </div>
 
-            <div className={`setting-row ${connectorCx('st-subpanel-row')}`}>
-              <div className="setting-copy">
-                <div className="setting-label" id="agent-note-write-label">
+            <div
+              className={`setting-row ${layoutCx('setting-row')} ${connectorCx('st-subpanel-row')}`}
+              data-testid="setting-row"
+            >
+              <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+                <div
+                  className={`setting-label ${layoutCx('setting-label')}`}
+                  id="agent-note-write-label"
+                >
                   允许本地 Agent 写入笔记
                 </div>
-                <div className="setting-desc">
+                <div className={`setting-desc ${layoutCx('setting-desc')}`}>
                   默认关闭。开启后，本机 MCP 接口可新建笔记并更新它自己写入的笔记；
                   你手动编辑过的笔记会转为个人笔记，接口不再覆盖。
                 </div>

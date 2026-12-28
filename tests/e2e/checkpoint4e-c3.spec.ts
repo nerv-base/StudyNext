@@ -70,8 +70,8 @@ test('Today and Settings stay usable at 1024 and 900 without page overflow', asy
     await page.locator('button[aria-label="设置"]').click()
     await expect(page.getByRole('heading', { name: '偏好与数据' })).toBeVisible()
     expect(await noHorizontalOverflow()).toBe(true)
-    await expect(page.locator('.ds-settings-page .settings-content')).toBeVisible()
-    await expect(page.locator('.settings-nav-item')).toHaveCount(6)
+    await expect(page.locator('[data-testid="ds-settings-page"] .settings-content')).toBeVisible()
+    await expect(page.locator('[data-testid="settings-nav-item"]')).toHaveCount(6)
   }
   await page.setViewportSize({ width: 1280, height: 900 })
 })
