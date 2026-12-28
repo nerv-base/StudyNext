@@ -10,6 +10,7 @@ import type {
   UnipusAuthContext,
   UnipusCourseContentObservation
 } from '../integrations/unipus/types'
+import { resolveAppWindowIcon } from '../lib/app-icon'
 import { UserFacingError } from '../lib/errors'
 import {
   buildPortalWebPreferences,
@@ -183,11 +184,13 @@ export class UnipusPortalController {
       throw new UserFacingError('WINDOW_NOT_READY', '主窗口尚未就绪')
     }
     this.configureSession()
+    const windowIcon = resolveAppWindowIcon()
     const window = new BrowserWindow({
       parent,
       title: '登录 U校园',
       width: 1040,
       height: 760,
+      ...(windowIcon ? { icon: windowIcon } : {}),
       webPreferences: buildPortalWebPreferences({ partition: UNIPUS_PORTAL_PARTITION })
     })
     window.setMenuBarVisibility(false)

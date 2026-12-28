@@ -1,6 +1,7 @@
 import { BrowserWindow, net, session, type Session } from 'electron'
 import { readFileSync, writeFileSync } from 'node:fs'
 import type { ExternalConnectorId } from '@shared/platform-connector'
+import { resolveAppWindowIcon } from '../../lib/app-icon'
 import { UserFacingError } from '../../lib/errors'
 import * as gateWatcher from '../../portal/login-session-watcher'
 import { buildPortalWebPreferences, denyPortalPermissions } from '../../portal/security'
@@ -99,7 +100,15 @@ export class ExternalPlatformPortal {
   private windowOptions(id: ExternalConnectorId, partition: string) {
     const webPreferences = buildPortalWebPreferences({ partition, allowDevTools: false })
     const title = `StudyNext · ${labelOf(id)}`
-    return { width: 1120, height: 820, title, autoHideMenuBar: true, webPreferences }
+    const windowIcon = resolveAppWindowIcon()
+    return {
+      width: 1120,
+      height: 820,
+      title,
+      autoHideMenuBar: true,
+      ...(windowIcon ? { icon: windowIcon } : {}),
+      webPreferences
+    }
   }
   async openLogin(id: ExternalConnectorId): Promise<void> {
     const adapter = getExternalPlatformAdapter(id)

@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest'
 
 const root = resolve(__dirname, '../..')
 const windowsIcon = 'build/icon.ico'
+const resourcesWindowsIcon = 'resources/icon.ico'
 const canonicalIcon = 'resources/icon.png'
 const pngSignature = Buffer.from('89504e470d0a1a0a', 'hex')
 
@@ -98,17 +99,56 @@ function verifyRgbaPng(png: Buffer, width: number, height: number): void {
   }
 }
 
+interface IcoFrame {
+  width: number
+  length: number
+  offset: number
+  planes: number
+  bitCount: number
+}
+
+function verifyDibFrame(ico: Buffer, frame: IcoFrame): void {
+  const payload = ico.subarray(frame.offset, frame.offset + frame.length)
+  expect(payload.readUInt32LE(0)).toBe(40)
+  expect(payload.readInt32LE(4)).toBe(frame.width)
+  expect(payload.readInt32LE(8)).toBe(frame.width * 2)
+  expect(payload.readUInt16LE(12)).toBe(1)
+  expect(payload.readUInt16LE(14)).toBe(32)
+  expect(payload.readUInt32LE(16)).toBe(0)
+  const xorBytes = frame.width * frame.width * 4
+  const maskStride = Math.ceil(frame.width / 32) * 4
+  const maskBytes = maskStride * frame.width
+  expect(payload.readUInt32LE(20)).toBe(xorBytes + maskBytes)
+  expect(frame.length).toBe(40 + xorBytes + maskBytes)
+
+  // Bottom-up row order: the transparent top-left corner lives in the final AND-mask row.
+  const maskOffset = 40 + xorBytes
+  expect(payload.readUInt8(maskOffset + (frame.width - 1) * maskStride) & 0x80).toBe(0x80)
+  const center = frame.width >> 1
+  const pixelOffset = 40 + (frame.width - 1 - center) * frame.width * 4 + center * 4
+  expect(payload.readUInt8(pixelOffset + 3)).toBe(255)
+  const centerMaskOffset = maskOffset + (frame.width - 1 - center) * maskStride + (center >> 3)
+  expect(payload.readUInt8(centerMaskOffset) & (0x80 >> (center & 7))).toBe(0)
+}
+
 describe('StudyNext icon assets', () => {
   it('ships the canonical icon, its build copies, and the 32px tray icon', () => {
-    for (const path of [canonicalIcon, 'resources/tray.png', 'build/icon.png', windowsIcon]) {
+    for (const path of [
+      canonicalIcon,
+      'resources/tray.png',
+      'build/icon.png',
+      windowsIcon,
+      resourcesWindowsIcon
+    ]) {
       expect(existsSync(join(root, path)), path).toBe(true)
     }
     expect(existsSync(join(root, 'build/studynext-shortcut.ico'))).toBe(false)
     expect(readAsset('build/icon.png').equals(readAsset(canonicalIcon))).toBe(true)
+    expect(readAsset(windowsIcon).equals(readAsset(resourcesWindowsIcon))).toBe(true)
     expect(readPngDimensions(readAsset('resources/tray.png'))).toEqual([32, 32])
   })
 
-  it('contains the seven Windows icon sizes and a valid full-size PNG frame', () => {
+  it('encodes 16-128 px as 32-bit DIB frames and 256 px as a full PNG frame', () => {
     const ico = readAsset(windowsIcon)
     expect(ico.subarray(0, 4)).toEqual(Buffer.from([0, 0, 1, 0]))
     const frameCount = ico.readUInt16LE(4)
@@ -118,17 +158,24 @@ describe('StudyNext icon assets', () => {
       const entry = 6 + index * 16
       const width = ico.readUInt8(entry) || 256
       const height = ico.readUInt8(entry + 1) || 256
+      const planes = ico.readUInt16LE(entry + 4)
+      const bitCount = ico.readUInt16LE(entry + 6)
       const length = ico.readUInt32LE(entry + 8)
       const offset = ico.readUInt32LE(entry + 12)
       expect(height).toBe(width)
+      expect(planes).toBe(1)
+      expect(bitCount).toBe(32)
       expect(length).toBeGreaterThan(0)
       expect(offset).toBeGreaterThanOrEqual(directoryEnd)
       expect(offset + length).toBeLessThanOrEqual(ico.length)
-      return { width, length, offset }
+      return { width, length, offset, planes, bitCount }
     })
     expect(frames.map(({ width }) => width).sort((a, b) => a - b)).toEqual([
       16, 24, 32, 48, 64, 128, 256
     ])
+    for (const frame of frames) {
+      if (frame.width < 256) verifyDibFrame(ico, frame)
+    }
 
     const fullSize = frames.find(({ width }) => width === 256)
     if (!fullSize) throw new Error('Missing full-size ICO frame')
@@ -136,8 +183,30 @@ describe('StudyNext icon assets', () => {
     const [width, height] = readPngDimensions(png)
     expect([width, height]).toEqual([256, 256])
     expect([width, height]).toEqual(readPngDimensions(readAsset(canonicalIcon)))
+    expect(png.equals(readAsset(canonicalIcon))).toBe(true)
     verifyRgbaPng(png, width, height)
   })
+
+  it.skipIf(process.platform !== 'win32')(
+    'loads build/icon.ico with .NET System.Drawing.Icon',
+    () => {
+      const quote = (value: string) => `'${value.replaceAll("'", "''")}'`
+      const script = [
+        "$ErrorActionPreference = 'Stop'",
+        'Add-Type -AssemblyName System.Drawing',
+        `$icon = [System.Drawing.Icon]::new(${quote(join(root, windowsIcon))})`,
+        'try { Write-Output ("{0}x{1}" -f $icon.Width, $icon.Height) } finally { $icon.Dispose() }'
+      ].join('\n')
+      const encoded = Buffer.from(script, 'utf16le').toString('base64')
+      const result = spawnSync(
+        'powershell.exe',
+        ['-NoLogo', '-NoProfile', '-NonInteractive', '-EncodedCommand', encoded],
+        { encoding: 'utf8', timeout: 30000 }
+      )
+      expect(result.status, result.stderr || result.stdout).toBe(0)
+      expect(result.stdout.trim()).toMatch(/^\d+x\d+$/)
+    }
+  )
 
   it('uses the same ICO for the executable, installer, uninstaller, and installer header', async () => {
     const config = await getConfig<Configuration>(
@@ -155,6 +224,31 @@ describe('StudyNext icon assets', () => {
       uninstallerIcon: windowsIcon,
       installerHeaderIcon: windowsIcon
     })
+    expect(readAsset('electron-builder.yml').toString('utf8')).toMatch(
+      /from: resources\/icon\.ico\r?\n\s+to: icon\.ico/
+    )
+  })
+
+  it('uses resolveAppWindowIcon in all four BrowserWindow sources', () => {
+    const sources = [
+      'src/main/index.ts',
+      'src/main/portal/unipus-portal.ts',
+      'src/main/portal/jwxt-portal.ts',
+      'src/main/integrations/external/portal.ts'
+    ]
+    for (const path of sources) {
+      const source = readAsset(path).toString('utf8')
+      expect(source, path).toContain('import { resolveAppWindowIcon } from')
+      expect(source, path).toContain('resolveAppWindowIcon()')
+    }
+    const appIcon = readAsset('src/main/lib/app-icon.ts').toString('utf8')
+    expect(appIcon.trimEnd().split(/\r?\n/).length).toBeLessThanOrEqual(50)
+  })
+
+  it('skips setAppUserModelId during isolated test runs', () => {
+    const main = readAsset('src/main/index.ts').toString('utf8')
+    expect(main).toContain('if (!isIsolatedRuntime()) app.setAppUserModelId(')
+    expect(main).toContain('app.setAppUserModelId(app.isPackaged ? APP_ID : `${APP_ID}.dev`)')
   })
 
   it.each(['customInstall', 'customUnInstall'])('refreshes the Windows shell in %s', (macro) => {
@@ -202,6 +296,13 @@ describe('StudyNext icon assets', () => {
     const sync = readAsset('scripts/sync-desktop.cjs').toString('utf8')
     expect(sync).toContain('SHChangeNotify')
     expect(sync).toContain('User Pinned\\TaskBar\\StudyNext.lnk')
+    expect(sync).toContain("Get-ChildItem -LiteralPath $taskbarDir -Filter '*.lnk' -File -Force")
+    expect(sync).toContain("Start-Process -FilePath $ie4uinit -ArgumentList '-ClearIconCache'")
+    expect(sync).toContain("Start-Process -FilePath $ie4uinit -ArgumentList '-show'")
+    expect(sync.indexOf("'-ClearIconCache'")).toBeLessThan(sync.indexOf("'-show'"))
+    expect(sync.indexOf("'-show'")).toBeLessThan(
+      sync.indexOf('[StudyNext.ShellNotify]::SHChangeNotify')
+    )
     expect(sync).toContain('ie4uinit.exe')
   })
 
@@ -211,10 +312,21 @@ describe('StudyNext icon assets', () => {
     expect(sync).toContain('PropVariantClear')
     expect(sync).toContain('Marshal.ReleaseComObject')
     expect(sync).toContain('Software\\Classes\\AppUserModelId\\com.studynext.desktop')
+    expect(sync).toContain('Software\\Classes\\AppUserModelId\\com.studynext.desktop.dev')
+    expect(sync).toContain("'StudyNext (Dev)'")
+    expect(sync).toContain('$electronAppId -ieq $devAppId')
     expect(sync).toContain("'IconUri'")
     expect(sync).toContain("'FF14161C'")
     expect(sync).toContain("Join-Path $programs 'Electron.lnk'")
     expect(sync).toContain('Remove-Item -LiteralPath $electronLink -Force')
+  })
+
+  it('cleans only StudyNext-related Electron.lnk shortcuts in E2E teardown', () => {
+    const teardown = readAsset('tests/e2e/global-teardown.ts').toString('utf8')
+    expect(teardown).toContain("'Electron.lnk'")
+    expect(teardown).toContain("-ine 'electron.exe'")
+    expect(teardown).toContain("IndexOf('StudyNext'")
+    expect(teardown).toContain('STUDYNEXT_E2E_REPO_ROOT')
   })
 
   it('registers and removes the AppUserModelId registry key in the NSIS installer', () => {

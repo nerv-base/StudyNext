@@ -209,6 +209,7 @@ if (-not $desktop -or -not $env:APPDATA) { throw 'Cannot locate user shortcut di
 $programs = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
 $shell = New-Object -ComObject WScript.Shell
 $appId = 'com.studynext.desktop'
+$devAppId = 'com.studynext.desktop.dev'
 
 Add-Type -TypeDefinition @'
 using System;
@@ -364,7 +365,7 @@ if (Test-Path -LiteralPath $electronLink -PathType Leaf) {
     $electronAppId = $null
   }
   $isElectronTarget = $electronTarget -and ([IO.Path]::GetFileName($electronTarget) -ieq 'electron.exe')
-  $hijacksStudyNext = ($electronAppId -ieq $appId) -or ($electronTarget.IndexOf('StudyNext', [StringComparison]::OrdinalIgnoreCase) -ge 0)
+  $hijacksStudyNext = ($electronAppId -ieq $appId) -or ($electronAppId -ieq $devAppId) -or ($electronTarget.IndexOf('StudyNext', [StringComparison]::OrdinalIgnoreCase) -ge 0)
   if ($isElectronTarget -and $hijacksStudyNext) {
     Remove-Item -LiteralPath $electronLink -Force
   }
@@ -383,14 +384,18 @@ foreach ($directory in @($desktop, $programs)) {
 }
 
 $taskbarPinned = Join-Path $env:APPDATA 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\StudyNext.lnk'
-if (Test-Path -LiteralPath $taskbarPinned -PathType Leaf) {
-  $pinned = $shell.CreateShortcut($taskbarPinned)
-  if ($pinned.TargetPath -and ([IO.Path]::GetFileName($pinned.TargetPath) -ieq 'StudyNext.exe')) {
+$taskbarDir = Split-Path -Parent $taskbarPinned
+if (Test-Path -LiteralPath $taskbarDir -PathType Container) {
+  $pinnedShortcuts = @(Get-ChildItem -LiteralPath $taskbarDir -Filter '*.lnk' -File -Force)
+  foreach ($pinnedFile in $pinnedShortcuts) {
+    try { $pinned = $shell.CreateShortcut($pinnedFile.FullName) } catch { $pinned = $null }
+    if (-not $pinned -or -not $pinned.TargetPath) { continue }
+    if ([IO.Path]::GetFileName($pinned.TargetPath) -ine 'StudyNext.exe') { continue }
     $pinned.TargetPath = $exe
     $pinned.WorkingDirectory = $target
     $pinned.IconLocation = $icon
     $pinned.Save()
-    [StudyNext.ShortcutAppId]::SetAppUserModelId($taskbarPinned, $appId)
+    [StudyNext.ShortcutAppId]::SetAppUserModelId($pinnedFile.FullName, $appId)
   }
 }
 
@@ -415,21 +420,34 @@ try {
   $appUserModel.Dispose()
 }
 
-Add-Type -Namespace StudyNext -Name ShellNotify -MemberDefinition @'
-[System.Runtime.InteropServices.DllImport("shell32.dll")]
-public static extern void SHChangeNotify(uint wEventId, uint uFlags, System.IntPtr dwItem1, System.IntPtr dwItem2);
-'@
-[StudyNext.ShellNotify]::SHChangeNotify(0x08000000, 0x0000, [IntPtr]::Zero, [IntPtr]::Zero)
+$devAppUserModel = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey('Software\Classes\AppUserModelId\com.studynext.desktop.dev')
+try {
+  $devAppUserModel.SetValue('DisplayName', 'StudyNext (Dev)')
+  $devAppUserModel.SetValue('IconUri', (Join-Path $target 'resources\icon.png'))
+  $devAppUserModel.SetValue('IconBackgroundColor', 'FF14161C')
+} finally {
+  $devAppUserModel.Dispose()
+}
 
 if ($env:SystemRoot) {
   $ie4uinit = Join-Path $env:SystemRoot 'System32\ie4uinit.exe'
   if (Test-Path -LiteralPath $ie4uinit -PathType Leaf) {
+    try {
+      Start-Process -FilePath $ie4uinit -ArgumentList '-ClearIconCache' -WindowStyle Hidden -Wait -ErrorAction Stop | Out-Null
+    } catch {
+    }
     try {
       Start-Process -FilePath $ie4uinit -ArgumentList '-show' -WindowStyle Hidden -Wait -ErrorAction Stop | Out-Null
     } catch {
     }
   }
 }
+
+Add-Type -Namespace StudyNext -Name ShellNotify -MemberDefinition @'
+[System.Runtime.InteropServices.DllImport("shell32.dll")]
+public static extern void SHChangeNotify(uint wEventId, uint uFlags, System.IntPtr dwItem1, System.IntPtr dwItem2);
+'@
+[StudyNext.ShellNotify]::SHChangeNotify(0x08000000, 0x0000, [IntPtr]::Zero, [IntPtr]::Zero)
 `,
     { STUDYNEXT_SYNC_TARGET: target },
     '更新当前用户的快捷方式或协议处理器失败'

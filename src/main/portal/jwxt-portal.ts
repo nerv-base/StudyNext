@@ -19,6 +19,7 @@ import {
 } from '../integrations/jwxt/adapter'
 import { isJwxtReadRequest } from '../integrations/jwxt/endpoints'
 import { getJwxtAdapterPaths } from '../integrations/jwxt/registry'
+import { resolveAppWindowIcon } from '../lib/app-icon'
 import { errorMessage, UserFacingError } from '../lib/errors'
 import {
   MULTI_FRAME_LOGIN_GATE_SCRIPT,
@@ -282,11 +283,13 @@ export class JwxtPortalController {
   }
 
   private loginWindowOptions(): Electron.BrowserWindowConstructorOptions {
+    const windowIcon = resolveAppWindowIcon()
     return {
       width: 1120,
       height: 820,
       title: 'StudyNext · 教务系统',
       autoHideMenuBar: true,
+      ...(windowIcon ? { icon: windowIcon } : {}),
       webPreferences: buildPortalWebPreferences({
         partition: JWXT_PORTAL_PARTITION,
         allowDevTools: false

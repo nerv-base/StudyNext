@@ -2,7 +2,7 @@
 
 Usage:
     python scripts/generate-icons.py            # redraw the artwork, refresh every asset
-    python scripts/generate-icons.py --reuse    # only rebuild build/ from resources/icon.png
+    python scripts/generate-icons.py --reuse    # only rebuild build/ and resources/icon.ico from resources/icon.png
 
 Requires Pillow and NumPy. The 256-unit artwork matches the renderer's BrandMark.
 Analytic signed distances are sampled on a 2048x2048 grid and reduced by
@@ -291,16 +291,63 @@ def png_bytes(image: Image.Image) -> bytes:
     return buffer.getvalue()
 
 
-def publish_build(frames: dict[int, bytes]) -> None:
-    """Write an ICO directory with one PNG payload per size and copy the canonical PNG."""
-    BUILD.mkdir(parents=True, exist_ok=True)
+def dib_frame(png: bytes, size: int) -> bytes:
+    """Encode a small ICO frame as a bottom-up 32-bit BGRA DIB with an AND mask."""
+    with Image.open(BytesIO(png)) as image:
+        if image.size != (size, size):
+            raise ValueError(f"Expected a {size}x{size} frame, got {image.size}")
+        rgba = np.array(image.convert("RGBA"), dtype=np.uint8)
+    bgra = rgba[::-1, :, [2, 1, 0, 3]].tobytes()
+    mask_stride = ((size + 31) // 32) * 4
+    mask = bytearray(mask_stride * size)
+    for y in range(size):
+        row = rgba[size - 1 - y]
+        mask_row = y * mask_stride
+        for x in range(size):
+            if row[x, 3] == 0:
+                mask[mask_row + x // 8] |= 1 << (7 - (x % 8))
+    mask_bytes = bytes(mask)
+    header = struct.pack(
+        "<IiiHHIIiiII",
+        40,
+        size,
+        size * 2,
+        1,
+        32,
+        0,
+        len(bgra) + len(mask_bytes),
+        0,
+        0,
+        0,
+        0,
+    )
+    return header + bgra + mask_bytes
+
+
+def encode_ico(frames: dict[int, bytes]) -> bytes:
+    """Pack DIB frames for 16-128 px and keep only the 256 px frame PNG-compressed."""
+    payloads = {
+        size: frames[size] if size == 256 else dib_frame(frames[size], size)
+        for size in ICO_SIZES
+    }
     directory = bytearray(struct.pack("<HHH", 0, 1, len(ICO_SIZES)))
     offset = len(directory) + 16 * len(ICO_SIZES)
     for size in ICO_SIZES:
-        length = len(frames[size])
-        directory.extend(struct.pack("<BBBBHHII", size % 256, size % 256, 0, 0, 1, 32, length, offset))
-        offset += length
-    (BUILD / "icon.ico").write_bytes(directory + b"".join(frames[size] for size in ICO_SIZES))
+        payload = payloads[size]
+        directory.extend(
+            struct.pack("<BBBBHHII", size % 256, size % 256, 0, 0, 1, 32, len(payload), offset)
+        )
+        offset += len(payload)
+    return bytes(directory) + b"".join(payloads[size] for size in ICO_SIZES)
+
+
+def publish_icons(frames: dict[int, bytes]) -> None:
+    """Write identical Windows ICO files and copy the canonical PNG into build/."""
+    ico = encode_ico(frames)
+    BUILD.mkdir(parents=True, exist_ok=True)
+    RESOURCES.mkdir(parents=True, exist_ok=True)
+    (BUILD / "icon.ico").write_bytes(ico)
+    (RESOURCES / "icon.ico").write_bytes(ico)
     (BUILD / "icon.png").write_bytes(frames[256])
 
 
@@ -313,8 +360,8 @@ def main() -> None:
             source = to_premultiplied(icon)
         frames = {size: png_bytes(to_image(source, size)) for size in ICO_SIZES if size < 256}
         frames[256] = canonical
-        publish_build(frames)
-        print("Rebuilt build/icon.png and build/icon.ico from resources/icon.png")
+        publish_icons(frames)
+        print("Rebuilt build/icon.png, build/icon.ico and resources/icon.ico from resources/icon.png")
         return
 
     frames = {}
@@ -327,8 +374,11 @@ def main() -> None:
 
     ICON.write_bytes(frames[256])
     TRAY.write_bytes(frames[32])
-    publish_build(frames)
-    print("Wrote resources/icon.png, resources/tray.png, build/icon.png and build/icon.ico")
+    publish_icons(frames)
+    print(
+        "Wrote resources/icon.png, resources/tray.png, resources/icon.ico, "
+        "build/icon.png and build/icon.ico"
+    )
 
 
 if __name__ == "__main__":

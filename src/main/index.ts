@@ -63,6 +63,7 @@ import { persistPortalPartitionSessionCookies } from './portal/session-cookies'
 import { registerIpc, sendUnipusLoginDetected } from './ipc'
 import { AppUpdaterService } from './lib/app-updater'
 import { errorMessage, UserFacingError } from './lib/errors'
+import { resolveAppWindowIcon } from './lib/app-icon'
 import {
   isIsolatedRuntime,
   shouldShowOsReminderNotification,
@@ -101,7 +102,7 @@ const uninstallSystemReminders = process.argv.includes('--uninstall-reminders')
 const startupFocusTaskId = parseTaskActivationArgument(process.argv)
 
 app.setName(APP_NAME)
-app.setAppUserModelId(app.isPackaged ? APP_ID : `${APP_ID}.dev`)
+if (!isIsolatedRuntime()) app.setAppUserModelId(app.isPackaged ? APP_ID : `${APP_ID}.dev`)
 
 function registerProtocolClient(): boolean {
   if (!shouldRegisterProtocolHandler()) return false
@@ -825,7 +826,7 @@ function createMainWindow(): void {
   if (!store || installingUpdate) return
   if (startupFocusTaskId) pendingFocusTaskId = startupFocusTaskId
   const state = loadWindowState(join(app.getPath('userData'), 'window-state.json'))
-  const iconPath = resourcePath('icon.png')
+  const windowIcon = resolveAppWindowIcon()
   const initialSettings = store.getSettings()
   const initialDark =
     initialSettings.theme === 'dark' ||
@@ -849,7 +850,7 @@ function createMainWindow(): void {
     frame: false,
     title: APP_NAME,
     backgroundColor: initialDark ? '#0b0d11' : '#f1f0ec',
-    icon: iconPath,
+    ...(windowIcon ? { icon: windowIcon } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: true,
