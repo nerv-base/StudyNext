@@ -3,6 +3,10 @@ import { Eye, EyeOff, GraduationCap } from 'lucide-react'
 import type { JwxtGrade, JwxtSnapshot } from '@shared/types'
 import { computeJwxtGpaSummary } from '@shared/jwxt-url'
 import { jwxtSemesterKey } from '@shared/jwxt-semester'
+import { createModuleCx } from '../lib/css-modules'
+import gradesStyles from './JwxtGrades.module.css'
+
+const cx = createModuleCx(gradesStyles)
 
 export interface JwxtGradesSectionProps {
   jwxt?: JwxtSnapshot | undefined
@@ -83,24 +87,24 @@ export function JwxtGradesSection({
 
   return (
     <section
-      className="jwxt-grades-card"
+      className={cx('jwxt-grades-card')}
       data-testid="jwxt-grades-section"
       data-grades-hidden={hideGrades ? 'true' : 'false'}
       aria-label="教务官方成绩单"
     >
-      <header className="jwxt-grades-head">
-        <div className="jwxt-grades-head-main">
-          <span className="jwxt-grades-icon" aria-hidden="true">
+      <header className={cx('jwxt-grades-head')}>
+        <div className={cx('jwxt-grades-head-main')}>
+          <span className={cx('jwxt-grades-icon')} aria-hidden="true">
             <GraduationCap size={15} />
           </span>
           <div>
-            <h2 className="jwxt-grades-title">教务官方成绩单</h2>
-            <p className="jwxt-grades-sub">共 {grades.length} 门成绩 · 离线缓存</p>
+            <h2 className={cx('jwxt-grades-title')}>教务官方成绩单</h2>
+            <p className={cx('jwxt-grades-sub')}>共 {grades.length} 门成绩 · 离线缓存</p>
           </div>
         </div>
         <button
           type="button"
-          className="jwxt-privacy-toggle"
+          className={cx('jwxt-privacy-toggle')}
           data-testid="jwxt-hide-grades-toggle"
           aria-pressed={hideGrades}
           onClick={() => onToggleHideGrades(!hideGrades)}
@@ -114,29 +118,41 @@ export function JwxtGradesSection({
         </button>
       </header>
 
-      <div className="jwxt-gpa-kpis">
-        <div className="jwxt-gpa-kpi">
-          <span className="jwxt-gpa-kpi-label">加权平均绩点</span>
-          <strong className="jwxt-gpa-kpi-value jwxt-sensitive-value">
+      <div className={cx('jwxt-gpa-kpis')}>
+        <div className={cx('jwxt-gpa-kpi')} data-testid="jwxt-gpa-kpi">
+          <span className={cx('jwxt-gpa-kpi-label')}>加权平均绩点</span>
+          <strong
+            className={cx('jwxt-gpa-kpi-value', 'jwxt-sensitive-value')}
+            data-testid="jwxt-sensitive-value"
+          >
             {formatGpa(summary.weightedGpa)}
           </strong>
         </div>
-        <div className="jwxt-gpa-kpi">
-          <span className="jwxt-gpa-kpi-label">已获学分</span>
-          <strong className="jwxt-gpa-kpi-value jwxt-sensitive-value">
+        <div className={cx('jwxt-gpa-kpi')} data-testid="jwxt-gpa-kpi">
+          <span className={cx('jwxt-gpa-kpi-label')}>已获学分</span>
+          <strong
+            className={cx('jwxt-gpa-kpi-value', 'jwxt-sensitive-value')}
+            data-testid="jwxt-sensitive-value"
+          >
             {summary.earnedCredits.toFixed(1)}
           </strong>
         </div>
-        <div className="jwxt-gpa-kpi">
-          <span className="jwxt-gpa-kpi-label">通过课程</span>
-          <strong className="jwxt-gpa-kpi-value jwxt-sensitive-value">
+        <div className={cx('jwxt-gpa-kpi')} data-testid="jwxt-gpa-kpi">
+          <span className={cx('jwxt-gpa-kpi-label')}>通过课程</span>
+          <strong
+            className={cx('jwxt-gpa-kpi-value', 'jwxt-sensitive-value')}
+            data-testid="jwxt-sensitive-value"
+          >
             {summary.passedCount} 门
           </strong>
         </div>
         {summary.retakeCount > 0 ? (
-          <div className="jwxt-gpa-kpi is-warning">
-            <span className="jwxt-gpa-kpi-label">补考 / 重修</span>
-            <strong className="jwxt-gpa-kpi-value jwxt-sensitive-value">
+          <div className={cx('jwxt-gpa-kpi', 'is-warning')} data-testid="jwxt-gpa-kpi">
+            <span className={cx('jwxt-gpa-kpi-label')}>补考 / 重修</span>
+            <strong
+              className={cx('jwxt-gpa-kpi-value', 'jwxt-sensitive-value')}
+              data-testid="jwxt-sensitive-value"
+            >
               {summary.retakeCount} 门
             </strong>
           </div>
@@ -144,22 +160,32 @@ export function JwxtGradesSection({
       </div>
 
       {summary.bySemester.length > 0 ? (
-        <div className="jwxt-gpa-bars" aria-label="各学期绩点趋势">
+        <div className={cx('jwxt-gpa-bars')} aria-label="各学期绩点趋势">
           {summary.bySemester.map((item) => {
             const ratio =
               item.weightedGpa !== null
                 ? Math.min(1, Math.max(0.04, item.weightedGpa / gpaScale))
                 : 0
             return (
-              <div className="jwxt-gpa-bar-card" key={item.semester}>
-                <span className="jwxt-gpa-bar-semester">{item.semester}</span>
-                <span className="jwxt-gpa-bar-track" aria-hidden="true">
-                  <span className="jwxt-gpa-bar-fill" style={{ width: `${ratio * 100}%` }} />
+              <div className={cx('jwxt-gpa-bar-card')} key={item.semester}>
+                <span className={cx('jwxt-gpa-bar-semester')}>{item.semester}</span>
+                <span className={cx('jwxt-gpa-bar-track')} aria-hidden="true">
+                  <span
+                    className={cx('jwxt-gpa-bar-fill')}
+                    data-testid="jwxt-gpa-bar-fill"
+                    style={{ width: `${ratio * 100}%` }}
+                  />
                 </span>
-                <span className="jwxt-gpa-bar-value jwxt-sensitive-value">
+                <span
+                  className={cx('jwxt-gpa-bar-value', 'jwxt-sensitive-value')}
+                  data-testid="jwxt-sensitive-value"
+                >
                   {formatGpa(item.weightedGpa)}
                 </span>
-                <span className="jwxt-gpa-bar-credits jwxt-sensitive-value">
+                <span
+                  className={cx('jwxt-gpa-bar-credits', 'jwxt-sensitive-value')}
+                  data-testid="jwxt-sensitive-value"
+                >
                   {item.earnedCredits.toFixed(1)} 学分
                 </span>
               </div>
@@ -168,10 +194,10 @@ export function JwxtGradesSection({
         </div>
       ) : null}
 
-      <div className="jwxt-semester-pills" role="group" aria-label="按学期筛选成绩">
+      <div className={cx('jwxt-semester-pills')} role="group" aria-label="按学期筛选成绩">
         <button
           type="button"
-          className={semesterFilter === 'all' ? 'jwxt-semester-pill active' : 'jwxt-semester-pill'}
+          className={cx('jwxt-semester-pill', semesterFilter === 'all' && 'active')}
           aria-pressed={semesterFilter === 'all'}
           onClick={() => setSemesterFilter('all')}
         >
@@ -181,9 +207,7 @@ export function JwxtGradesSection({
           <button
             key={semester}
             type="button"
-            className={
-              semesterFilter === semester ? 'jwxt-semester-pill active' : 'jwxt-semester-pill'
-            }
+            className={cx('jwxt-semester-pill', semesterFilter === semester && 'active')}
             aria-pressed={semesterFilter === semester}
             onClick={() => setSemesterFilter(semester)}
           >
@@ -192,8 +216,8 @@ export function JwxtGradesSection({
         ))}
       </div>
 
-      <div className="jwxt-grades-scroll">
-        <table className="jwxt-grades-table">
+      <div className={cx('jwxt-grades-scroll')}>
+        <table className={cx('jwxt-grades-table')}>
           <thead>
             <tr>
               <th scope="col">课程名称</th>
@@ -209,22 +233,26 @@ export function JwxtGradesSection({
               const status = gradeStatus(grade)
               return (
                 <tr key={grade.id}>
-                  <th scope="row" className="jwxt-grade-course">
-                    <span className="jwxt-grade-name">{grade.courseName}</span>
+                  <th scope="row" className={cx('jwxt-grade-course')}>
+                    <span className={cx('jwxt-grade-name')}>{grade.courseName}</span>
                     {grade.teacher || grade.courseNature ? (
-                      <span className="jwxt-grade-sub">
+                      <span className={cx('jwxt-grade-sub')}>
                         {[grade.teacher, grade.courseNature].filter(Boolean).join(' · ')}
                       </span>
                     ) : null}
                   </th>
                   <td>{grade.semester}</td>
-                  <td className="jwxt-sensitive-value">
+                  <td className={cx('jwxt-sensitive-value')} data-testid="jwxt-sensitive-value">
                     {grade.credit !== null ? grade.credit.toFixed(1) : '—'}
                   </td>
-                  <td className="jwxt-sensitive-value">{grade.score || '—'}</td>
-                  <td className="jwxt-sensitive-value">{formatGpa(grade.gpa)}</td>
+                  <td className={cx('jwxt-sensitive-value')} data-testid="jwxt-sensitive-value">
+                    {grade.score || '—'}
+                  </td>
+                  <td className={cx('jwxt-sensitive-value')} data-testid="jwxt-sensitive-value">
+                    {formatGpa(grade.gpa)}
+                  </td>
                   <td>
-                    <span className={`jwxt-grade-status ${STATUS_TONE[status]}`}>
+                    <span className={cx('jwxt-grade-status', STATUS_TONE[status])}>
                       {STATUS_LABEL[status]}
                     </span>
                   </td>

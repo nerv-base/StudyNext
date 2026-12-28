@@ -17,7 +17,12 @@ import type {
   JwxtRedactedSkeletonReport,
   JwxtUntrustedDomain
 } from '@shared/jwxt-contract'
+import { createModuleCx } from '../lib/css-modules'
 import { Modal } from './Modal'
+import jwxtModalStyles from './JwxtModals.module.css'
+import unipusStyles from './Unipus.module.css'
+
+const cx = createModuleCx(jwxtModalStyles, unipusStyles)
 
 const CAPTURE_KIND_OPTIONS: ReadonlyArray<{ value: JwxtCaptureKind; label: string }> = [
   { value: 'auto', label: '自动识别' },
@@ -199,13 +204,13 @@ export function JwxtModals({
             </>
           }
         >
-          <div className="jwxt-modal">
+          <div className={cx('jwxt-modal')}>
             <p className="confirm-copy">
               隔离的教务登录窗口尝试跳转到 <code>{untrustedDomain.origin}</code>
               。这通常是学校的统一身份认证（CAS / SSO）或 WebVPN 入口，StudyNext
               不会自动跟随到未确认的域名。
             </p>
-            <div className="jwxt-modal-origin">
+            <div className={cx('jwxt-modal-origin')}>
               <span>目标地址</span>
               <strong>{untrustedDomain.displayUrl || untrustedDomain.origin}</strong>
             </div>
@@ -245,15 +250,13 @@ export function JwxtModals({
             </>
           }
         >
-          <div className="jwxt-modal">
-            <div className="jwxt-capture-kinds" role="group" aria-label="抓取类型">
+          <div className={cx('jwxt-modal')}>
+            <div className={cx('jwxt-capture-kinds')} role="group" aria-label="抓取类型">
               {CAPTURE_KIND_OPTIONS.map((option) => (
                 <button
                   key={option.value}
                   type="button"
-                  className={
-                    captureKind === option.value ? 'jwxt-capture-kind active' : 'jwxt-capture-kind'
-                  }
+                  className={cx('jwxt-capture-kind', captureKind === option.value && 'active')}
                   aria-pressed={captureKind === option.value}
                   onClick={() => onSelectCaptureKind(option.value)}
                   disabled={captureLoading || captureCommitting}
@@ -263,7 +266,7 @@ export function JwxtModals({
               ))}
               <button
                 type="button"
-                className="btn small jwxt-capture-rerun"
+                className={`btn small ${cx('jwxt-capture-rerun')}`}
                 onClick={() => onSelectCaptureKind(captureKind)}
                 disabled={captureLoading || captureCommitting}
               >
@@ -272,12 +275,12 @@ export function JwxtModals({
             </div>
 
             {captureLoading ? (
-              <div className="jwxt-capture-status" role="status">
+              <div className={cx('jwxt-capture-status')} role="status">
                 <RefreshCw size={13} className="spin" aria-hidden="true" />
                 <span>正在读取当前教务页面…</span>
               </div>
             ) : captureError ? (
-              <div className="jwxt-capture-status is-error" role="alert">
+              <div className={cx('jwxt-capture-status', 'is-error')} role="alert">
                 <AlertTriangle size={13} aria-hidden="true" />
                 <span>{captureError}</span>
                 <button
@@ -290,34 +293,36 @@ export function JwxtModals({
                 </button>
               </div>
             ) : capturePreview ? (
-              <div className="jwxt-capture-preview">
-                <div className="jwxt-capture-preview-head">
-                  <span className="jwxt-capture-summary">{capturePreview.summary}</span>
+              <div className={cx('jwxt-capture-preview')}>
+                <div className={cx('jwxt-capture-preview-head')}>
+                  <span className={cx('jwxt-capture-summary')}>{capturePreview.summary}</span>
                   {capturePreview.detectedKind ? (
-                    <span className="jwxt-capture-detected">
+                    <span className={cx('jwxt-capture-detected')}>
                       {DETECTED_KIND_LABEL[capturePreview.detectedKind]}
                     </span>
                   ) : (
-                    <span className="jwxt-capture-detected is-empty">未识别到教务数据</span>
+                    <span className={cx('jwxt-capture-detected', 'is-empty')}>
+                      未识别到教务数据
+                    </span>
                   )}
                 </div>
                 {previewRows.length > 0 ? (
-                  <ul className="jwxt-capture-preview-list">
+                  <ul className={cx('jwxt-capture-preview-list')}>
                     {previewRows.map((row, index) => (
                       <li key={`${index}-${row}`}>{row}</li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="jwxt-capture-empty">
+                  <p className={cx('jwxt-capture-empty')}>
                     当前页面没有解析出可导入的数据；请先在隔离窗口打开对应的教务页面，再点击「重新读取」。
                   </p>
                 )}
               </div>
             ) : (
-              <p className="jwxt-capture-empty">点击「重新读取」解析当前教务页面。</p>
+              <p className={cx('jwxt-capture-empty')}>点击「重新读取」解析当前教务页面。</p>
             )}
             {showSkeletonShortcut ? (
-              <div className="jwxt-capture-kinds">
+              <div className={cx('jwxt-capture-kinds')}>
                 <button
                   type="button"
                   className="btn small"
@@ -359,11 +364,11 @@ export function JwxtModals({
             </>
           }
         >
-          <div className="jwxt-modal">
+          <div className={cx('jwxt-modal')}>
             <p className="confirm-copy">
               退出后 StudyNext 不再读取教务系统，直到你在隔离窗口重新登录。
             </p>
-            <label className="unipus-logout-option">
+            <label className={cx('unipus-logout-option')}>
               <input
                 type="checkbox"
                 checked={clearLocalData}
@@ -380,7 +385,7 @@ export function JwxtModals({
                 已导入的教务课表、成绩、考试与培养方案会从本机删除，且无法撤销。
               </div>
             ) : (
-              <div className="unipus-logout-hint">
+              <div className={cx('unipus-logout-hint')}>
                 不勾选时保留本地缓存，重新登录后可继续查看离线成绩与学分。
               </div>
             )}
@@ -425,14 +430,14 @@ export function JwxtModals({
             </>
           }
         >
-          <div className="jwxt-modal">
+          <div className={cx('jwxt-modal')}>
             {skeletonLoading ? (
-              <div className="jwxt-capture-status" role="status">
+              <div className={cx('jwxt-capture-status')} role="status">
                 <RefreshCw size={13} className="spin" aria-hidden="true" />
                 <span>正在采集当前教务页面的脱敏 DOM 骨架…</span>
               </div>
             ) : skeletonError ? (
-              <div className="jwxt-capture-status is-error" role="alert">
+              <div className={cx('jwxt-capture-status', 'is-error')} role="alert">
                 <AlertTriangle size={13} aria-hidden="true" />
                 <span>{skeletonError}</span>
                 <button type="button" className="btn small" onClick={onOpenJwxtPage}>
@@ -446,7 +451,7 @@ export function JwxtModals({
 
             {skeletonReport ? (
               <>
-                <div className="jwxt-skeleton-stats">
+                <div className={cx('jwxt-skeleton-stats')}>
                   <span>
                     识别厂商：<strong>{skeletonReport.detectedVendorHint}</strong>
                   </span>
@@ -466,14 +471,12 @@ export function JwxtModals({
                     脱敏路径：<code>{skeletonReport.pagePath}</code>
                   </span>
                 </div>
-                <div className="jwxt-capture-kinds" role="group" aria-label="预览内容">
+                <div className={cx('jwxt-capture-kinds')} role="group" aria-label="预览内容">
                   {SKELETON_TABS.map((tab) => (
                     <button
                       key={tab.value}
                       type="button"
-                      className={
-                        skeletonTab === tab.value ? 'jwxt-capture-kind active' : 'jwxt-capture-kind'
-                      }
+                      className={cx('jwxt-capture-kind', skeletonTab === tab.value && 'active')}
                       aria-pressed={skeletonTab === tab.value}
                       onClick={() => setSkeletonTab(tab.value)}
                     >
@@ -481,7 +484,7 @@ export function JwxtModals({
                     </button>
                   ))}
                 </div>
-                <pre className="jwxt-skeleton-pre">{skeletonPreview}</pre>
+                <pre className={cx('jwxt-skeleton-pre')}>{skeletonPreview}</pre>
               </>
             ) : null}
           </div>

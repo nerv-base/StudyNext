@@ -37,7 +37,6 @@
 @import './tokens.css' layer(legacy);
 @import './primitives.css' layer(legacy);
 @import './pages.css' layer(legacy);
-@import './unipus.css' layer(legacy);
 @import './settings.css' layer(legacy);
 @import './studio.css' layer(legacy);
 @import './craft-delight.css' layer(legacy);

@@ -23,7 +23,11 @@ import {
 import { Modal } from '../../components/Modal'
 import type { ExternalConnectorsActions } from '../../hooks/useExternalConnectors'
 import { formatOptionalDateTime } from '../../lib/format'
+import { createModuleCx } from '../../lib/css-modules'
 import type { WorkspaceCapabilities } from '../../lib/workspace-capabilities'
+import unipusStyles from '../../components/Unipus.module.css'
+
+const cx = createModuleCx(unipusStyles)
 
 type Id = ExternalConnectorId
 type Snapshot = ExternalConnectorSnapshot
@@ -323,7 +327,7 @@ export function ExternalConnectorCard({
         ) : null}
         {line ? <p className="st-conn-statusline">{line}</p> : null}
         {snapshot.warnings.length > 0 ? (
-          <ul className="unipus-settings-warnings">
+          <ul className={cx('unipus-settings-warnings')}>
             {snapshot.warnings.slice(0, 4).map((warning) => (
               <li key={warning}>
                 <TriangleAlert size={12} aria-hidden="true" />

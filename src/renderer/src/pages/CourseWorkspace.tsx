@@ -58,6 +58,8 @@ import { CourseNotebook } from '../components/CourseNotebook'
 import { CourseActivitiesPanel } from '../components/CourseActivitiesPanel'
 import { SourcePill } from '../components/SourceBadges'
 import { errorMessage } from '../lib/format'
+import { createModuleCx } from '../lib/css-modules'
+import courseStyles from './CourseWorkspace.module.css'
 import {
   buildCourseHeroDial,
   deduplicateCourseSchedule,
@@ -87,6 +89,8 @@ import {
 } from './course-workspace/types'
 
 export type { CourseWorkspaceTab } from './course-workspace/types'
+
+const courseCx = createModuleCx(courseStyles)
 
 /** 六个页签的固定顺序，用于计算切页方向（±10px 的方向感过渡）。 */
 const TAB_ORDER: readonly CourseWorkspaceTab[] = [
@@ -1180,7 +1184,7 @@ export function CourseWorkspace({
                 <div className="course-hero-title-row">
                   <span className="course-hero-swatch" aria-hidden="true" />
                   <h1 className="page-title course-hero-title">{activeCourse.name}</h1>
-                  <SourcePill source={activeCourse.source} />
+                  <SourcePill source={activeCourse.source} variant="hero" />
                   <button
                     type="button"
                     className={
@@ -1212,7 +1216,10 @@ export function CourseWorkspace({
                     <span className="course-hero-nature">{activeCourse.courseNature}</span>
                   ) : null}
                   {textbookPointsLabel ? (
-                    <span className="course-hero-textbook" title="U校园 数字教材任务点进度">
+                    <span
+                      className={courseCx('course-hero-textbook')}
+                      title="U校园 数字教材任务点进度"
+                    >
                       教材进度 {textbookPointsLabel}
                     </span>
                   ) : null}
@@ -1276,25 +1283,32 @@ export function CourseWorkspace({
             </header>
 
             {activeScoreSummary ? (
-              <div className="course-score-strip" role="group" aria-label="成绩概览">
-                <div className="course-score-strip-main">
-                  <span className="course-score-strip-label">综合成绩</span>
-                  <span className="course-score-strip-total">
+              <div className={courseCx('course-score-strip')} role="group" aria-label="成绩概览">
+                <div className={courseCx('course-score-strip-main')}>
+                  <span className={courseCx('course-score-strip-label')}>综合成绩</span>
+                  <span className={courseCx('course-score-strip-total')}>
                     {activeScoreSummary.overall}
                     {activeScoreSummary.max ? (
-                      <span className="course-score-strip-max"> / {activeScoreSummary.max}</span>
+                      <span className={courseCx('course-score-strip-max')}>
+                        {' '}
+                        / {activeScoreSummary.max}
+                      </span>
                     ) : null}
                   </span>
                 </div>
                 {activeScoreSummary.highlights.map((highlight) => (
-                  <div className="course-score-strip-highlight" key={highlight.key}>
-                    <span className="course-score-strip-highlight-label">{highlight.label}</span>
-                    <span className="course-score-strip-highlight-value">{highlight.value}</span>
+                  <div className={courseCx('course-score-strip-highlight')} key={highlight.key}>
+                    <span className={courseCx('course-score-strip-highlight-label')}>
+                      {highlight.label}
+                    </span>
+                    <span className={courseCx('course-score-strip-highlight-value')}>
+                      {highlight.value}
+                    </span>
                   </div>
                 ))}
                 <button
                   type="button"
-                  className="text-link course-score-strip-link"
+                  className={`text-link ${courseCx('course-score-strip-link')}`}
                   onClick={() => handleSelectTab('updates')}
                 >
                   查看明细 <ArrowRight size={12} />

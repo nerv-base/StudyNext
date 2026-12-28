@@ -1,6 +1,10 @@
 import { useState, type JSX } from 'react'
 import { AlertTriangle, LogOut } from 'lucide-react'
 import { Modal } from './Modal'
+import { createModuleCx } from '../lib/css-modules'
+import unipusStyles from './Unipus.module.css'
+
+const cx = createModuleCx(unipusStyles)
 
 interface UnipusLogoutDialogProps {
   busy: boolean
@@ -46,13 +50,13 @@ export function UnipusLogoutDialog({
         </>
       }
     >
-      <div className="unipus-logout-dialog">
+      <div className={cx('unipus-logout-dialog')}>
         <p className="confirm-copy">
           {identity ? `即将退出「${identity}」的 U校园 会话。` : '即将退出当前 U校园 会话。'}
           退出后 StudyNext 不再自动同步 U校园 数据，直到你重新登录。
         </p>
 
-        <label className="unipus-logout-option">
+        <label className={cx('unipus-logout-option')}>
           <input
             type="checkbox"
             checked={clearLocalData}
@@ -70,7 +74,7 @@ export function UnipusLogoutDialog({
             账号。
           </div>
         ) : (
-          <div className="unipus-logout-hint">
+          <div className={cx('unipus-logout-hint')}>
             不勾选时保留本地缓存，重新登录同一账号后可直接继续使用。
           </div>
         )}

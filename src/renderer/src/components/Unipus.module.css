@@ -1,0 +1,339 @@
+/* U校园 AI 版：过期提示、登录/退出弹窗、设置开关、连接器提示与章节展开提示。 */
+
+.unipus-expired-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+  padding: 7px 12px;
+  border: 1px solid var(--ds-warning-border);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-warning-soft);
+  color: var(--ds-text);
+  font-size: var(--ds-text-sm);
+}
+
+.unipus-expired-banner-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--ds-warning);
+}
+
+.unipus-expired-banner-main strong {
+  color: var(--ds-text);
+  font-weight: var(--ds-weight-semibold);
+}
+
+.unipus-expired-banner-main span {
+  color: var(--ds-text-secondary);
+}
+
+.unipus-expired-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.unipus-expired-banner-dismiss {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--ds-radius-sm, 6px);
+  background: transparent;
+  color: var(--ds-text-faint);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    color var(--ds-duration-fast) var(--ds-ease-standard),
+    background var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.unipus-expired-banner-dismiss:hover {
+  color: var(--ds-text);
+  background: color-mix(in srgb, var(--ds-warning) 14%, transparent);
+}
+
+.unipus-expired-banner-dismiss:focus-visible {
+  outline: 2px solid var(--ds-warning);
+  outline-offset: 1px;
+}
+
+/* 登录 / 退出对话框 */
+.unipus-login-dialog,
+.unipus-logout-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.unipus-login-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.unipus-login-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--ds-text);
+  font-size: var(--ds-text-base);
+  font-weight: var(--ds-weight-medium);
+  line-height: var(--ds-leading-normal);
+}
+
+.unipus-login-step > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--ds-accent);
+}
+
+.unipus-login-note {
+  color: var(--ds-text-muted);
+  font-size: var(--ds-text-xs);
+  line-height: var(--ds-leading-normal);
+}
+
+.unipus-login-hint,
+.unipus-login-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: var(--ds-radius-md);
+  font-size: var(--ds-text-xs);
+  line-height: var(--ds-leading-normal);
+}
+
+.unipus-login-hint {
+  border: 1px solid var(--ds-border);
+  background: var(--ds-surface-muted);
+  color: var(--ds-text-secondary);
+}
+
+.unipus-login-error {
+  border: 1px solid var(--ds-danger-border);
+  background: var(--ds-danger-soft);
+  color: var(--ds-danger);
+}
+
+.unipus-login-hint > svg,
+.unipus-login-error > svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.unipus-login-waiting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-surface-muted);
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-xs);
+  line-height: var(--ds-leading-normal);
+}
+
+.unipus-login-waiting-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ds-accent);
+  animation: unipus-login-pulse 1.8s var(--ds-ease-standard) infinite;
+}
+
+@keyframes unipus-login-pulse {
+  0%,
+  100% {
+    opacity: 0.32;
+    transform: scale(0.84);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.unipus-logout-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-surface-muted);
+  color: var(--ds-text);
+  font-size: var(--ds-text-sm);
+  cursor: pointer;
+}
+
+.unipus-logout-hint {
+  color: var(--ds-text-muted);
+  font-size: var(--ds-text-xs);
+  line-height: var(--ds-leading-normal);
+}
+
+.unipus-card {
+  margin-top: 0;
+}
+
+.unipus-settings-warnings {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--ds-warning-border);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-warning-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.unipus-settings-warnings > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-xs);
+  line-height: var(--ds-leading-normal);
+}
+
+.unipus-settings-warnings > li > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--ds-warning);
+}
+
+/* 开关：沿用设置页最终形态（蓝轨白圆点）。 */
+.unipus-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  cursor: pointer;
+  user-select: none;
+}
+
+.unipus-switch > input {
+  position: absolute;
+  margin: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.unipus-switch-track {
+  position: relative;
+  box-sizing: border-box;
+  width: 38px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ds-border-strong);
+  transition: background-color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.unipus-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  transition: transform var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.unipus-switch > input:checked + .unipus-switch-track {
+  background: var(--ds-accent-solid);
+}
+
+.unipus-switch > input:checked + .unipus-switch-track .unipus-switch-thumb {
+  transform: translateX(16px);
+}
+
+.unipus-switch > input:focus-visible + .unipus-switch-track {
+  box-shadow: var(--ds-focus-ring);
+}
+
+.unipus-switch > input:disabled + .unipus-switch-track {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.unipus-switch-label {
+  min-width: 36px;
+  color: var(--ds-text-muted);
+  font-size: var(--ds-text-xs);
+}
+
+/* 章节展开提示 */
+.unipus-chapter-hint-body {
+  gap: 8px;
+  padding: 10px 12px 12px 34px;
+}
+
+.unipus-chapter-hint-text {
+  margin: 0;
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-xs);
+  line-height: var(--ds-leading-normal);
+}
+
+.unipus-chapter-hint-action {
+  align-self: flex-start;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--ds-accent-border);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent);
+  font-family: var(--ds-font-ui);
+  font-size: var(--ds-text-xs);
+  font-weight: var(--ds-weight-semibold);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition:
+    background-color var(--ds-duration-fast) var(--ds-ease-standard),
+    border-color var(--ds-duration-fast) var(--ds-ease-standard),
+    color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.unipus-chapter-hint-action:hover {
+  border-color: var(--ds-accent);
+  background: color-mix(in srgb, var(--ds-accent) 16%, transparent);
+}
+
+.unipus-chapter-hint-action:focus-visible {
+  outline: 0;
+  box-shadow: var(--ds-focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unipus-login-waiting-dot {
+    animation: none;
+  }
+
+  .unipus-switch-track,
+  .unipus-switch-thumb {
+    transition: none;
+  }
+}

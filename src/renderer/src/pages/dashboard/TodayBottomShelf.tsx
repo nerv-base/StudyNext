@@ -38,10 +38,11 @@ import { TodayRhythmCard } from '../../components/TodayRhythmCard'
 import { TodayActivitiesCard, type CourseActivityItem } from '../../components/TodayActivitiesCard'
 import { SourcePill } from '../../components/SourceBadges'
 import cardStyles from '../../components/notebook/NotebookCards.module.css'
+import examStyles from '../../components/JwxtShared.module.css'
 import { useCourseDisplayTools } from './course-display'
 import { platformTone } from './OpalHeroArtwork'
 
-const cardCx = createModuleCx(cardStyles)
+const cardCx = createModuleCx(cardStyles, examStyles)
 
 interface TodayBottomShelfProps {
   courses: Course[]
@@ -306,17 +307,19 @@ export function TodayBottomShelf({
                   <span className="today-exam-copy">
                     <span className="today-exam-title-row">
                       <span className="today-exam-title">{exam.title}</span>
-                      <SourcePill source={exam.source} />
+                      <SourcePill source={exam.source} variant="exam" />
                     </span>
                     <span className="today-exam-meta">
                       {exam.courseName || '课程未标注'}
                       {exam.startAt ? ` · ${formatDateTime(exam.startAt)}` : ''}
                     </span>
                     {exam.location || exam.seatNumber ? (
-                      <span className="today-exam-venue">
+                      <span className={cardCx('today-exam-venue')}>
                         {[exam.campus, exam.location].filter(Boolean).join(' ')}
                         {exam.seatNumber ? (
-                          <span className="today-exam-seat">座位 {exam.seatNumber}</span>
+                          <span className={cardCx('today-exam-seat')} data-testid="today-exam-seat">
+                            座位 {exam.seatNumber}
+                          </span>
                         ) : null}
                       </span>
                     ) : null}

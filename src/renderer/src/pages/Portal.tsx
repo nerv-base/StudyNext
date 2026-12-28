@@ -36,6 +36,12 @@ import { errorMessage, formatBytes } from '../lib/format'
 import { getStudyNextApi } from '@renderer/api/client'
 import portalStyles from './Portal.module.css'
 const portalCx = createModuleCx(portalStyles)
+const pillProps = (tone: 'loading' | 'danger' | 'ok' | 'idle' | 'platform') => ({
+  className: portalCx('omnibox-pill', tone),
+  'data-testid': 'omnibox-pill',
+  'data-tone': tone
+})
+const platformSwitchClass = portalCx('studio-portal-platform-switch')
 
 interface PortalProps {
   entries: OfficialEntry[]
@@ -407,12 +413,10 @@ export function Portal({
         </div>
 
         {unipusConnected ? (
-          <div className="studio-portal-platform-switch" role="group" aria-label="平台快速切换">
+          <div className={platformSwitchClass} role="group" aria-label="平台快速切换">
             <button
               type="button"
-              className={
-                isUnipus ? 'studio-portal-platform-item' : 'studio-portal-platform-item active'
-              }
+              className={portalCx('studio-portal-platform-item', !isUnipus && 'active')}
               onClick={() => void runAction(() => api.portal.open('entry-home'))}
               disabled={busy}
               title="切换到学习通官方页面"
@@ -421,9 +425,7 @@ export function Portal({
             </button>
             <button
               type="button"
-              className={
-                isUnipus ? 'studio-portal-platform-item active' : 'studio-portal-platform-item'
-              }
+              className={portalCx('studio-portal-platform-item', isUnipus && 'active')}
               onClick={() => void runAction(() => api.portal.open('entry-unipus-home'))}
               disabled={busy}
               title="切换到 U校园官方页面"
@@ -451,17 +453,15 @@ export function Portal({
           {state.title && cleanUrl ? <span className="omnibox-sep">·</span> : null}
           <span className="omnibox-url">{cleanUrl || `正在准备${platformLabel}官方页面…`}</span>
           {isLoading ? (
-            <span className="omnibox-pill loading">加载中</span>
+            <span {...pillProps('loading')}>加载中</span>
           ) : state.state === 'blocked' ? (
-            <span className="omnibox-pill danger">已拦截</span>
+            <span {...pillProps('danger')}>已拦截</span>
           ) : state.state === 'error' ? (
-            <span className="omnibox-pill danger">加载失败</span>
+            <span {...pillProps('danger')}>加载失败</span>
           ) : loginLabel ? (
-            <span className={loginLabel === '已登录' ? 'omnibox-pill ok' : 'omnibox-pill'}>
-              {loginLabel}
-            </span>
+            <span {...pillProps(loginLabel === '已登录' ? 'ok' : 'idle')}>{loginLabel}</span>
           ) : null}
-          <span className="omnibox-pill platform" title="当前内嵌视图运行的隔离分区">
+          <span {...pillProps('platform')} title="当前内嵌视图运行的隔离分区">
             {isUnipus ? UNIPUS_PORTAL_PARTITION : (security?.partition ?? '隔离会话')}
           </span>
         </div>
@@ -798,7 +798,7 @@ export function Portal({
             </div>
             <div className="studio-portal-drawer-actions">
               {isUnipus ? (
-                <span className="studio-portal-drawer-note">
+                <span className={portalCx('studio-portal-drawer-note')}>
                   U校园 会话请在「设置 → U校园 AI 版」中退出或清理。
                 </span>
               ) : confirmClear ? (

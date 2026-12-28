@@ -1,6 +1,10 @@
 import { useMemo, useState, type JSX } from 'react'
 import { ChevronDown, ChevronUp, Sparkles } from 'lucide-react'
 import type { JwxtAcademicProgressItem } from '@shared/types'
+import { createModuleCx } from '../lib/css-modules'
+import jwxtStyles from './JwxtShared.module.css'
+
+const cx = createModuleCx(jwxtStyles)
 
 export interface JwxtAcademicProgressStripProps {
   items: readonly JwxtAcademicProgressItem[]
@@ -43,24 +47,24 @@ export function JwxtAcademicProgressStrip({
 
   return (
     <section
-      className="jwxt-progress-strip"
+      className={cx('jwxt-progress-strip')}
       data-testid="jwxt-academic-progress"
       aria-label="培养方案学分进度"
     >
-      <div className="jwxt-progress-head">
-        <div className="jwxt-progress-head-main">
-          <span className="jwxt-progress-icon" aria-hidden="true">
+      <div className={cx('jwxt-progress-head')}>
+        <div className={cx('jwxt-progress-head-main')}>
+          <span className={cx('jwxt-progress-icon')} aria-hidden="true">
             <Sparkles size={14} />
           </span>
           <div>
-            <h2 className="jwxt-progress-title">培养方案学分进度</h2>
-            <p className="jwxt-progress-headline">
+            <h2 className={cx('jwxt-progress-title')}>培养方案学分进度</h2>
+            <p className={cx('jwxt-progress-headline')}>
               <strong>
                 {round1(totals.earned)} / {round1(totals.required)}
               </strong>{' '}
               学分
               {totals.inProgress > 0 ? (
-                <span className="jwxt-progress-inprogress-text">
+                <span className={cx('jwxt-progress-inprogress-text')}>
                   {' '}
                   · 在修 {round1(totals.inProgress)}
                 </span>
@@ -70,7 +74,7 @@ export function JwxtAcademicProgressStrip({
         </div>
         <button
           type="button"
-          className="jwxt-progress-toggle"
+          className={cx('jwxt-progress-toggle')}
           aria-expanded={expanded}
           onClick={() => setExpanded((open) => !open)}
         >
@@ -84,26 +88,26 @@ export function JwxtAcademicProgressStrip({
       </div>
 
       <div
-        className="jwxt-progress-track"
+        className={cx('jwxt-progress-track')}
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={totals.required > 0 ? Math.round(totals.required) : 100}
         aria-valuenow={Math.round(totals.earned)}
         aria-label="已获学分占比"
       >
-        <span className="jwxt-progress-earned" style={{ width: `${earnedRatio * 100}%` }} />
+        <span className={cx('jwxt-progress-earned')} style={{ width: `${earnedRatio * 100}%` }} />
         <span
-          className="jwxt-progress-inprogress"
+          className={cx('jwxt-progress-inprogress')}
           style={{ left: `${earnedRatio * 100}%`, width: `${inProgressRatio * 100}%` }}
         />
       </div>
 
       {expanded ? (
-        <div className="jwxt-progress-cats">
+        <div className={cx('jwxt-progress-cats')}>
           {categories.map((item) => (
-            <span className="jwxt-progress-cat" key={item.id}>
-              <span className="jwxt-progress-cat-name">{item.category}</span>
-              <span className="jwxt-progress-cat-value">
+            <span className={cx('jwxt-progress-cat')} key={item.id}>
+              <span className={cx('jwxt-progress-cat-name')}>{item.category}</span>
+              <span className={cx('jwxt-progress-cat-value')}>
                 {round1(item.earnedCredits)}/{round1(item.requiredCredits)}
               </span>
             </span>

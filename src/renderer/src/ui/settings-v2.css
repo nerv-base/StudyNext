@@ -10,8 +10,7 @@
       34×34 圆角图标徽章 + 平台名 + 一行副标题 + 右侧状态胶囊。
    2. 未连接态减负 —— 不再铺满 `—` 与 `0 / 0` 的大统计表，只留一行状态说明
       与紧凑操作行；已连接时改用横向摘要芯片条 `.st-conn-metrics`。
-   3. 开关统一 —— `.unipus-switch` 重构为与 `.switch` 完全一致的苹果式蓝轨白圆点。
-   4. 渐进折叠 —— `.st-conn-advanced`（跨校认证 / SSO / WebVPN）与
+   3. 渐进折叠 —— `.st-conn-advanced`（跨校认证 / SSO / WebVPN）与
       `.st-security-disclosure`（沙箱与会话安全详情）默认收起。
    5. `.st-subpanel` —— 「同步、SSO 与本机协作」跨平台通用子面板。
    ========================================================================== */
@@ -445,89 +444,9 @@ html[data-theme='dark'] .ds-settings-page {
   flex-wrap: wrap;
 }
 
-/* ── 6. 开关统一：`.unipus-switch` 对齐 `.switch` 的苹果式蓝轨白圆点 ── */
-
-.ds-settings-page .unipus-switch {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex: 0 0 auto;
-  cursor: pointer;
-  user-select: none;
-}
-
-.ds-settings-page .unipus-switch > input {
-  position: absolute;
-  margin: 0;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.ds-settings-page .unipus-switch-track {
-  position: relative;
-  box-sizing: border-box;
-  width: 38px;
-  height: 22px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: var(--ds-border-strong);
-  transition: background-color var(--ds-duration-fast) var(--ds-ease-standard);
-}
-
-.ds-settings-page .unipus-switch-thumb {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-  transition: transform var(--ds-duration-fast) var(--ds-ease-standard);
-}
-
-.ds-settings-page .unipus-switch > input:checked + .unipus-switch-track {
-  background: var(--ds-accent-solid);
-}
-
-.ds-settings-page .unipus-switch > input:checked + .unipus-switch-track .unipus-switch-thumb {
-  transform: translateX(16px);
-}
-
-.ds-settings-page .unipus-switch > input:focus-visible + .unipus-switch-track {
-  box-shadow: var(--ds-focus-ring);
-}
-
-.ds-settings-page .unipus-switch > input:disabled + .unipus-switch-track {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.ds-settings-page .unipus-switch-label {
-  min-width: 36px;
-  color: var(--ds-text-muted);
-  font-size: var(--ds-text-xs);
-}
-
-/* ── 7. 教务六模块 3×2 均衡矩阵 ────────────────────────────────────── */
-
-.ds-settings-page .jwxt-module-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-
 /* ── 8. 窄屏（≤ 900px）适配 ────────────────────────────────────────── */
 
 @media (max-width: 900px) {
-  .ds-settings-page .jwxt-module-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .ds-settings-page .st-security-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -538,10 +457,6 @@ html[data-theme='dark'] .ds-settings-page {
 }
 
 @media (max-width: 640px) {
-  .ds-settings-page .jwxt-module-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .ds-settings-page .st-conn-head {
     flex-wrap: wrap;
   }
@@ -556,9 +471,7 @@ html[data-theme='dark'] .ds-settings-page {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ds-settings-page .st-conn-advanced-chevron,
-  .ds-settings-page .unipus-switch-track,
-  .ds-settings-page .unipus-switch-thumb {
+  .ds-settings-page .st-conn-advanced-chevron {
     transition: none;
   }
 }
@@ -704,64 +617,6 @@ html[data-theme='dark'] {
   color: var(--ds-text-muted);
   font-size: var(--ds-text-xs);
   line-height: var(--ds-leading-normal);
-}
-
-/* ── 10. 教务卡片：输入框对齐、辅助工具栏与状态提示条 ─────────────────── */
-
-/* 输入框与「保存地址」/「添加域名」按钮同高对齐（存量样式用了 --ds-control-md）。 */
-.ds-settings-page .jwxt-url-input,
-.ds-settings-page .jwxt-domain-input {
-  height: var(--ds-control-sm);
-  font-size: var(--ds-text-xs);
-}
-
-.ds-settings-page .jwxt-tools-bar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 7px;
-  padding-top: 8px;
-  border-top: 1px dashed var(--ds-border-subtle);
-}
-
-.ds-settings-page .jwxt-tools-label {
-  margin-right: 2px;
-  color: var(--ds-text-faint);
-  font-size: var(--ds-text-xs);
-  white-space: nowrap;
-}
-
-.ds-settings-page .jwxt-status-bar {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  padding: 7px 10px;
-  border: 1px solid var(--ds-border-subtle);
-  border-radius: var(--ds-radius-md);
-  background: var(--ds-surface-muted);
-  color: var(--ds-text-secondary);
-  font-size: var(--ds-text-xs);
-  line-height: var(--ds-leading-snug);
-}
-
-.ds-settings-page .jwxt-status-bar .jwxt-status-text {
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.ds-settings-page .jwxt-status-bar .st-status-time {
-  flex: 0 0 auto;
-  color: var(--ds-text-faint);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.ds-settings-page .jwxt-status-bar.is-warn {
-  border-color: var(--ds-warning-border);
-  background: var(--ds-warning-soft);
-  color: var(--ds-warning);
 }
 
 /* ── 11. 第三方学习平台统一入口：区域头部 + 2 列平台网格 ─────────────────── */
@@ -927,31 +782,4 @@ html[data-theme='dark'] {
   gap: 8px;
   color: var(--ds-text);
   font-size: var(--ds-text-sm);
-}
-
-/* 扩展来源胶囊：全应用共用，仅覆盖 5 个扩展平台，不动 unipus / jwxt。 */
-.source-pill.yuketang {
-  border-color: var(--st-ykt-l);
-  background: var(--st-ykt-s);
-  color: var(--st-ykt);
-}
-.source-pill.canvas {
-  border-color: var(--st-cvs-l);
-  background: var(--st-cvs-s);
-  color: var(--st-cvs);
-}
-.source-pill.mooc {
-  border-color: var(--st-moc-l);
-  background: var(--st-moc-s);
-  color: var(--st-moc);
-}
-.source-pill.zhihuishu {
-  border-color: var(--st-zhs-l);
-  background: var(--st-zhs-s);
-  color: var(--st-zhs);
-}
-.source-pill.ics_subscription {
-  border-color: var(--st-ics-l);
-  background: var(--st-ics-s);
-  color: var(--st-ics);
 }

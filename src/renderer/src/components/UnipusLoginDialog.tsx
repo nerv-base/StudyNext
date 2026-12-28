@@ -1,6 +1,10 @@
 import type { JSX } from 'react'
 import { AlertTriangle, CheckCircle2, ExternalLink, RefreshCw, ShieldCheck } from 'lucide-react'
 import { Modal } from './Modal'
+import { createModuleCx } from '../lib/css-modules'
+import unipusStyles from './Unipus.module.css'
+
+const cx = createModuleCx(unipusStyles)
 
 interface UnipusLoginDialogProps {
   busy: boolean
@@ -50,34 +54,34 @@ export function UnipusLoginDialog({
         </>
       }
     >
-      <div className="unipus-login-dialog">
-        <div className="unipus-login-steps">
-          <span className="unipus-login-step">
+      <div className={cx('unipus-login-dialog')}>
+        <div className={cx('unipus-login-steps')}>
+          <span className={cx('unipus-login-step')}>
             <ShieldCheck size={13} aria-hidden="true" />
             {GUIDANCE}
           </span>
-          <span className="unipus-login-note">
+          <span className={cx('unipus-login-note')}>
             登录全程在 U校园 官方页面完成（含极验/短信验证码）。StudyNext 只在隔离的 Chromium
             分区内保留会话，不会读取或保存你的账号密码。
           </span>
         </div>
 
         {opening ? (
-          <div className="unipus-login-hint" role="status">
+          <div className={cx('unipus-login-hint')} role="status">
             <RefreshCw size={13} className="spin" aria-hidden="true" />
             <span>正在打开 U校园 官方登录窗口…</span>
           </div>
         ) : null}
 
         {waiting ? (
-          <div className="unipus-login-waiting" role="status" aria-live="polite">
-            <span className="unipus-login-waiting-dot" aria-hidden="true" />
+          <div className={cx('unipus-login-waiting')} role="status" aria-live="polite">
+            <span className={cx('unipus-login-waiting-dot')} aria-hidden="true" />
             <span>正在等待官方登录完成，成功后将自动连接…</span>
           </div>
         ) : null}
 
         {error ? (
-          <div className="unipus-login-error" role="alert">
+          <div className={cx('unipus-login-error')} role="alert">
             <AlertTriangle size={14} aria-hidden="true" />
             <span>{error}</span>
           </div>

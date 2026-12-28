@@ -1,0 +1,152 @@
+/* 来源胶囊（学习通 / U校园 / 教务 / 扩展平台）与行内来源筛选。 */
+
+.source-pill {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  height: 16px;
+  padding: 0 6px;
+  margin-left: 6px;
+  border-radius: var(--ds-radius-pill);
+  border: 1px solid var(--ds-accent-border);
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent);
+  font-size: 10px;
+  font-weight: var(--ds-weight-semibold);
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.source-pill.jwxt {
+  border-color: var(--ds-accent-border);
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent);
+}
+
+:global(html[data-theme='dark']) .source-pill.jwxt {
+  background: var(--ds-info-soft);
+  border-color: var(--ds-info-border);
+  color: var(--ds-info);
+}
+
+/* 扩展平台来源胶囊：仅覆盖 5 个扩展平台，沿用设置页定义的平台色 token。 */
+.source-pill.yuketang {
+  border-color: var(--st-ykt-l);
+  background: var(--st-ykt-s);
+  color: var(--st-ykt);
+}
+
+.source-pill.canvas {
+  border-color: var(--st-cvs-l);
+  background: var(--st-cvs-s);
+  color: var(--st-cvs);
+}
+
+.source-pill.mooc {
+  border-color: var(--st-moc-l);
+  background: var(--st-moc-s);
+  color: var(--st-moc);
+}
+
+.source-pill.zhihuishu {
+  border-color: var(--st-zhs-l);
+  background: var(--st-zhs-s);
+  color: var(--st-zhs);
+}
+
+.source-pill.ics_subscription {
+  border-color: var(--st-ics-l);
+  background: var(--st-ics-s);
+  color: var(--st-ics);
+}
+
+/* 上下文尺寸：无层 CSS Modules 需显式编码最终生效的级联结果。 */
+.source-pill-hero {
+  height: 18px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+.source-pill-rail {
+  margin-left: 0;
+  height: 17px;
+  padding: 0 6px;
+  font-size: 12px;
+}
+
+.source-pill-gallery {
+  margin-left: 0;
+  height: 18px;
+  padding: 0 7px;
+  font-size: 12px;
+}
+
+.source-pill-exam {
+  flex: 0 0 auto;
+  margin-left: 0;
+}
+
+.source-pill-notice {
+  flex: 0 0 auto;
+}
+
+/* 行内来源筛选 */
+.source-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: var(--ds-control-md);
+  padding: 3px;
+  border-radius: 8px;
+  border: 1px solid var(--ds-border);
+  background: var(--ds-surface-muted);
+  flex-shrink: 0;
+}
+
+.source-filter-rail {
+  margin-top: 0;
+  align-self: stretch;
+}
+
+.source-filter-item {
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--ds-radius-xs);
+  background: transparent;
+  color: var(--ds-text-muted);
+  font-family: var(--ds-font-ui);
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--ds-duration-fast) var(--ds-ease-standard),
+    color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.source-filter-item:hover:not(.active) {
+  color: var(--ds-text);
+  background: var(--ds-surface-hover);
+}
+
+.source-filter-item.active {
+  background: var(--ds-surface);
+  color: var(--ds-text);
+  font-weight: var(--ds-weight-semibold);
+  box-shadow:
+    inset 0 0 0 1px var(--ds-accent-border),
+    var(--ds-shadow-xs);
+}
+
+.source-filter-item.active:hover {
+  background: var(--ds-surface);
+  color: var(--ds-accent);
+}
+
+.source-filter-item:focus-visible {
+  outline: 0;
+  box-shadow: var(--ds-focus-ring);
+}

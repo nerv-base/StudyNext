@@ -27,7 +27,12 @@ import type {
 } from '@shared/types'
 import { JWXT_ADAPTER_CATALOG, isJwxtAutoSyncAdapterKind } from '@shared/jwxt-contract'
 import { formatOptionalDateTime } from '../../lib/format'
+import { createModuleCx } from '../../lib/css-modules'
 import type { WorkspaceCapabilities } from '../../lib/workspace-capabilities'
+import cardStyles from './JwxtConnectorCard.module.css'
+import unipusStyles from '../../components/Unipus.module.css'
+
+const cardCx = createModuleCx(cardStyles, unipusStyles)
 
 export interface JwxtConnectorActions {
   syncing: boolean
@@ -247,10 +252,10 @@ export function JwxtConnectorCard({
         </span>
       </div>
 
-      <div className="jwxt-url-row">
+      <div className={cardCx('jwxt-url-row')}>
         <input
           type="url"
-          className="input jwxt-url-input"
+          className={`input ${cardCx('jwxt-url-input')}`}
           aria-label="教务系统地址"
           placeholder="例如：https://jw.example.edu.cn/jwglxt（正方 / 强智 / 青果 / 树维 / 通用教务均可）"
           value={draft}
@@ -279,19 +284,21 @@ export function JwxtConnectorCard({
 
       <div className={configured ? 'st-conn-vendor-row' : 'st-conn-vendor-row is-solo'}>
         {configured ? (
-          <div className="jwxt-capability-pills">
-            <span className="jwxt-pill" title={adapter.summary}>
+          <div className={cardCx('jwxt-capability-pills')}>
+            <span className={cardCx('jwxt-pill')} title={adapter.summary}>
               {adapter.displayName}
             </span>
             {adapter.tier === 'experimental' ? (
-              <span className="jwxt-pill is-amber" title={adapter.summary}>
+              <span className={cardCx('jwxt-pill', 'is-amber')} title={adapter.summary}>
                 实验性适配
               </span>
             ) : null}
             {status?.isHttp ? (
-              <span className="jwxt-pill is-amber">校内 HTTP 连接（仅限本校主机）</span>
+              <span className={cardCx('jwxt-pill', 'is-amber')}>
+                校内 HTTP 连接（仅限本校主机）
+              </span>
             ) : null}
-            {hasLoginEntry ? <span className="jwxt-pill">已配置统一认证入口</span> : null}
+            {hasLoginEntry ? <span className={cardCx('jwxt-pill')}>已配置统一认证入口</span> : null}
           </div>
         ) : null}
         <label className="st-conn-vendor-picker">
@@ -339,16 +346,16 @@ export function JwxtConnectorCard({
           <ChevronDown size={14} className="st-conn-advanced-chevron" aria-hidden="true" />
         </summary>
         <div className="st-conn-advanced-body">
-          <div className="jwxt-login-entry">
+          <div className={cardCx('jwxt-login-entry')}>
             <div className="setting-label">统一认证 / 门户登录入口（可选）</div>
             <div className="setting-desc">
               如果学校无法直接登录教务、必须经过统一身份认证（CAS/SSO）或校内门户跳转，可填入登录入口地址（完整保留
               ?service=... 参数）。留空则直接打开教务登录页。
             </div>
-            <div className="jwxt-url-row">
+            <div className={cardCx('jwxt-url-row')}>
               <input
                 type="url"
-                className="input jwxt-url-input"
+                className={`input ${cardCx('jwxt-url-input')}`}
                 aria-label="统一认证或门户登录入口地址"
                 placeholder="例如：https://authserver.example.edu.cn/login?service=..."
                 value={loginEntryDraft}
@@ -368,16 +375,16 @@ export function JwxtConnectorCard({
             </div>
           </div>
 
-          <div className="jwxt-domains">
+          <div className={cardCx('jwxt-domains')}>
             <div className="setting-label">可信 SSO / WebVPN 域名</div>
             {trustedDomains.length > 0 ? (
-              <div className="jwxt-domain-chips">
+              <div className={cardCx('jwxt-domain-chips')}>
                 {trustedDomains.map((domain) => (
-                  <span className="jwxt-domain-chip" key={domain}>
+                  <span className={cardCx('jwxt-domain-chip')} key={domain}>
                     {domain}
                     <button
                       type="button"
-                      className="jwxt-domain-remove"
+                      className={cardCx('jwxt-domain-remove')}
                       aria-label={`移除信任域名 ${domain}`}
                       onClick={() => onRemoveTrustedDomain(domain)}
                       disabled={busy || !canWriteSettings}
@@ -394,10 +401,10 @@ export function JwxtConnectorCard({
                 }
               </div>
             )}
-            <div className="jwxt-domain-add">
+            <div className={cardCx('jwxt-domain-add')}>
               <input
                 type="text"
-                className="input jwxt-domain-input"
+                className={`input ${cardCx('jwxt-domain-input')}`}
                 aria-label="新增可信域名"
                 placeholder="例如：sso.example.edu.cn"
                 value={domainDraft}
@@ -497,8 +504,8 @@ export function JwxtConnectorCard({
         ) : null}
       </div>
 
-      <div className="jwxt-tools-bar">
-        <span className="jwxt-tools-label">辅助工具</span>
+      <div className={cardCx('jwxt-tools-bar')}>
+        <span className={cardCx('jwxt-tools-label')}>辅助工具</span>
         <button
           type="button"
           className="btn small"
@@ -520,22 +527,30 @@ export function JwxtConnectorCard({
 
       {configured && status ? (
         <>
-          <div className={`jwxt-status-bar${authState === 'expired' ? ' is-warn' : ''}`}>
-            <span className="jwxt-status-text">{status.message}</span>
-            <span className="st-status-time">
+          <div className={cardCx('jwxt-status-bar', authState === 'expired' && 'is-warn')}>
+            <span className={cardCx('jwxt-status-text')}>{status.message}</span>
+            <span className={cardCx('st-status-time')}>
               最近同步：{formatOptionalDateTime(status.lastSyncAt)}
             </span>
           </div>
-          <div className="jwxt-module-grid">
+          <div className={cardCx('jwxt-module-grid')}>
             {MODULE_ORDER.map((moduleName) => {
               const state: JwxtModuleState =
                 liveModuleStates[moduleName] ?? status.modules[moduleName]?.state ?? 'unread'
               return (
-                <span className={`jwxt-module-pill is-${state}`} key={moduleName}>
-                  <span className="jwxt-module-dot" aria-hidden="true" />
-                  <span className="jwxt-module-name">{MODULE_LABEL[moduleName]}</span>
-                  <span className="jwxt-module-count">{moduleCount[moduleName]}</span>
-                  <span className="jwxt-module-state">{MODULE_STATE_LABEL[state]}</span>
+                <span
+                  className={cardCx('jwxt-module-pill', `is-${state}`)}
+                  key={moduleName}
+                  data-testid="jwxt-module-pill"
+                >
+                  <span className={cardCx('jwxt-module-dot')} aria-hidden="true" />
+                  <span className={cardCx('jwxt-module-name')}>{MODULE_LABEL[moduleName]}</span>
+                  <span className={cardCx('jwxt-module-count')} data-testid="jwxt-module-count">
+                    {moduleCount[moduleName]}
+                  </span>
+                  <span className={cardCx('jwxt-module-state')} data-testid="jwxt-module-state">
+                    {MODULE_STATE_LABEL[state]}
+                  </span>
                 </span>
               )
             })}
@@ -544,7 +559,7 @@ export function JwxtConnectorCard({
       ) : null}
 
       {profile ? (
-        <div className="jwxt-profile-strip" aria-label="学籍概览">
+        <div className={cardCx('jwxt-profile-strip')} aria-label="学籍概览">
           <div>
             <span>姓名</span>
             <strong>{profile.studentName ?? '—'}</strong>
@@ -581,10 +596,10 @@ export function JwxtConnectorCard({
       ) : null}
 
       {jwxtCourses.length > 0 ? (
-        <div className="jwxt-links-panel">
+        <div className={cardCx('jwxt-links-panel')}>
           <button
             type="button"
-            className="jwxt-links-toggle"
+            className={cardCx('jwxt-links-toggle')}
             aria-expanded={linksOpen}
             onClick={() => setLinksOpen((open) => !open)}
           >
@@ -597,13 +612,13 @@ export function JwxtConnectorCard({
             )}
           </button>
           {linksOpen ? (
-            <div className="jwxt-links-list">
+            <div className={cardCx('jwxt-links-list')}>
               {jwxtCourses.map((course) => {
                 const link = linksByCourseKey.get(course.courseKey)
                 const value = linkSelectValue(link)
                 return (
-                  <div className="jwxt-link-row" key={course.courseKey}>
-                    <div className="jwxt-link-info">
+                  <div className={cardCx('jwxt-link-row')} key={course.courseKey}>
+                    <div className={cardCx('jwxt-link-info')}>
                       <strong>{course.name}</strong>
                       <span>
                         {[
@@ -614,10 +629,10 @@ export function JwxtConnectorCard({
                           .filter(Boolean)
                           .join(' · ')}
                       </span>
-                      <span className="jwxt-link-badge">{linkBadgeLabel(link)}</span>
+                      <span className={cardCx('jwxt-link-badge')}>{linkBadgeLabel(link)}</span>
                     </div>
                     <select
-                      className="select jwxt-link-select"
+                      className={`select ${cardCx('jwxt-link-select')}`}
                       aria-label={`课程匹配：${course.name}`}
                       value={value}
                       disabled={busy || !canWriteSettings}
@@ -655,7 +670,7 @@ export function JwxtConnectorCard({
             接口可只读读取离线缓存的教务成绩与培养方案；关闭时这些数据仅在你的界面内可见。
           </div>
         </div>
-        <label className="unipus-switch">
+        <label className={cardCx('unipus-switch')}>
           <input
             type="checkbox"
             checked={settings.jwxtAllowAgentAcademicRead === true}
@@ -665,10 +680,10 @@ export function JwxtConnectorCard({
             }
             aria-label="允许本机 Agent / MCP 读取教务成绩与学业进度"
           />
-          <span className="unipus-switch-track" aria-hidden="true">
-            <span className="unipus-switch-thumb" />
+          <span className={cardCx('unipus-switch-track')} aria-hidden="true">
+            <span className={cardCx('unipus-switch-thumb')} />
           </span>
-          <span className="unipus-switch-label">
+          <span className={cardCx('unipus-switch-label')}>
             {settings.jwxtAllowAgentAcademicRead === true ? '已开启' : '已关闭'}
           </span>
         </label>
@@ -681,7 +696,7 @@ export function JwxtConnectorCard({
             默认关闭。开启后「作业记录」中的教务官方成绩单会模糊显示分数、绩点与学分，直到你点击「显示分数」。
           </div>
         </div>
-        <label className="unipus-switch">
+        <label className={cardCx('unipus-switch')}>
           <input
             type="checkbox"
             checked={settings.jwxtHideGrades === true}
@@ -689,10 +704,10 @@ export function JwxtConnectorCard({
             onChange={(event) => onUpdateSettings({ jwxtHideGrades: event.target.checked })}
             aria-label="成绩与绩点隐私遮罩"
           />
-          <span className="unipus-switch-track" aria-hidden="true">
-            <span className="unipus-switch-thumb" />
+          <span className={cardCx('unipus-switch-track')} aria-hidden="true">
+            <span className={cardCx('unipus-switch-thumb')} />
           </span>
-          <span className="unipus-switch-label">
+          <span className={cardCx('unipus-switch-label')}>
             {settings.jwxtHideGrades === true ? '已开启' : '已关闭'}
           </span>
         </label>

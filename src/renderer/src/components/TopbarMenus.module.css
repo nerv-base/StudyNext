@@ -1,0 +1,63 @@
+/* 顶栏账号菜单：附加平台连接状态胶囊。 */
+
+.studio-popover-secondary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.studio-popover-secondary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 9px 0;
+}
+
+.studio-popover-secondary-name {
+  color: var(--ds-text);
+  font-size: 12px;
+  font-weight: var(--ds-weight-semibold);
+}
+
+.studio-popover-secondary-detail {
+  padding: 0 9px 2px;
+  color: var(--ds-text-faint);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-popover-status {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border-radius: var(--ds-radius-pill);
+  font-size: 10.5px;
+  font-weight: var(--ds-weight-semibold);
+  line-height: 1.4;
+}
+
+.studio-popover-status.ok {
+  background: var(--ds-success-soft);
+  border: 1px solid var(--ds-success-border);
+  color: var(--ds-success);
+}
+
+.studio-popover-status.warn {
+  background: var(--ds-warning-soft);
+  border: 1px solid var(--ds-warning-border);
+  color: var(--ds-warning);
+}
+
+.studio-popover-status.idle {
+  background: var(--ds-surface-muted);
+  border: 1px solid var(--ds-border);
+  color: var(--ds-text-secondary);
+}
+
+.studio-popover-secondary-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}

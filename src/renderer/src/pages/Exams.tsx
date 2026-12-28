@@ -13,6 +13,10 @@ import { useMinuteClock } from '../hooks/useMinuteClock'
 import { formatDateTime, formatOptionalDateTime, formatTime, type DdlBurnDown } from '../lib/format'
 import { Button, DdlBurnLine } from '../ui/primitives'
 import { SourcePill } from '../components/SourceBadges'
+import { createModuleCx } from '../lib/css-modules'
+import examStyles from '../components/JwxtShared.module.css'
+
+const examCx = createModuleCx(examStyles)
 
 interface ExamsProps {
   exams: Exam[]
@@ -448,7 +452,12 @@ export function Exams({
                     <div>
                       <dt>座位号</dt>
                       <dd>
-                        <span className="exam-seat-badge">{exam.seatNumber} 号</span>
+                        <span
+                          className={examCx('exam-seat-badge')}
+                          data-testid="jwxt-exam-seat-badge"
+                        >
+                          {exam.seatNumber} 号
+                        </span>
                       </dd>
                     </div>
                   ) : null}

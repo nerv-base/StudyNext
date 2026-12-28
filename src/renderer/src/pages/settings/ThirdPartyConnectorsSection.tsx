@@ -16,6 +16,9 @@ import {
   type ExternalConnectorId
 } from '@shared/platform-connector'
 import { formatOptionalDateTime } from '../../lib/format'
+import { createModuleCx } from '../../lib/css-modules'
+import sectionStyles from './ThirdPartyConnectorsSection.module.css'
+import unipusStyles from '../../components/Unipus.module.css'
 import {
   EXTERNAL_PLATFORM_META,
   ExternalConnectorCard,
@@ -24,6 +27,8 @@ import {
   isExternalActive
 } from './ExternalConnectorsList'
 import type { ExternalConnectorsActions } from '../../hooks/useExternalConnectors'
+
+const sectionCx = createModuleCx(sectionStyles, unipusStyles)
 
 /** 设置页「第三方学习平台接入」暴露的 U校园 操作集合（由 App 注入）。 */
 export interface SettingsUnipusActions {
@@ -117,12 +122,12 @@ export function ThirdPartyConnectorsSection({
 
   return (
     <div
-      className="third-party-connectors"
+      className={sectionCx('third-party-connectors')}
       id="settings-unipus"
       tabIndex={-1}
       aria-labelledby="third-party-connectors-title"
     >
-      <div className="third-party-connectors-head st-tp-head">
+      <div className={`${sectionCx('third-party-connectors-head')} st-tp-head`}>
         <div className="st-tp-head-main">
           <h3 id="third-party-connectors-title">第三方学习平台接入（可选）</h3>
           <p>
@@ -221,7 +226,7 @@ export function ThirdPartyConnectorsSection({
             ) : null}
 
             {unipus.warnings.length > 0 ? (
-              <ul className="unipus-settings-warnings">
+              <ul className={sectionCx('unipus-settings-warnings')}>
                 {unipus.warnings.slice(0, 4).map((warning) => (
                   <li key={warning}>
                     <TriangleAlert size={12} aria-hidden="true" />
@@ -312,7 +317,7 @@ export function ThirdPartyConnectorsSection({
                   默认关闭：U校园登录凭证有效期较短，推荐需要更新数据时手动同步；开启后仅在会话有效期间按上方刷新频率自动同步，过期后立即停止。
                 </div>
               </div>
-              <label className="unipus-switch">
+              <label className={sectionCx('unipus-switch')}>
                 <input
                   type="checkbox"
                   checked={settings.unipusAutoSyncEnabled}
@@ -322,10 +327,10 @@ export function ThirdPartyConnectorsSection({
                   }
                   aria-label="后台自动同步 U校园"
                 />
-                <span className="unipus-switch-track" aria-hidden="true">
-                  <span className="unipus-switch-thumb" />
+                <span className={sectionCx('unipus-switch-track')} aria-hidden="true">
+                  <span className={sectionCx('unipus-switch-thumb')} />
                 </span>
-                <span className="unipus-switch-label">
+                <span className={sectionCx('unipus-switch-label')}>
                   {settings.unipusAutoSyncEnabled ? '已开启' : '已关闭'}
                 </span>
               </label>

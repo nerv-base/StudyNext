@@ -269,7 +269,7 @@ async function expectMaskedProfile(page: Page): Promise<void> {
 async function expectExamSeat(page: Page): Promise<void> {
   await ui(page).openTasksTab(/^考试安排/)
   await expect(page.getByText('东校区 · A101', { exact: true })).toBeVisible()
-  await expect(page.locator('.exam-seat-badge')).toHaveText('8 号')
+  await expect(page.getByTestId('jwxt-exam-seat-badge')).toHaveText('8 号')
 }
 
 test('未配置教务时不显示教务数据，且顶栏只有三个主入口', async () => {
@@ -281,15 +281,15 @@ test('未配置教务时不显示教务数据，且顶栏只有三个主入口',
     const view = ui(page)
     await expect(view.nav).toHaveCount(3)
     await expect(view.nav).toHaveText(['今天', '课程', '作业'])
-    await expect(page.locator('.source-pill.jwxt')).toHaveCount(0)
+    await expect(page.locator('[data-testid="source-pill"][data-source="jwxt"]')).toHaveCount(0)
 
     await view.openCourses()
     await view.openCourseGallery()
     await expect(view.progress).toHaveCount(0)
-    await expect(page.locator('.source-pill.jwxt')).toHaveCount(0)
+    await expect(page.locator('[data-testid="source-pill"][data-source="jwxt"]')).toHaveCount(0)
     await view.openTasksTab('成绩与批语')
     await expect(view.grades).toHaveCount(0)
-    await expect(page.locator('.source-pill.jwxt')).toHaveCount(0)
+    await expect(page.locator('[data-testid="source-pill"][data-source="jwxt"]')).toHaveCount(0)
 
     await view.openSettings()
     await expect(view.card.getByText('未配置', { exact: true })).toBeVisible()
@@ -369,17 +369,24 @@ test('正方教务六模块只读同步、离线重启、隐私授权与退出�
       await expect(addressInput).toHaveValue(baseUrl)
       await expect(view.card.getByText('正方新教务（自动 6 模块）')).toBeVisible()
       await expect(view.card.getByText('校内 HTTP 连接（仅限本校主机）')).toBeVisible()
-      const modules = view.card.locator('.jwxt-module-pill')
-      await expect(modules.locator('.jwxt-module-state')).toHaveText(
+      const modules = view.card.locator('[data-testid="jwxt-module-pill"]')
+      await expect(modules.locator('[data-testid="jwxt-module-state"]')).toHaveText(
         Array<string>(6).fill('未读取')
       )
       expect(requests).toEqual([])
 
       await view.card.getByRole('button', { name: '手动同步教务', exact: true }).click()
-      await expect(modules.locator('.jwxt-module-state')).toHaveText(
+      await expect(modules.locator('[data-testid="jwxt-module-state"]')).toHaveText(
         Array<string>(6).fill('已读取')
       )
-      await expect(modules.locator('.jwxt-module-count')).toHaveText(['2', '2', '1', '2', '1', '1'])
+      await expect(modules.locator('[data-testid="jwxt-module-count"]')).toHaveText([
+        '2',
+        '2',
+        '1',
+        '2',
+        '1',
+        '1'
+      ])
       await expectMaskedProfile(page)
       expect(requests).toEqual([...responses.keys()])
       expect((await bootstrap()).jwxt?.adjustments).toEqual([
@@ -407,7 +414,9 @@ test('正方教务六模块只读同步、离线重启、隐私授权与退出�
       await mathRow.click()
       await expect(page.locator('.course-hero-credit')).toHaveText('4 学分')
       await expectMergedSchedule()
-      await expect(peRow.locator('.source-pill.jwxt')).toHaveText('教务')
+      await expect(peRow.locator('[data-testid="source-pill"][data-source="jwxt"]')).toHaveText(
+        '教务'
+      )
 
       const filter = view.courseRail.getByRole('group', { name: '按来源筛选' })
       await filter.getByRole('button', { name: '教务', exact: true }).click()
@@ -420,10 +429,12 @@ test('正方教务六模块只读同步、离线重启、隐私授权与退出�
     await test.step('官方考试、成绩及悬停时的成绩隐私遮罩', async () => {
       await expectExamSeat(page)
       await view.openTasksTab('成绩与批语')
-      const gpa = view.grades.locator('.jwxt-gpa-kpi').filter({ hasText: '加权平均绩点' })
-      await expect(gpa.locator('.jwxt-sensitive-value')).toHaveText('4.20')
+      const gpa = view.grades
+        .locator('[data-testid="jwxt-gpa-kpi"]')
+        .filter({ hasText: '加权平均绩点' })
+      await expect(gpa.locator('[data-testid="jwxt-sensitive-value"]')).toHaveText('4.20')
       // A 4.20 term GPA should fill 84% of the 5-point bar, not saturate a 4-point bar.
-      await expect(view.grades.locator('.jwxt-gpa-bar-fill')).toHaveAttribute(
+      await expect(view.grades.locator('[data-testid="jwxt-gpa-bar-fill"]')).toHaveAttribute(
         'style',
         'width: 84%;'
       )
@@ -448,7 +459,9 @@ test('正方教务六模块只读同步、离线重启、隐私授权与退出�
     await test.step('教务通知与学习通通知可分开筛选', async () => {
       await view.openNotices()
       const notice = page.locator('[data-testid="notice-row"]').filter({ hasText: jwxtNotice })
-      await expect(notice.locator('.source-pill.jwxt')).toHaveText('教务')
+      await expect(notice.locator('[data-testid="source-pill"][data-source="jwxt"]')).toHaveText(
+        '教务'
+      )
       await expect(page.getByText(cxNotice, { exact: true })).toBeVisible()
       await page
         .getByRole('group', { name: '按来源筛选' })
@@ -471,7 +484,9 @@ test('正方教务六模块只读同步、离线重启、隐私授权与退出�
       await view.openCourses()
       const mathRows = view.courseRows(math)
       await expect(mathRows).toHaveCount(2)
-      await expect(mathRows.locator('.source-pill.jwxt')).toHaveText('教务')
+      await expect(mathRows.locator('[data-testid="source-pill"][data-source="jwxt"]')).toHaveText(
+        '教务'
+      )
       await expectChaoxingSchedule(originalSchedule)
 
       const reopenedLink = await openCalibration()
@@ -561,7 +576,7 @@ test('正方教务六模块只读同步、离线重启、隐私授权与退出�
       await view.openTasksTab('成绩与批语')
       await expect(view.grades).toHaveCount(0)
       await view.openTasksTab(/^考试安排/)
-      await expect(page.locator('.exam-seat-badge')).toHaveCount(0)
+      await expect(page.getByTestId('jwxt-exam-seat-badge')).toHaveCount(0)
       await expectNoRendererErrors(page)
     })
   } finally {

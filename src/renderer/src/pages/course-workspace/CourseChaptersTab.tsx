@@ -24,8 +24,13 @@ import {
   unipusChapterResourceDetailUrl
 } from '@shared/portal-url'
 import { formatDateTime, formatMinutes } from '../../lib/format'
+import { createModuleCx } from '../../lib/css-modules'
 import { Button, EmptyState } from '../../ui/primitives'
+import unipusStyles from '../../components/Unipus.module.css'
+import chapterStyles from './CourseChaptersTab.module.css'
 import type { CourseChaptersTabProps } from './types'
+
+const cx = createModuleCx(chapterStyles, unipusStyles)
 
 /**
  * U校园 单元在被动采集到真实小节目录之前（`sections` / `studyPoints` 均为空），
@@ -380,19 +385,22 @@ export function CourseChaptersTab({
                         </span>
                         <span className="studio-chapter-title">{chapter.title}</span>
                         {chapter.learningStrategy?.caption ? (
-                          <span className="studio-chapter-caption">
+                          <span className={cx('studio-chapter-caption')}>
                             {chapter.learningStrategy.caption}
                           </span>
                         ) : null}
                         {chapter.learningStrategy?.requirement ? (
                           <span
-                            className={`studio-chapter-req ${chapter.learningStrategy.requirement}`}
+                            className={cx(
+                              'studio-chapter-req',
+                              chapter.learningStrategy.requirement
+                            )}
                           >
                             {chapter.learningStrategy.requirement === 'required' ? '必修' : '选修'}
                           </span>
                         ) : null}
                         {chapter.learningStrategy?.studyEndAt ? (
-                          <span className="studio-chapter-deadline">
+                          <span className={cx('studio-chapter-deadline')}>
                             截止 {formatDateTime(chapter.learningStrategy.studyEndAt)}
                           </span>
                         ) : null}
@@ -410,12 +418,12 @@ export function CourseChaptersTab({
                         {showStrategyTaskPills ? (
                           <>
                             {requiredTaskCount ? (
-                              <span className="studio-chapter-task-pill required">
+                              <span className={cx('studio-chapter-task-pill', 'required')}>
                                 必修 {requiredTaskCount} 项任务点
                               </span>
                             ) : null}
                             {electiveTaskCount ? (
-                              <span className="studio-chapter-task-pill">
+                              <span className={cx('studio-chapter-task-pill')}>
                                 选修 {electiveTaskCount} 项任务点
                               </span>
                             ) : null}
@@ -621,12 +629,12 @@ export function CourseChaptersTab({
                     ) : null}
 
                     {expanded && unipusChapterHint ? (
-                      <div className="studio-chapter-body unipus-chapter-hint-body">
-                        <p className="unipus-chapter-hint-text">{unipusChapterHint}</p>
+                      <div className={`studio-chapter-body ${cx('unipus-chapter-hint-body')}`}>
+                        <p className={cx('unipus-chapter-hint-text')}>{unipusChapterHint}</p>
                         {chapterUrl ? (
                           <button
                             type="button"
-                            className="unipus-chapter-hint-action"
+                            className={cx('unipus-chapter-hint-action')}
                             title={`在${platformName}官方页面打开该课程页并同步本单元目录`}
                             onClick={() =>
                               void onOpenDestination(course, chapter, chapterDestination)

@@ -107,7 +107,7 @@ export function NoticeListRow({
         <strong className={cx('notice-row-title')} title={notice.title}>
           {parsed ? parsed.cleanTitle : notice.title}
         </strong>
-        <SourcePill source={notice.source} />
+        <SourcePill source={notice.source} variant="notice" />
         <span className={cx('notice-row-time')}>{formatTime(notice.publishedAt)}</span>
       </div>
       {summary ? <p className={cx('notice-row-summary')}>{summary}</p> : null}

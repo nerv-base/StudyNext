@@ -306,7 +306,11 @@ export function CourseGallery({
                   <CourseCoverPatternArt pattern={pickCourseCoverPattern(course.id)} />
                 </div>
                 <span className="course-gallery-badges">
-                  <SourcePill source={course.source} className="course-gallery-source" />
+                  <SourcePill
+                    source={course.source}
+                    className="course-gallery-source"
+                    variant="gallery"
+                  />
                 </span>
                 <button
                   type="button"

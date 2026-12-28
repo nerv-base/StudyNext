@@ -315,10 +315,6 @@
   background: transparent;
 }
 
-.notice-row-top [class~='source-pill'] {
-  flex: 0 0 auto;
-}
-
 .notice-row-title {
   flex: 1 1 auto;
   min-width: 0;

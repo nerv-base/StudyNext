@@ -5,7 +5,7 @@ const DEFAULT_TS_MAX_LINES = 800
 const DEFAULT_CSS_MAX_LINES = 1050
 const CSS_MODULE_MAX_LINES = 500
 
-// 终态只保留设计 token、基础层与 CSS Modules；迁移期额外允许以下 20 张存量全局样式表。
+// 终态只保留设计 token、基础层与 CSS Modules；迁移期额外允许以下 11 张存量全局样式表。
 const CORE_GLOBAL_CSS_FILES = new Set([
   'src/renderer/src/ui/tokens.css',
   'src/renderer/src/ui/base.css',
@@ -23,8 +23,7 @@ const LEGACY_GLOBAL_CSS_FILES = new Set([
   'src/renderer/src/ui/settings.css',
   'src/renderer/src/ui/settings-v2.css',
   'src/renderer/src/ui/studio.css',
-  'src/renderer/src/ui/tasks-v2.css',
-  'src/renderer/src/ui/unipus.css'
+  'src/renderer/src/ui/tasks-v2.css'
 ])
 
 const ALLOWED_GLOBAL_SELECTORS = new Set([
@@ -64,7 +63,7 @@ const LEGACY_LINE_CEILINGS = {
   'src/renderer/src/styles.css': 3200,
   'src/renderer/src/ui/course-studio.css': 2130,
   'src/renderer/src/ui/craft-delight.css': 4150,
-  'src/renderer/src/ui/morning-opal.css': 4590,
+  'src/renderer/src/ui/morning-opal.css': 3480,
   'src/renderer/src/ui/pages.css': 3000,
   'src/renderer/src/ui/settings.css': 1660,
   'src/renderer/src/ui/studio.css': 5410,
@@ -322,7 +321,7 @@ function runArchitectureCheck(rootDir, options = {}) {
     violations.push({
       rule: 'no-new-global-css',
       file: relativePath,
-      message: `禁止新增全局样式表 ${relativePath}；新样式请使用 *.module.css，仅 ui/tokens.css、ui/base.css、ui/layers.css 与存量 20 张全局样式表例外。`
+      message: `禁止新增全局样式表 ${relativePath}；新样式请使用 *.module.css，仅 ui/tokens.css、ui/base.css、ui/layers.css 与存量全局样式表例外。`
     })
   }
 

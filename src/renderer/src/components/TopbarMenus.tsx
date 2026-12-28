@@ -16,6 +16,10 @@ import {
 } from 'lucide-react'
 import type { ThemeMode } from '@shared/types'
 import { UI_ZOOM_MAX, UI_ZOOM_MIN, UI_ZOOM_PRESETS, UI_ZOOM_STEP } from '@shared/constants'
+import { createModuleCx } from '../lib/css-modules'
+import menuStyles from './TopbarMenus.module.css'
+
+const menuCx = createModuleCx(menuStyles)
 
 export function SidebarAccountAvatar({
   src,
@@ -188,18 +192,18 @@ const SECONDARY_STATUS_TONE: Record<TopbarSecondaryAccount['status'], string> = 
 function SecondaryAccountBlock({ account }: { account: TopbarSecondaryAccount }): JSX.Element {
   const connected = account.status === 'connected'
   return (
-    <div className="studio-popover-secondary">
+    <div className={menuCx('studio-popover-secondary')}>
       <div className="studio-popover-divider" />
-      <div className="studio-popover-secondary-head">
-        <span className="studio-popover-secondary-name">{account.label}</span>
-        <span className={`studio-popover-status ${SECONDARY_STATUS_TONE[account.status]}`}>
+      <div className={menuCx('studio-popover-secondary-head')}>
+        <span className={menuCx('studio-popover-secondary-name')}>{account.label}</span>
+        <span className={menuCx('studio-popover-status', SECONDARY_STATUS_TONE[account.status])}>
           {account.statusLabel ?? SECONDARY_STATUS_LABEL[account.status]}
         </span>
       </div>
       {account.detail ? (
-        <div className="studio-popover-secondary-detail">{account.detail}</div>
+        <div className={menuCx('studio-popover-secondary-detail')}>{account.detail}</div>
       ) : null}
-      <div className="studio-popover-secondary-actions">
+      <div className={menuCx('studio-popover-secondary-actions')}>
         {connected ? (
           <button type="button" className="studio-popover-item" onClick={account.onOpenPortal}>
             <ExternalLink size={13} />

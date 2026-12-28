@@ -289,6 +289,7 @@ export function CourseRail({
             items={courses}
             value={sourceFilter}
             onChange={setSourceFilter}
+            rail
           />
         ) : null}
         {sourceFilter !== 'all' ? (
@@ -382,7 +383,11 @@ export function CourseRail({
                             aria-hidden="true"
                           />
                         ) : (
-                          <SourcePill source={course.source} className="course-rail-source" />
+                          <SourcePill
+                            source={course.source}
+                            className="course-rail-source"
+                            variant="rail"
+                          />
                         )}
                         {course.favorite ? (
                           <Star

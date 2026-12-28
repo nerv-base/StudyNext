@@ -3559,35 +3559,6 @@ html[data-theme='light'] .studio-shell .platform-tag.reviewed {
   text-overflow: ellipsis;
 }
 
-.omnibox-pill {
-  padding: 1px 7px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 600;
-  background: var(--ds-surface);
-  color: var(--ds-text-secondary);
-  border: 1px solid var(--ds-border);
-  flex-shrink: 0;
-}
-
-.omnibox-pill.ok {
-  background: var(--ds-success-soft);
-  border-color: var(--ds-success-border);
-  color: var(--ds-success);
-}
-
-.omnibox-pill.loading {
-  background: var(--ds-accent-soft);
-  border-color: var(--ds-accent-border);
-  color: var(--ds-accent);
-}
-
-.omnibox-pill.danger {
-  background: var(--ds-danger-soft);
-  border-color: var(--ds-danger-border);
-  color: var(--ds-danger);
-}
-
 .studio-portal-actions {
   display: inline-flex;
   align-items: center;

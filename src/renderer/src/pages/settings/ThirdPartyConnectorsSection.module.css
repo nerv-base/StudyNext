@@ -1,0 +1,25 @@
+/* 设置页「第三方学习平台接入」区块容器。 */
+
+.third-party-connectors {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ds-border-subtle);
+}
+
+.third-party-connectors-head {
+  margin-bottom: 10px;
+}
+
+.third-party-connectors-head h3 {
+  margin: 0;
+  color: var(--ds-text);
+  font-size: var(--ds-text-md);
+  font-weight: var(--ds-weight-semibold);
+}
+
+.third-party-connectors-head p {
+  margin: 4px 0 0;
+  color: var(--ds-text-muted);
+  font-size: var(--ds-text-xs);
+  line-height: var(--ds-leading-normal);
+}

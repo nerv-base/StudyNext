@@ -1,0 +1,77 @@
+/* 课程工作台：U校园教材进度胶囊与综合成绩概览条。 */
+
+.course-hero-textbook {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border: 1px solid var(--ds-accent-border);
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent);
+  font-size: var(--ds-text-xs);
+  font-weight: var(--ds-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.course-score-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0 0 12px;
+  padding: 9px 13px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  background: color-mix(in srgb, var(--course-color, var(--ds-accent)) 5%, var(--ds-surface));
+}
+
+.course-score-strip-main {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.course-score-strip-label {
+  color: var(--ds-text-muted);
+  font-size: var(--ds-text-xs);
+}
+
+.course-score-strip-total {
+  color: var(--ds-text);
+  font-size: var(--ds-text-lg);
+  font-weight: var(--ds-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.course-score-strip-max {
+  color: var(--ds-text-faint);
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-weight-medium);
+}
+
+.course-score-strip-highlight {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.course-score-strip-highlight-label {
+  color: var(--ds-text-muted);
+  font-size: var(--ds-text-xs);
+  white-space: nowrap;
+}
+
+.course-score-strip-highlight-value {
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-sm);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.course-score-strip-link {
+  margin-left: auto;
+}

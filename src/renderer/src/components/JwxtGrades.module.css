@@ -1,0 +1,317 @@
+/* 教务官方成绩单、GPA 摘要、学期筛选与隐私遮罩。 */
+
+.jwxt-grades-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-xl);
+  background: var(--ds-surface);
+  box-shadow: var(--ds-shadow-card);
+}
+
+.jwxt-grades-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.jwxt-grades-head-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.jwxt-grades-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent);
+}
+
+.jwxt-grades-title {
+  margin: 0;
+  color: var(--ds-text);
+  font-size: var(--ds-text-md);
+  font-weight: var(--ds-weight-semibold);
+}
+
+.jwxt-grades-sub {
+  margin: 2px 0 0;
+  color: var(--ds-text-faint);
+  font-size: var(--ds-text-xs);
+}
+
+.jwxt-privacy-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--ds-control-md);
+  padding: 0 12px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-surface-muted);
+  color: var(--ds-text);
+  font-family: var(--ds-font-ui);
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-weight-medium);
+  cursor: pointer;
+}
+
+.jwxt-privacy-toggle:hover {
+  background: var(--ds-surface-hover);
+}
+
+.jwxt-privacy-toggle[aria-pressed='true'] {
+  border-color: var(--ds-accent-border);
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent);
+}
+
+.jwxt-privacy-toggle:focus-visible {
+  outline: 0;
+  box-shadow: var(--ds-focus-ring);
+}
+
+.jwxt-gpa-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.jwxt-gpa-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 11px;
+  border: 1px solid var(--ds-border-subtle);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface-muted);
+}
+
+.jwxt-gpa-kpi-label {
+  color: var(--ds-text-faint);
+  font-size: var(--ds-text-xs);
+}
+
+.jwxt-gpa-kpi-value {
+  color: var(--ds-text);
+  font-size: var(--ds-text-xl);
+  font-weight: var(--ds-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.jwxt-gpa-kpi.is-warning {
+  border-color: var(--ds-warning-border);
+  background: var(--ds-warning-soft);
+}
+
+.jwxt-gpa-bars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px;
+}
+
+.jwxt-gpa-bar-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 8px 11px;
+  border: 1px solid var(--ds-border-subtle);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface-muted);
+}
+
+.jwxt-gpa-bar-semester {
+  grid-column: 1 / -1;
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jwxt-gpa-bar-track {
+  grid-column: 1 / 2;
+  display: block;
+  height: 6px;
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-surface-active);
+  overflow: hidden;
+}
+
+.jwxt-gpa-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--ds-accent-solid), var(--ds-info));
+}
+
+.jwxt-gpa-bar-value {
+  grid-column: 2 / 3;
+  color: var(--ds-text);
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.jwxt-gpa-bar-credits {
+  grid-column: 1 / -1;
+  color: var(--ds-text-faint);
+  font-size: var(--ds-text-xs);
+}
+
+.jwxt-semester-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.jwxt-semester-pill {
+  height: 24px;
+  padding: 0 11px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-pill);
+  background: transparent;
+  color: var(--ds-text-secondary);
+  font-family: var(--ds-font-ui);
+  font-size: var(--ds-text-xs);
+  font-weight: var(--ds-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.jwxt-semester-pill:hover:not(.active) {
+  background: var(--ds-surface-hover);
+  color: var(--ds-text);
+}
+
+.jwxt-semester-pill.active {
+  border-color: var(--ds-accent-border);
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent);
+}
+
+.jwxt-semester-pill:focus-visible {
+  outline: 0;
+  box-shadow: var(--ds-focus-ring);
+}
+
+.jwxt-grades-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--ds-border-subtle);
+  border-radius: var(--ds-radius-lg);
+}
+
+.jwxt-grades-table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: var(--ds-text-sm);
+}
+
+.jwxt-grades-table th,
+.jwxt-grades-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--ds-border-subtle);
+  text-align: left;
+  vertical-align: middle;
+  color: var(--ds-text-secondary);
+  white-space: nowrap;
+}
+
+.jwxt-grades-table thead th {
+  background: var(--ds-surface-muted);
+  color: var(--ds-text-faint);
+  font-size: var(--ds-text-xs);
+  font-weight: var(--ds-weight-semibold);
+}
+
+.jwxt-grades-table tbody tr:last-child th,
+.jwxt-grades-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.jwxt-grades-table .jwxt-grade-course {
+  max-width: 260px;
+  white-space: normal;
+}
+
+.jwxt-grade-name {
+  display: block;
+  color: var(--ds-text);
+  font-weight: var(--ds-weight-medium);
+}
+
+.jwxt-grade-sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--ds-text-faint);
+  font-size: var(--ds-text-xs);
+  font-weight: var(--ds-weight-medium);
+}
+
+.jwxt-grade-status {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--ds-radius-pill);
+  border: 1px solid var(--ds-border);
+  background: var(--ds-surface-muted);
+  color: var(--ds-text-secondary);
+  font-size: var(--ds-text-xs);
+  font-weight: var(--ds-weight-semibold);
+}
+
+.jwxt-grade-status.is-passed {
+  border-color: var(--ds-success-border);
+  background: var(--ds-success-soft);
+  color: var(--ds-success);
+}
+
+.jwxt-grade-status.is-failed {
+  border-color: var(--ds-danger-border);
+  background: var(--ds-danger-soft);
+  color: var(--ds-danger);
+}
+
+.jwxt-grade-status.is-retake {
+  border-color: var(--ds-warning-border);
+  background: var(--ds-warning-soft);
+  color: var(--ds-warning);
+}
+
+.jwxt-sensitive-value {
+  transition: filter var(--ds-duration-normal) var(--ds-ease-standard);
+}
+
+.jwxt-grades-card[data-grades-hidden='true'] .jwxt-sensitive-value {
+  filter: blur(7px);
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+}
+
+.jwxt-grades-card[data-grades-hidden='true'] .jwxt-sensitive-value:hover {
+  filter: blur(7px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jwxt-sensitive-value {
+    transition: none;
+  }
+}

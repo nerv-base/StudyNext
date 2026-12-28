@@ -345,7 +345,7 @@ test('U校园 5.0 repairs saved legacy routes and opens observed iPublish sectio
 
     await clickOfficialButton('textbook')
     await expectEmbedded(textbookPage, 'Textbook fixture', viewId)
-    await expect(portal.locator('.omnibox-pill.danger')).toHaveCount(0)
+    await expect(portal.locator('[data-testid="omnibox-pill"][data-tone="danger"]')).toHaveCount(0)
     await clickOfficialButton('fetch-outline')
     await expect
       .poll(async () =>
@@ -383,7 +383,7 @@ test('U校园 5.0 repairs saved legacy routes and opens observed iPublish sectio
       .click()
     await expect(portal).toBeVisible()
     await expectEmbedded(`${textbookPage}/u1g2`, 'Textbook fixture')
-    await expect(portal.locator('.omnibox-pill.danger')).toHaveCount(0)
+    await expect(portal.locator('[data-testid="omnibox-pill"][data-tone="danger"]')).toHaveCount(0)
   } finally {
     await app?.close()
     rmSync(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
