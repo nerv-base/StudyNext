@@ -418,22 +418,24 @@ test.describe('UX 回归测试：冷启动引导、笔记卸载自动保存、�
 
     // Switch to materials tab and verify alignment + folder navigation.
     await page.getByRole('tab', { name: /课件资料/ }).click()
-    await expect(page.locator('.course-materials-pane')).toBeVisible()
+    await expect(page.locator('[data-testid="course-materials-pane"]')).toBeVisible()
 
-    const folderRow = page.locator('.studio-material-row[data-material-id="mat-ux-folder"]')
-    const fileRow = page.locator('.studio-material-row[data-material-id="mat-ux-file"]')
+    const folderRow = page.locator('[data-testid="material-row"][data-material-id="mat-ux-folder"]')
+    const fileRow = page.locator('[data-testid="material-row"][data-material-id="mat-ux-file"]')
     await expect(folderRow).toBeVisible()
-    await expect(folderRow.locator('.studio-work-title')).toHaveText('课件目录')
+    await expect(folderRow.locator('[data-testid="material-row-title"]')).toHaveText('课件目录')
     await expect(fileRow).toBeVisible()
-    await expect(fileRow.locator('.studio-work-title')).toHaveText('第一章.pdf')
+    await expect(fileRow.locator('[data-testid="material-row-title"]')).toHaveText('第一章.pdf')
 
     // Root view shows nested file's folder context.
-    await expect(fileRow.locator('.studio-work-sub')).toContainText('目录：课件目录')
+    await expect(fileRow.locator('[data-testid="material-row-meta"]')).toContainText(
+      '目录：课件目录'
+    )
 
-    // Verify title is strictly left-aligned inside .studio-work-main.
+    // Verify title is strictly left-aligned inside the material main column.
     const alignment = await fileRow.evaluate((row) => {
-      const main = row.querySelector<HTMLElement>('.studio-work-main')
-      const title = row.querySelector<HTMLElement>('.studio-work-title')
+      const main = row.querySelector<HTMLElement>('[data-testid="material-row-main"]')
+      const title = row.querySelector<HTMLElement>('[data-testid="material-row-title"]')
       if (!main || !title) return null
       const mainRect = main.getBoundingClientRect()
       const titleRect = title.getBoundingClientRect()
@@ -460,11 +462,15 @@ test.describe('UX 回归测试：冷启动引导、笔记卸载自动保存、�
     await expect(enterFolderBtn).toBeVisible()
     await enterFolderBtn.click()
 
-    await expect(page.locator('.course-folder-breadcrumbs .rail-pill.active')).toContainText(
-      '课件目录'
-    )
-    await expect(page.locator('.studio-material-row')).toHaveCount(1)
-    await expect(page.locator('.studio-material-row', { hasText: '第一章.pdf' })).toBeVisible()
+    await expect(
+      page.locator(
+        '[data-testid="materials-breadcrumbs"] [data-testid="materials-breadcrumb"][data-active="true"]'
+      )
+    ).toContainText('课件目录')
+    await expect(page.locator('[data-testid="material-row"]')).toHaveCount(1)
+    await expect(
+      page.locator('[data-testid="material-row"]', { hasText: '第一章.pdf' })
+    ).toBeVisible()
   })
 
   test('Portal 打开时 CommandPalette 挂起 WebContentsView 且 Escape 分层恢复', async () => {

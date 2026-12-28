@@ -35,7 +35,7 @@ async function openNotices(): Promise<void> {
 
 async function openExamsTab(): Promise<void> {
   await page.getByRole('tab', { name: /考试安排/ }).click()
-  await expect(page.locator('.studio-exams-embedded')).toBeVisible()
+  await expect(page.locator('[data-testid="exams-embedded"]')).toBeVisible()
 }
 
 async function openQuickStart(): Promise<void> {

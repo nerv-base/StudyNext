@@ -1,0 +1,204 @@
+.download-queue {
+  margin: 10px 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.download-queue-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border-subtle, rgba(127, 127, 127, 0.14));
+}
+
+.download-queue-head > div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.download-queue-head strong {
+  font-size: 12px;
+}
+
+.download-queue-head span {
+  color: var(--text-faint);
+  font-size: 10.5px;
+}
+
+.download-queue-empty {
+  margin: 0;
+  padding: 14px 12px;
+  color: var(--text-faint);
+  font-size: 11px;
+}
+
+.download-queue-list {
+  max-height: 250px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.download-queue-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-subtle, rgba(127, 127, 127, 0.1));
+}
+
+.download-queue-item:last-child {
+  border-bottom: none;
+}
+
+.download-queue-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.download-queue-title {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.download-queue-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  row-gap: 4px;
+  margin-top: 2px;
+  color: var(--text-faint);
+  font-size: 11px;
+}
+
+.download-progress {
+  height: 3px;
+  margin-top: 5px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.download-progress span {
+  display: block;
+  height: 100%;
+  min-width: 8%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 180ms ease;
+}
+
+.download-queue-actions {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+
+.rail-pill {
+  height: 25px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--ds-border);
+  background: var(--ds-surface);
+  color: var(--ds-text-secondary);
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: all var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.rail-pill.active {
+  border-color: var(--ds-warning-border);
+  background: var(--ds-warning-soft);
+  color: var(--ds-warning);
+}
+
+.download-queue-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.download-queue-dir {
+  display: block;
+  max-width: 340px;
+  font-size: 11px;
+  color: var(--ds-text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.download-queue-filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.download-origin-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 200px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--ds-border-subtle);
+  background: var(--ds-surface);
+  color: var(--ds-text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.download-failure-reason {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: min(340px, 42vw);
+  padding: 1px 7px;
+  border: 1px solid var(--ds-warning-border);
+  border-radius: var(--ds-radius-xs);
+  background: color-mix(in srgb, var(--ds-warning-soft) 70%, var(--ds-surface));
+  color: color-mix(in srgb, var(--ds-warning) 86%, var(--ds-text));
+  font-size: 11px;
+  font-weight: 560;
+  line-height: 1.45;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 960px) {
+  .download-failure-reason {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+.download-queue .download-clear-scope {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-end: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--craft-border);
+  background: color-mix(in srgb, var(--craft-surface-soft) 80%, transparent);
+  color: var(--ds-text-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+}

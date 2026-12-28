@@ -1,0 +1,431 @@
+/* 作业清单行（TaskListRow）：行容器栅格 / 标题与元信息 / 截止时间 / 语义状态槽 / 平台徽章 / 行级操作。
+   级联已按 styles → pages → settings → studio → craft-delight → tasks-v2 摊平，仅保留最终生效值；
+   勾选、庆祝爆发、成绩/提醒微标签、草稿胶囊与跳转按钮见 TaskListRowMeta.module.css。 */
+
+/* ── 行容器与响应式栅格 ─────────────────────────────────────────────── */
+
+.task-row.b2-task-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 128px minmax(138px, auto) 58px;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-top-color: var(--craft-divider);
+  border-bottom-color: var(--ds-border);
+  border-radius: 8px;
+  background: transparent;
+  transition:
+    background-color var(--craft-motion-fast),
+    box-shadow var(--craft-motion-fast);
+}
+
+.task-row.b2-task-row + .task-row.b2-task-row {
+  margin-top: 2px;
+}
+
+.task-row.b2-task-row:last-child {
+  border-bottom: 0;
+}
+
+.task-row.b2-task-row:hover {
+  border-right-color: var(--border);
+  border-bottom-color: var(--border);
+  border-left-color: var(--border);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--ds-accent) 3.5%, transparent),
+    color-mix(in srgb, var(--craft-surface-hover) 92%, transparent) 42%
+  );
+  transform: none;
+}
+
+.task-row.is-archived {
+  opacity: 0.78;
+}
+
+.task-row.is-archived:hover {
+  opacity: 1;
+}
+
+@media (max-width: 1024px) {
+  .task-row.b2-task-row {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'check main actions'
+      'check due status';
+    row-gap: 5px;
+    column-gap: 10px;
+    min-height: 70px;
+  }
+
+  .task-row-main.b2-task-main {
+    grid-area: main;
+  }
+
+  .task-status-slot {
+    grid-area: check;
+  }
+
+  .b2-task-due {
+    grid-area: due;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+    text-align: left;
+  }
+
+  .b2-task-status {
+    grid-area: status;
+  }
+
+  .task-row-actions {
+    grid-area: actions;
+  }
+}
+
+@media (max-width: 760px) {
+  .task-row.b2-task-row {
+    grid-template-columns: 18px minmax(0, 1fr) auto;
+  }
+
+  .task-row-meta.b2-task-meta .dot-separator,
+  .task-row-meta.b2-task-meta > span:nth-of-type(n + 3) {
+    display: none;
+  }
+}
+
+@media (min-width: 1025px) {
+  .task-row.b2-task-row.has-status {
+    grid-template-columns: 20px minmax(0, 1fr) 132px minmax(88px, auto) auto;
+  }
+
+  .task-row.b2-task-row.no-status {
+    grid-template-columns: 20px minmax(0, 1fr) 132px auto;
+  }
+
+  .task-row.b2-task-row {
+    gap: 14px;
+    padding: 11px 16px;
+  }
+
+  .task-row.b2-task-row.no-status .b2-task-status {
+    display: none;
+  }
+}
+
+/* ── 主按钮、标题与元信息行 ─────────────────────────────────────────── */
+
+.task-row-main.b2-task-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.task-row-main.b2-task-main:focus-visible {
+  outline: none;
+  border-radius: var(--ds-radius-sm);
+  box-shadow: var(--ds-focus-ring);
+}
+
+.task-row-title.b2-task-title {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--ds-text);
+  font-size: 13px;
+  font-weight: 560;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: linear-gradient(currentColor, currentColor) no-repeat left center / 0 1px;
+  transition: background-size 220ms var(--ds-ease-spring);
+}
+
+.task-row.done .task-row-title.b2-task-title {
+  color: var(--ds-text-muted);
+  text-decoration: none;
+  background-size: 100% 1px;
+}
+
+@starting-style {
+  .task-row.done .task-row-title.b2-task-title {
+    background-size: 0 1px;
+  }
+}
+
+.task-row-meta.b2-task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--ds-text-faint);
+  font-size: 11.5px;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.dot-separator {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+/* ── 截止时间 ───────────────────────────────────────────────────────── */
+
+.b2-task-due {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+  width: auto;
+  min-width: 142px;
+  text-align: right;
+}
+
+.b2-due-value {
+  color: var(--ds-text-soft);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.b2-due-value.overdue {
+  color: var(--ds-danger);
+  font-weight: 650;
+}
+
+.task-row.is-pending-review .b2-due-value.overdue {
+  color: var(--ds-text-secondary);
+  font-weight: 500;
+}
+
+.b2-due-caption {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  color: var(--ds-text-faint);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.task-row.is-overdue .b2-due-caption {
+  color: var(--ds-danger);
+  font-weight: 600;
+}
+
+.task-row .b2-due-caption.is-unknown {
+  color: var(--ds-text-muted);
+  font-weight: 500;
+}
+
+.b2-due-midnight {
+  color: var(--ds-text-muted);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+/* ── 平台语义状态槽 ─────────────────────────────────────────────────── */
+
+.task-status-slot {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  justify-self: center;
+  width: 16px;
+  height: 16px;
+}
+
+.task-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+
+.task-status-slot.is-todo .task-status-dot.is-ring {
+  width: 7px;
+  height: 7px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ds-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-accent) 16%, transparent);
+}
+
+.task-status-slot.is-todo.is-overdue .task-status-dot.is-ring {
+  background: var(--ds-danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ds-danger) 18%, transparent);
+}
+
+.task-status-slot.is-review {
+  color: var(--craft-amber-ink);
+}
+
+.task-status-slot.is-submitted {
+  color: var(--ds-accent);
+}
+
+.task-status-slot.is-done {
+  color: var(--craft-green-ink);
+}
+
+.task-status-slot.is-archived {
+  color: var(--ds-text-muted);
+}
+
+/* ── 状态列：平台 / 归档 / 本地徽章（草稿胶囊不在此列） ──────────────── */
+
+.b2-task-status {
+  display: flex;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  min-width: 0;
+}
+
+.b2-archived-badge,
+.b2-local-badge {
+  min-height: 20px;
+  white-space: nowrap;
+}
+
+.b2-archived-badge {
+  margin-left: 4px;
+}
+
+.platform-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+  padding: 0 9px;
+  border-width: 1px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--text-soft);
+  font-size: 11.5px;
+  font-weight: 620;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.platform-tag.pending_review {
+  border-color: var(--ds-warning-border);
+  background: var(--ds-warning-soft);
+  color: var(--ds-warning);
+  font-weight: 660;
+}
+
+.platform-tag.submitted {
+  border-color: var(--ds-info-border);
+  background: var(--ds-info-soft);
+  color: var(--ds-info);
+}
+
+.platform-tag.reviewed {
+  border-color: color-mix(in srgb, #10b981 38%, transparent);
+  background: color-mix(in srgb, #10b981 15%, transparent);
+  color: #34d399;
+}
+
+:global(html[data-theme='light']) .platform-tag.reviewed {
+  border-color: rgba(5, 150, 105, 0.34);
+  background: rgba(5, 150, 105, 0.11);
+  color: #047857;
+}
+
+.platform-tag.done {
+  border-color: var(--ds-success-border);
+  background: var(--ds-success-soft);
+  color: var(--ds-success);
+  opacity: 0.88;
+}
+
+.platform-tag.not_submitted,
+.platform-tag.unknown {
+  border-color: var(--ds-border-strong);
+  background: var(--ds-surface-muted);
+  color: var(--ds-text-secondary);
+}
+
+/* ── 行级操作按钮 ───────────────────────────────────────────────────── */
+
+.task-row-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  opacity: 1;
+  transition: opacity var(--ds-duration-fast) var(--ds-ease);
+}
+
+.task-row-action {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: var(--ds-radius-sm);
+  background: transparent;
+  color: var(--text-faint);
+  opacity: 0.45;
+  transition:
+    opacity 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.task-row-action:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.task-row-action.danger:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.task-row-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.task-row-action svg {
+  width: 14px;
+  height: 14px;
+}
+
+.task-row:is(:hover, :focus-within) .task-row-action,
+.task-row .task-row-action:focus-visible {
+  opacity: 1;
+}
+
+.task-row:is(:hover, :focus-within) .task-row-action:disabled {
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .task-row.b2-task-row,
+  .task-row-main.b2-task-main,
+  .task-row .task-row-action {
+    transition: none;
+  }
+}

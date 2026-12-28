@@ -14,12 +14,14 @@ import type {
 } from '@shared/types'
 import { isPlatformTask } from '@shared/task-state'
 import { Button, EmptyState } from '../ui/primitives'
+import { createModuleCx } from '../lib/css-modules'
 import type { WorkspaceCapabilities } from '../lib/workspace-capabilities'
 import { TaskListRow } from './tasks/TaskListRow'
 import { TasksFilterDock } from './tasks/TasksFilterDock'
 import { TasksHeroSpotlight } from './tasks/TasksHeroSpotlight'
 import { TasksHubHeader } from './tasks/TasksHubHeader'
 import { TasksHubPanels } from './tasks/TasksHubPanels'
+import tasksStyles from './tasks/TasksPage.module.css'
 import { resolveTasksSyncState, TasksSyncBanner } from './tasks/TasksSyncBanner'
 import { useTasksFilters } from './tasks/use-tasks-filters'
 
@@ -27,6 +29,7 @@ export type TasksHubView = 'list' | 'records' | 'exams' | 'downloads'
 
 /** 作业枢纽页签顺序：与页头 tablist 按钮顺序严格一致，用于判断切换方向。 */
 const HUB_TAB_VIEWS: readonly TasksHubView[] = ['list', 'records', 'exams', 'downloads']
+const cx = createModuleCx(tasksStyles)
 
 interface TasksProps {
   workspaceId: string
@@ -237,8 +240,8 @@ export function Tasks({
     <div
       className={
         hubView === 'records' || hubView === 'exams' || hubView === 'downloads'
-          ? 'studio-page studio-records-wrap'
-          : 'studio-page tasks-page b2-tasks-page'
+          ? `studio-page ${cx('studio-records-wrap')}`
+          : `studio-page ${cx('tasks-page', 'b2-tasks-page')}`
       }
     >
       <TasksHubHeader
@@ -273,7 +276,7 @@ export function Tasks({
 
       {hubView === 'list' ? (
         <div
-          className="tasks-hub-panel"
+          className={cx('tasks-hub-panel')}
           id="tasks-hub-panel"
           role="tabpanel"
           key={hubView}
@@ -317,7 +320,7 @@ export function Tasks({
             onReset={filters.resetAllFilters}
           />
 
-          <div className="card task-page-list b2-task-list">
+          <div className={`card ${cx('task-page-list', 'b2-task-list')}`}>
             {filtered.length === 0 ? (
               <EmptyState
                 icon={<CalendarDays size={18} />}
@@ -333,23 +336,24 @@ export function Tasks({
               groups.map((group) => (
                 <div
                   key={group.bucket}
-                  className={[
+                  className={cx(
                     'task-group',
                     'b2-task-group',
-                    group.bucket === 'review' ? 'review-group' : '',
-                    group.bucket === 'overdue' ? 'overdue-group' : '',
-                    group.bucket === 'done' ? 'done-group' : '',
-                    group.bucket === 'archived' ? 'archived-group' : '',
-                    ['today', 'soon', 'upcoming'].includes(group.bucket) ? 'open-group' : ''
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
+                    group.bucket === 'review' && 'review-group',
+                    group.bucket === 'overdue' && 'overdue-group',
+                    group.bucket === 'done' && 'done-group',
+                    group.bucket === 'archived' && 'archived-group',
+                    ['today', 'soon', 'upcoming'].includes(group.bucket) && 'open-group'
+                  )}
                   data-testid="task-group"
                   data-group-bucket={group.bucket}
                 >
-                  <div className="group-title b2-group-title">
+                  <div
+                    className={cx('group-title', 'b2-group-title')}
+                    data-testid="task-group-title"
+                  >
                     <span>{group.label}</span>
-                    <span className="b2-group-count">{group.items.length}</span>
+                    <span className={cx('b2-group-count')}>{group.items.length}</span>
                   </div>
                   {group.items.map(renderRow)}
                 </div>

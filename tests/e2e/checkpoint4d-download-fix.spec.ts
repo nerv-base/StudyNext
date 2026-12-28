@@ -48,7 +48,7 @@ async function gotoMaterials(): Promise<void> {
   await expect(page.locator('.studio-course-shell')).toBeVisible()
   await page.locator(`.course-rail-item[data-course-id="${courseId}"]`).click()
   await page.getByRole('tab', { name: /课件资料/ }).click()
-  await expect(page.locator('.course-materials-pane')).toBeVisible()
+  await expect(page.locator('[data-testid="course-materials-pane"]')).toBeVisible()
 }
 
 function seed(): void {
@@ -118,9 +118,11 @@ test.afterAll(async () => {
 test('URL 型文件通过生产 IPC 创建下载任务，完成后可基于当前资料再次下载', async () => {
   await gotoMaterials()
 
-  const row = page.locator('.materials-item').filter({ hasText: '可重试讲义.pdf' })
+  const row = page.locator('[data-testid="material-row"]').filter({ hasText: '可重试讲义.pdf' })
   await expect(row).toBeVisible()
-  await expect(row.locator('.download-inline-state.completed')).toContainText('已完成')
+  await expect(
+    row.locator('[data-testid="material-row-download-state"][data-download-state="completed"]')
+  ).toContainText('已完成')
   await page.locator('.rail-downloads-btn').click()
   const queue = page.getByRole('region', { name: '下载队列' })
   await expect(queue).toBeVisible()
@@ -130,7 +132,7 @@ test('URL 型文件通过生产 IPC 创建下载任务，完成后可基于当�
   expect(completed?.materialId).toBe('material-url-retry')
 
   await queue
-    .locator('.download-queue-item')
+    .locator('[data-testid="download-queue-item"]')
     .filter({ hasText: '可重试讲义.pdf' })
     .getByRole('button', { name: '再次下载' })
     .click()

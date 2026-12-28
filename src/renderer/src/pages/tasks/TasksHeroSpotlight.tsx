@@ -5,8 +5,12 @@ import { formatRemainingCompact } from '@shared/domain'
 import { getTaskPortalAction, isPlatformTask } from '@shared/task-state'
 import { formatUnknownDueLabel, isTaskActionableOverdue } from '@shared/task-workflow'
 import { formatMidnightBoundaryHint } from '@shared/today-schedule'
+import { createModuleCx } from '../../lib/css-modules'
 import { ddlBurnDown, formatDueAt } from '../../lib/format'
 import { Button, DdlBurnLine } from '../../ui/primitives'
+import heroStyles from './TasksHero.module.css'
+
+const cx = createModuleCx(heroStyles)
 
 export interface TasksHeroSpotlightProps {
   task: Task
@@ -34,21 +38,21 @@ export function TasksHeroSpotlight({
   const portal = getTaskPortalAction(task, course)
   return (
     <div
-      className={`n7-ddl-next${overdue ? ' is-overdue' : ''}`}
+      className={cx('n7-ddl-next', overdue && 'is-overdue')}
       data-testid="tasks-next-spotlight"
       style={course?.color ? ({ '--focus-accent': course.color } as CSSProperties) : undefined}
     >
-      <div className="n7-ddl-next-main">
-        <span className="n7-ddl-next-icon" aria-hidden="true">
+      <div className={cx('n7-ddl-next-main')}>
+        <span className={cx('n7-ddl-next-icon')} aria-hidden="true">
           <Clock3 size={17} />
         </span>
-        <div className="n7-ddl-next-copy">
-          <div className="n7-ddl-next-kicker-row">
-            <span className="n7-ddl-next-tag">{overdue ? '优先补交' : '下一步优先'}</span>
-            <span className="n7-ddl-next-meta">
+        <div className={cx('n7-ddl-next-copy')}>
+          <div className={cx('n7-ddl-next-kicker-row')}>
+            <span className={cx('n7-ddl-next-tag')}>{overdue ? '优先补交' : '下一步优先'}</span>
+            <span className={cx('n7-ddl-next-meta')}>
               {course ? (
                 <span
-                  className="today-course-dot"
+                  className={cx('today-course-dot')}
                   style={{ background: course.color }}
                   aria-hidden="true"
                 />
@@ -58,7 +62,7 @@ export function TasksHeroSpotlight({
           </div>
           <button
             type="button"
-            className="n7-ddl-next-title"
+            className={cx('n7-ddl-next-title')}
             data-testid="tasks-next-title"
             onClick={() => onOpen(task)}
             title={task.title}
@@ -67,28 +71,28 @@ export function TasksHeroSpotlight({
           </button>
         </div>
       </div>
-      <div className="n7-ddl-next-when">
-        <span className="n7-ddl-next-countdown" title={dueLabel || undefined}>
+      <div className={cx('n7-ddl-next-when')}>
+        <span className={cx('n7-ddl-next-countdown')} title={dueLabel || undefined}>
           <DdlBurnLine burn={ddlBurnDown(task, now)} />
           {dueLabel ? formatRemainingCompact(task.dueAt, now) : '无截止时间'}
         </span>
         {dueLabel ? (
-          <span className="n7-ddl-next-due">
+          <span className={cx('n7-ddl-next-due')}>
             {dueLabel}
             {midnightHint ? (
-              <span className="n7-ddl-next-midnight" title={midnightHint.fullHint}>
+              <span className={cx('n7-ddl-next-midnight')} title={midnightHint.fullHint}>
                 {midnightHint.shortHint}
               </span>
             ) : null}
           </span>
         ) : (
-          <span className="n7-ddl-next-due is-unknown">{formatUnknownDueLabel(task)}</span>
+          <span className={cx('n7-ddl-next-due', 'is-unknown')}>{formatUnknownDueLabel(task)}</span>
         )}
         {sameDuePeers > 0 ? (
-          <span className="n7-ddl-next-peers">另有 {sameDuePeers} 项同期截止</span>
+          <span className={cx('n7-ddl-next-peers')}>另有 {sameDuePeers} 项同期截止</span>
         ) : null}
       </div>
-      <div className="n7-ddl-next-actions">
+      <div className={cx('n7-ddl-next-actions')}>
         <Button variant="primary" size="sm" onClick={() => onOpen(task)}>
           详情
         </Button>

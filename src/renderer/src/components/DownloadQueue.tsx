@@ -10,6 +10,10 @@ import {
   selectRetryableFailedDownloads,
   type DownloadQueueFilter
 } from '@shared/materials'
+import { createModuleCx } from '../lib/css-modules'
+import styles from './DownloadQueue.module.css'
+
+const cx = createModuleCx(styles)
 
 interface DownloadQueueProps {
   downloads: PortalDownload[]
@@ -96,18 +100,18 @@ export function DownloadQueue({
   const finished = downloads.filter((item) => item.state !== 'progressing').length
 
   return (
-    <section className="download-queue" aria-label="下载队列">
-      <header className="download-queue-head">
+    <section className={cx('download-queue')} aria-label="下载队列">
+      <header className={cx('download-queue-head')}>
         <div>
           <strong>下载队列</strong>
           <span>{downloads.length} 项记录</span>
           {downloadDirectory ? (
-            <span className="download-queue-dir" title={`下载保存目录：${downloadDirectory}`}>
+            <span className={cx('download-queue-dir')} title={`下载保存目录：${downloadDirectory}`}>
               目录：{downloadDirectory}
             </span>
           ) : null}
         </div>
-        <div className="download-queue-head-actions">
+        <div className={cx('download-queue-head-actions')}>
           {!readOnly && retryableFailedItems.length > 0 && onRetryAllFailed ? (
             <button
               type="button"
@@ -137,17 +141,17 @@ export function DownloadQueue({
             }
           >
             {effectiveCourseFilter ? (
-              <span className="download-clear-scope">跨全部课程</span>
+              <span className={cx('download-clear-scope')}>跨全部课程</span>
             ) : null}
             清除全部已结束记录（{finished}）
           </button>
         </div>
       </header>
       {downloads.length > 0 ? (
-        <div className="download-queue-filters" role="group" aria-label="筛选下载记录">
+        <div className={cx('download-queue-filters')} role="group" aria-label="筛选下载记录">
           <button
             type="button"
-            className={statusFilter === 'all' ? 'rail-pill active' : 'rail-pill'}
+            className={cx('rail-pill', statusFilter === 'all' && 'active')}
             aria-pressed={statusFilter === 'all'}
             onClick={() => setStatusFilter('all')}
           >
@@ -156,7 +160,7 @@ export function DownloadQueue({
           {counts.progressing > 0 ? (
             <button
               type="button"
-              className={statusFilter === 'progressing' ? 'rail-pill active' : 'rail-pill'}
+              className={cx('rail-pill', statusFilter === 'progressing' && 'active')}
               aria-pressed={statusFilter === 'progressing'}
               onClick={() => setStatusFilter('progressing')}
             >
@@ -166,7 +170,7 @@ export function DownloadQueue({
           {counts.completed > 0 ? (
             <button
               type="button"
-              className={statusFilter === 'completed' ? 'rail-pill active' : 'rail-pill'}
+              className={cx('rail-pill', statusFilter === 'completed' && 'active')}
               aria-pressed={statusFilter === 'completed'}
               onClick={() => setStatusFilter('completed')}
             >
@@ -176,7 +180,7 @@ export function DownloadQueue({
           {counts.failed > 0 ? (
             <button
               type="button"
-              className={statusFilter === 'failed' ? 'rail-pill active' : 'rail-pill'}
+              className={cx('rail-pill', statusFilter === 'failed' && 'active')}
               aria-pressed={statusFilter === 'failed'}
               onClick={() => setStatusFilter('failed')}
             >
@@ -186,7 +190,7 @@ export function DownloadQueue({
           {activeCourseId && currentCourseDownloadCount > 0 ? (
             <button
               type="button"
-              className={currentCourseOnly ? 'rail-pill active' : 'rail-pill'}
+              className={cx('rail-pill', currentCourseOnly && 'active')}
               aria-pressed={currentCourseOnly}
               onClick={() => setCurrentCourseOnly((value) => !value)}
             >
@@ -196,9 +200,11 @@ export function DownloadQueue({
         </div>
       ) : null}
       {downloads.length === 0 ? (
-        <p className="download-queue-empty">暂无下载记录。点击资料行右侧的下载按钮开始。</p>
+        <p className={cx('download-queue-empty')} data-testid="download-queue-empty">
+          暂无下载记录。点击资料行右侧的下载按钮开始。
+        </p>
       ) : visibleDownloads.length === 0 ? (
-        <p className="download-queue-empty">
+        <p className={cx('download-queue-empty')} data-testid="download-queue-empty">
           当前筛选下没有下载记录。
           <button
             type="button"
@@ -212,7 +218,7 @@ export function DownloadQueue({
           </button>
         </p>
       ) : (
-        <ul className="download-queue-list">
+        <ul className={cx('download-queue-list')}>
           {visibleDownloads.map((item) => {
             const percent = downloadPercent(item)
             const origin = resolveDownloadOrigin(item, materials, courses)
@@ -221,25 +227,26 @@ export function DownloadQueue({
             )
             return (
               <li
-                className="download-queue-item"
+                className={cx('download-queue-item')}
                 key={item.id}
+                data-testid="download-queue-item"
                 data-failure-reason={item.failureReason ?? undefined}
               >
-                <div className="download-queue-main">
-                  <div className="download-queue-title" title={item.filename}>
+                <div className={cx('download-queue-main')}>
+                  <div className={cx('download-queue-title')} title={item.filename}>
                     {item.filename}
                   </div>
-                  <div className="download-queue-meta">
-                    <span className={`download-state ${item.state}`}>
+                  <div className={cx('download-queue-meta')}>
+                    <span className={cx('download-state', item.state)}>
                       {downloadStateLabel(item)}
                     </span>
                     {item.state === 'interrupted' && item.failureReason ? (
-                      <span className="download-failure-reason" title={item.failureReason}>
+                      <span className={cx('download-failure-reason')} title={item.failureReason}>
                         {item.failureReason}
                       </span>
                     ) : null}
                     {origin.label ? (
-                      <span className="download-origin-chip" title={origin.label}>
+                      <span className={cx('download-origin-chip')} title={origin.label}>
                         {origin.label}
                       </span>
                     ) : null}
@@ -247,12 +254,12 @@ export function DownloadQueue({
                     {percent !== null ? <span>{percent}%</span> : null}
                   </div>
                   {item.state === 'progressing' ? (
-                    <div className="download-progress" aria-hidden="true">
+                    <div className={cx('download-progress')} aria-hidden="true">
                       <span style={{ width: `${percent ?? 8}%` }} />
                     </div>
                   ) : null}
                 </div>
-                <div className="download-queue-actions">
+                <div className={cx('download-queue-actions')}>
                   {canLocate ? (
                     <button
                       type="button"

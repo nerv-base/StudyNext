@@ -22,6 +22,12 @@ import { SourceFilterPills } from '../components/SourceBadges'
 import { JwxtGradesSection } from '../components/JwxtGradesSection'
 import { filterBySource, shouldShowSourceFilter, type SourceFilter } from '../lib/platform-filter'
 import { platformStatusTone } from '../ui/status'
+import { createModuleCx } from '../lib/css-modules'
+import recordsStyles from './Records.module.css'
+import recordsGradeStyles from './RecordsGradeAtelier.module.css'
+import recordsCellStyles from './RecordsCells.module.css'
+
+const cx = createModuleCx(recordsStyles, recordsGradeStyles, recordsCellStyles)
 
 interface RecordsProps {
   tasks: Task[]
@@ -176,7 +182,9 @@ export function Records({
   return (
     <div
       className={
-        embedded ? 'records-embedded b2-records-page' : 'page records-page b2-records-page'
+        embedded
+          ? cx('records-embedded', 'b2-records-page')
+          : `page ${cx('records-page', 'b2-records-page')}`
       }
     >
       {!embedded ? (
@@ -195,71 +203,75 @@ export function Records({
       />
 
       {gradeAtelier.numericCount > 0 ? (
-        <section className="grade-atelier" aria-label="成绩概览">
-          <div className="grade-atelier-lead">
-            <span className="grade-atelier-label">已出分均分</span>
-            <span className="grade-atelier-average">
+        <section className={cx('grade-atelier')} aria-label="成绩概览">
+          <div className={cx('grade-atelier-lead')}>
+            <span className={cx('grade-atelier-label')}>已出分均分</span>
+            <span className={cx('grade-atelier-average')}>
               {gradeAtelier.average.toFixed(1)}
               <small>{gradeAtelier.normalized ? '百分制折算' : '原始均分'}</small>
             </span>
           </div>
-          <div className="grade-atelier-stats">
-            <div className="grade-atelier-stat">
-              <span className="grade-atelier-stat-label">已出分 / 总记录</span>
-              <span className="grade-atelier-stat-value">
+          <div className={cx('grade-atelier-stats')}>
+            <div className={cx('grade-atelier-stat')}>
+              <span className={cx('grade-atelier-stat-label')}>已出分 / 总记录</span>
+              <span className={cx('grade-atelier-stat-value')}>
                 {gradeAtelier.gradedCount} / {homework.length}
               </span>
             </div>
-            <div className="grade-atelier-stat">
-              <span className="grade-atelier-stat-label">带批语</span>
-              <span className="grade-atelier-stat-value">{gradeAtelier.withFeedbackCount} 条</span>
+            <div className={cx('grade-atelier-stat')}>
+              <span className={cx('grade-atelier-stat-label')}>带批语</span>
+              <span className={cx('grade-atelier-stat-value')}>
+                {gradeAtelier.withFeedbackCount} 条
+              </span>
             </div>
-            <div className="grade-atelier-stat">
-              <span className="grade-atelier-stat-label">可折算成绩</span>
-              <span className="grade-atelier-stat-value">{gradeAtelier.numericCount} 项</span>
+            <div className={cx('grade-atelier-stat')}>
+              <span className={cx('grade-atelier-stat-label')}>可折算成绩</span>
+              <span className={cx('grade-atelier-stat-value')}>{gradeAtelier.numericCount} 项</span>
             </div>
           </div>
-          <div className="grade-atelier-bands">
-            <div className="grade-atelier-band-bar" aria-hidden="true">
+          <div className={cx('grade-atelier-bands')}>
+            <div className={cx('grade-atelier-band-bar')} aria-hidden="true">
               <span
-                className="grade-atelier-band is-high"
+                className={cx('grade-atelier-band', 'is-high')}
                 style={{ flexGrow: gradeAtelier.high }}
               />
               <span
-                className="grade-atelier-band is-good"
+                className={cx('grade-atelier-band', 'is-good')}
                 style={{ flexGrow: gradeAtelier.good }}
               />
               <span
-                className="grade-atelier-band is-lift"
+                className={cx('grade-atelier-band', 'is-lift')}
                 style={{ flexGrow: gradeAtelier.lift }}
               />
             </div>
-            <div className="grade-atelier-legend">
-              <span className="grade-atelier-legend-item">
-                <span className="grade-atelier-dot is-high" aria-hidden="true" />
+            <div className={cx('grade-atelier-legend')}>
+              <span className={cx('grade-atelier-legend-item')}>
+                <span className={cx('grade-atelier-dot', 'is-high')} aria-hidden="true" />
                 高分 85 分及以上
-                <span className="grade-atelier-legend-count">{gradeAtelier.high}</span>
+                <span className={cx('grade-atelier-legend-count')}>{gradeAtelier.high}</span>
               </span>
-              <span className="grade-atelier-legend-item">
-                <span className="grade-atelier-dot is-good" aria-hidden="true" />
-                良好 70–84 分<span className="grade-atelier-legend-count">{gradeAtelier.good}</span>
+              <span className={cx('grade-atelier-legend-item')}>
+                <span className={cx('grade-atelier-dot', 'is-good')} aria-hidden="true" />
+                良好 70–84 分
+                <span className={cx('grade-atelier-legend-count')}>{gradeAtelier.good}</span>
               </span>
-              <span className="grade-atelier-legend-item">
-                <span className="grade-atelier-dot is-lift" aria-hidden="true" />
+              <span className={cx('grade-atelier-legend-item')}>
+                <span className={cx('grade-atelier-dot', 'is-lift')} aria-hidden="true" />
                 待提升 70 分以下
-                <span className="grade-atelier-legend-count">{gradeAtelier.lift}</span>
+                <span className={cx('grade-atelier-legend-count')}>{gradeAtelier.lift}</span>
               </span>
             </div>
           </div>
         </section>
       ) : null}
 
-      <div className="b2-records-summary" role="group" aria-label="按平台状态筛选作业记录">
+      <div className={cx('b2-records-summary')} role="group" aria-label="按平台状态筛选作业记录">
         {summary.map((item) => (
           <button
             key={item.value}
             type="button"
-            className={filter === item.value ? 'b2-summary-item active' : 'b2-summary-item'}
+            className={cx('b2-summary-item', filter === item.value && 'active')}
+            data-testid="records-summary-item"
             aria-pressed={filter === item.value}
             onClick={() => setFilter(item.value)}
           >
@@ -269,7 +281,7 @@ export function Records({
         ))}
       </div>
 
-      <div className="card b2-records-toolbar n7-records-toolbar">
+      <div className={`card ${cx('b2-records-toolbar', 'n7-records-toolbar')}`}>
         <label className="search-box">
           <Search size={14} />
           <input
@@ -301,41 +313,45 @@ export function Records({
           <option value="updated">按提交/更新时间</option>
           <option value="due">按截止时间</option>
         </select>
-        <div className="n7-records-quick-filters" role="group" aria-label="成绩与批语快捷筛选">
+        <div
+          className={cx('n7-records-quick-filters')}
+          role="group"
+          aria-label="成绩与批语快捷筛选"
+        >
           <button
             type="button"
-            className={gradedOnly ? 'n7-filter-chip active' : 'n7-filter-chip'}
+            className={cx('n7-filter-chip', gradedOnly && 'active')}
             aria-pressed={gradedOnly}
             onClick={() => setGradedOnly((prev) => !prev)}
           >
-            仅看已出分 <span className="n7-chip-count">{quickCounts.graded}</span>
+            仅看已出分 <span className={cx('n7-chip-count')}>{quickCounts.graded}</span>
           </button>
           <button
             type="button"
-            className={feedbackOnly ? 'n7-filter-chip active' : 'n7-filter-chip'}
+            className={cx('n7-filter-chip', feedbackOnly && 'active')}
             aria-pressed={feedbackOnly}
             onClick={() => setFeedbackOnly((prev) => !prev)}
           >
-            仅看有批语 <span className="n7-chip-count">{quickCounts.withFeedback}</span>
+            仅看有批语 <span className={cx('n7-chip-count')}>{quickCounts.withFeedback}</span>
           </button>
         </div>
         {shouldShowSourceFilter(allRecords, sourceFilter) ? (
           <SourceFilterPills items={allRecords} value={sourceFilter} onChange={setSourceFilter} />
         ) : null}
         {hasActiveFilters ? (
-          <button type="button" className="n7-reset-filters" onClick={resetFilters}>
+          <button type="button" className={cx('n7-reset-filters')} onClick={resetFilters}>
             清除全部筛选
           </button>
         ) : null}
-        <span className="b2-records-count">显示 {rows.length} 条</span>
-        <span className="b2-records-scroll-hint">
-          <span className="b2-scroll-line" aria-hidden="true" />
+        <span className={cx('b2-records-count')}>显示 {rows.length} 条</span>
+        <span className={cx('b2-records-scroll-hint')}>
+          <span className={cx('b2-scroll-line')} aria-hidden="true" />
           左右滚动查看全部 9 列
         </span>
       </div>
 
       {rows.length === 0 ? (
-        <div className="card b2-records-empty">
+        <div className={`card ${cx('b2-records-empty')}`}>
           <EmptyState
             icon={<FileText size={18} />}
             title="没有符合条件的作业记录"
@@ -354,25 +370,26 @@ export function Records({
           />
         </div>
       ) : (
-        <div className="card records-card b2-records-card">
+        <div className={`card ${cx('records-card', 'b2-records-card')}`}>
           <div
-            className="b2-records-scroll"
+            className={cx('b2-records-scroll')}
+            data-testid="records-scroll"
             tabIndex={0}
             role="region"
             aria-label="作业记录表格，可横向滚动"
           >
-            <table className="records-table b2-records-table">
+            <table className={cx('records-table', 'b2-records-table')} data-testid="records-table">
               <thead>
                 <tr>
-                  <th className="b2-col-task">作业名称</th>
-                  <th className="b2-col-course">课程 / 教学班</th>
-                  <th className="b2-col-due">截止时间</th>
-                  <th className="b2-col-submitted">提交时间</th>
-                  <th className="b2-col-status">平台状态</th>
-                  <th className="b2-col-score">成绩</th>
-                  <th className="b2-col-feedback">教师批语</th>
-                  <th className="b2-col-attachments">附件</th>
-                  <th className="b2-col-action">操作</th>
+                  <th className={cx('b2-col-task')}>作业名称</th>
+                  <th className={cx('b2-col-course')}>课程 / 教学班</th>
+                  <th className={cx('b2-col-due')}>截止时间</th>
+                  <th className={cx('b2-col-submitted')}>提交时间</th>
+                  <th className={cx('b2-col-status')}>平台状态</th>
+                  <th className={cx('b2-col-score')}>成绩</th>
+                  <th className={cx('b2-col-feedback')}>教师批语</th>
+                  <th className={cx('b2-col-attachments')}>附件</th>
+                  <th className={cx('b2-col-action')}>操作</th>
                 </tr>
               </thead>
               <tbody>
@@ -387,70 +404,78 @@ export function Records({
                   const attachmentTitle = task.attachments.map((item) => item.name).join('\n')
                   return (
                     <tr key={task.id}>
-                      <td className="b2-col-task">
+                      <td className={cx('b2-col-task')}>
                         <button
                           type="button"
-                          className="b2-record-title"
+                          className={cx('b2-record-title')}
                           onClick={() => onOpenTask(task)}
                           title={task.title}
                         >
                           {task.title}
                         </button>
                       </td>
-                      <td className="b2-col-course">
-                        <span className="b2-record-course">{course?.name ?? '未知课程'}</span>
+                      <td className={cx('b2-col-course')}>
+                        <span className={cx('b2-record-course')}>{course?.name ?? '未知课程'}</span>
                         {sameName && classLabel ? (
-                          <span className="records-class" title={classLabel}>
+                          <span
+                            className={cx('records-class')}
+                            data-testid="record-class"
+                            title={classLabel}
+                          >
                             {classLabel}
                           </span>
                         ) : null}
                       </td>
-                      <td className="b2-col-due b2-record-time">
-                        {formatDueAt(task.dueAt) || <span className="b2-muted">未设置</span>}
+                      <td className={cx('b2-col-due', 'b2-record-time')}>
+                        {formatDueAt(task.dueAt) || <span className={cx('b2-muted')}>未设置</span>}
                       </td>
-                      <td className="b2-col-submitted b2-record-time">
+                      <td className={cx('b2-col-submitted', 'b2-record-time')}>
                         {task.submittedAt ? (
                           formatOptionalDateTime(task.submittedAt)
                         ) : (
-                          <span className="b2-muted">未返回</span>
+                          <span className={cx('b2-muted')}>未返回</span>
                         )}
                       </td>
-                      <td className="b2-col-status">
+                      <td className={cx('b2-col-status')}>
                         <Badge
                           tone={platformStatusTone(task.platformStatusKind)}
-                          className={`records-status b2-record-status status-${task.platformStatusKind}`}
+                          className={`records-status status-${task.platformStatusKind} ${cx('b2-record-status')}`}
                         >
                           {platformStatusLabel(task.platformStatusKind)}
                         </Badge>
                         {isTaskClosedOrArchived(task) ? (
-                          <Badge tone="neutral" className="b2-archived-badge">
+                          <Badge tone="neutral" className={cx('b2-archived-badge')}>
                             {task.submissionClosed ? '已关闭作答' : '已归档'}
                           </Badge>
                         ) : null}
                         {task.platformStatus &&
                         task.platformStatus !== platformStatusLabel(task.platformStatusKind) ? (
-                          <span className="b2-record-raw" title={task.platformStatus}>
+                          <span className={cx('b2-record-raw')} title={task.platformStatus}>
                             原文：{task.platformStatus}
                           </span>
                         ) : null}
                       </td>
-                      <td className="b2-col-score">
-                        <span className="b2-record-score" data-score-state={scoreView.state}>
+                      <td className={cx('b2-col-score')}>
+                        <span
+                          className={cx('b2-record-score')}
+                          data-testid="record-score"
+                          data-score-state={scoreView.state}
+                        >
                           {scoreView.text}
                         </span>
                       </td>
-                      <td className="b2-col-feedback">
+                      <td className={cx('b2-col-feedback')}>
                         {task.teacherFeedback ? (
-                          <span className="b2-record-feedback" title={task.teacherFeedback}>
+                          <span className={cx('b2-record-feedback')} title={task.teacherFeedback}>
                             {task.teacherFeedback}
                           </span>
                         ) : (
-                          <span className="b2-muted">—</span>
+                          <span className={cx('b2-muted')}>—</span>
                         )}
                       </td>
-                      <td className="b2-col-attachments">
+                      <td className={cx('b2-col-attachments')}>
                         {task.attachments.length > 0 ? (
-                          <span className="b2-record-attachments" title={attachmentTitle}>
+                          <span className={cx('b2-record-attachments')} title={attachmentTitle}>
                             {task.attachments.slice(0, 2).map((attachment) => (
                               <span
                                 key={`${attachment.objectId ?? attachment.name}-${attachment.name}`}
@@ -459,18 +484,18 @@ export function Records({
                               </span>
                             ))}
                             {task.attachments.length > 2 ? (
-                              <span className="b2-more">+{task.attachments.length - 2}</span>
+                              <span className={cx('b2-more')}>+{task.attachments.length - 2}</span>
                             ) : null}
                           </span>
                         ) : (
-                          <span className="b2-muted">—</span>
+                          <span className={cx('b2-muted')}>—</span>
                         )}
                       </td>
-                      <td className="b2-col-action">
+                      <td className={cx('b2-col-action')}>
                         {portalAction.target ? (
                           <button
                             type="button"
-                            className="b2-record-open"
+                            className={cx('b2-record-open')}
                             title={portalAction.title}
                             onClick={() => onOpenInPortal(task)}
                           >
@@ -478,7 +503,11 @@ export function Records({
                             {portalAction.label}
                           </button>
                         ) : (
-                          <span className="b2-record-unavailable" title={portalAction.title}>
+                          <span
+                            className={cx('b2-record-unavailable')}
+                            data-testid="record-unavailable"
+                            title={portalAction.title}
+                          >
                             无可用入口
                           </span>
                         )}

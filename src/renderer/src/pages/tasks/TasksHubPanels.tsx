@@ -11,7 +11,11 @@ import type {
 import { Records } from '../Records'
 import { Exams } from '../Exams'
 import { DownloadQueue } from '../../components/DownloadQueue'
+import { createModuleCx } from '../../lib/css-modules'
 import type { TasksHubView } from '../Tasks'
+import tasksStyles from './TasksPage.module.css'
+
+const cx = createModuleCx(tasksStyles)
 
 export interface TasksHubPanelsProps {
   hubView: Exclude<TasksHubView, 'list'>
@@ -84,7 +88,7 @@ export function TasksHubPanels({
   if (hubView === 'records') {
     return (
       <div
-        className="tasks-hub-panel"
+        className={cx('tasks-hub-panel')}
         id="tasks-hub-panel"
         role="tabpanel"
         key={hubView}
@@ -108,7 +112,7 @@ export function TasksHubPanels({
   if (hubView === 'exams') {
     return (
       <div
-        className="tasks-hub-panel"
+        className={cx('tasks-hub-panel')}
         id="tasks-hub-panel"
         role="tabpanel"
         key={hubView}
@@ -132,14 +136,14 @@ export function TasksHubPanels({
   }
   return (
     <div
-      className="tasks-hub-panel"
+      className={cx('tasks-hub-panel')}
       id="tasks-hub-panel"
       role="tabpanel"
       key={hubView}
       data-hub-dir={hubDirection}
       aria-labelledby="tasks-hub-tab-downloads"
     >
-      <div className="studio-downloads-page-card">
+      <div className={cx('studio-downloads-page-card')}>
         <DownloadQueue
           readOnly={readOnly}
           downloads={downloads}

@@ -3,8 +3,12 @@ import { RotateCcw, Search } from 'lucide-react'
 import type { Course, Task, TaskPriority } from '@shared/types'
 import type { TaskDeadlineFilter, TaskSortMode, TaskStatusFilter } from '@shared/task-workflow'
 import { SourceFilterPills } from '../../components/SourceBadges'
+import { createModuleCx } from '../../lib/css-modules'
 import type { SourceFilter } from '../../lib/platform-filter'
 import { measureActiveThumb, sameRect, type SliderRect } from './slider-utils'
+import styles from './TasksFilterDock.module.css'
+
+const cx = createModuleCx(styles)
 
 export interface TasksStatusTab {
   value: TaskStatusFilter
@@ -89,11 +93,11 @@ export function TasksFilterDock({
   }, [status, tabs.length])
 
   return (
-    <div className="task-filter-dock tasks-control-dock">
+    <div className={cx('task-filter-dock', 'tasks-control-dock')}>
       {/* 上层主带：状态分段器 + 紧凑内联截止快筛，两层筛选坞瘦身为一条无缝控件带。 */}
-      <div className="tasks-dock-primary">
+      <div className={cx('tasks-dock-primary')}>
         <div
-          className={`b2-status-tabs${statusSlider ? ' is-slider-ready' : ''}`}
+          className={cx('b2-status-tabs', statusSlider ? 'is-slider-ready' : '')}
           role="group"
           aria-label="按状态筛选"
           ref={statusTabsRef}
@@ -102,22 +106,22 @@ export function TasksFilterDock({
             <button
               key={tab.value}
               type="button"
-              className={[
-                status === tab.value ? 'active' : '',
-                tab.count === 0 && status !== tab.value ? 'is-zero' : ''
-              ]
-                .filter(Boolean)
-                .join(' ')}
+              className={cx(
+                status === tab.value && 'active',
+                tab.count === 0 && status !== tab.value && 'is-zero'
+              )}
               aria-pressed={status === tab.value}
               onClick={() => onStatusChange(tab.value)}
             >
               <span>{tab.label}</span>
-              <span className="b2-tab-count">{tab.count}</span>
+              <span className={cx('b2-tab-count')} data-testid="tasks-tab-count">
+                {tab.count}
+              </span>
             </button>
           ))}
           {statusSlider ? (
             <span
-              className="tasks-status-slider"
+              className={cx('tasks-status-slider')}
               aria-hidden="true"
               style={{
                 transform: `translate3d(${statusSlider.left}px, ${statusSlider.top}px, 0)`,
@@ -128,19 +132,17 @@ export function TasksFilterDock({
           ) : null}
         </div>
         {tasks.length > 0 ? (
-          <div className="n7-ddl-pills" role="group" aria-label="按截止时间筛选">
+          <div className={cx('n7-ddl-pills')} role="group" aria-label="按截止时间筛选">
             {deadlinePills.map((pill) => (
               <button
                 key={pill.value}
                 type="button"
-                className={[
+                className={cx(
                   'n7-ddl-pill',
-                  pill.tone ?? '',
-                  deadlineFilter === pill.value ? 'active' : '',
-                  pill.count === 0 && deadlineFilter !== pill.value ? 'is-zero' : ''
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
+                  pill.tone,
+                  deadlineFilter === pill.value && 'active',
+                  pill.count === 0 && deadlineFilter !== pill.value && 'is-zero'
+                )}
                 aria-pressed={deadlineFilter === pill.value}
                 onClick={() => onDeadlineChange(pill.value)}
               >
@@ -153,9 +155,9 @@ export function TasksFilterDock({
       </div>
 
       {/* 下层轻搜索带：透明浅融合栏位，不再套白卡片。 */}
-      <section className="b2-task-toolbar tasks-dock-secondary" aria-label="任务筛选">
-        <div className="b2-task-filters">
-          <label className="search-box">
+      <section className={cx('b2-task-toolbar', 'tasks-dock-secondary')} aria-label="任务筛选">
+        <div className={cx('b2-task-filters')}>
+          <label className={`search-box ${cx('dock-search-box')}`}>
             <Search />
             <input
               value={query}
@@ -165,7 +167,7 @@ export function TasksFilterDock({
             />
           </label>
           <select
-            className="select"
+            className={`select ${cx('dock-select')}`}
             value={courseId}
             onChange={(event) => onCourseChange(event.target.value)}
             aria-label="按课程筛选"
@@ -178,7 +180,7 @@ export function TasksFilterDock({
             ))}
           </select>
           <select
-            className="select"
+            className={`select ${cx('dock-select')}`}
             value={priority}
             onChange={(event) => onPriorityChange(event.target.value as TaskPriority | 'all')}
             aria-label="按优先级筛选"
@@ -189,7 +191,7 @@ export function TasksFilterDock({
             <option value="low">低优先级</option>
           </select>
           <select
-            className="select"
+            className={`select ${cx('dock-select')}`}
             value={sortMode}
             onChange={(event) => onSortModeChange(event.target.value as TaskSortMode)}
             aria-label="排序方式"
@@ -202,7 +204,7 @@ export function TasksFilterDock({
             <SourceFilterPills items={tasks} value={sourceFilter} onChange={onSourceFilterChange} />
           ) : null}
           {hasActiveFilters ? (
-            <button type="button" className="n7-reset-filters" onClick={onReset}>
+            <button type="button" className={cx('n7-reset-filters')} onClick={onReset}>
               <RotateCcw size={12} /> 清除全部筛选
             </button>
           ) : null}

@@ -61,7 +61,7 @@ async function openRecords(): Promise<void> {
     .click()
   await expect(page.getByRole('heading', { name: '作业', exact: true })).toBeVisible()
   await page.getByRole('tab', { name: '成绩与批语' }).click()
-  await expect(page.locator('.b2-records-table')).toBeVisible()
+  await expect(page.locator('[data-testid="records-table"]')).toBeVisible()
 }
 
 interface SeedTask {
@@ -229,10 +229,10 @@ test('已批阅与已完成分开计数、分组和筛选', async () => {
 
   const reviewedGroup = page
     .locator('[data-testid="task-group"]')
-    .filter({ has: page.locator('.b2-group-title', { hasText: '已批阅' }) })
+    .filter({ has: page.locator('[data-testid="task-group-title"]', { hasText: '已批阅' }) })
   const doneGroup = page
     .locator('[data-testid="task-group"]')
-    .filter({ has: page.locator('.b2-group-title', { hasText: '已完成' }) })
+    .filter({ has: page.locator('[data-testid="task-group-title"]', { hasText: '已完成' }) })
   await expect(reviewedGroup).toContainText('B2 已批阅零分')
   await expect(reviewedGroup).not.toContainText('B2 已完成独立')
   await expect(doneGroup).toContainText('B2 已完成独立')
@@ -250,9 +250,9 @@ test('逾期不会覆盖平台状态，平台任务不能本地完成或删除',
   const pendingOverdue = page
     .locator('[data-testid="task-row"]')
     .filter({ hasText: 'B2 待审核且截止已过' })
-  await expect(pendingOverdue.locator('.platform-tag')).toHaveText('待审核')
-  await expect(pendingOverdue.locator('.b2-due-caption')).toHaveText('截止已过')
-  await expect(pendingOverdue.locator('.b2-local-badge')).toHaveCount(0)
+  await expect(pendingOverdue.locator('[data-testid="task-platform-badge"]')).toHaveText('待审核')
+  await expect(pendingOverdue.locator('[data-testid="task-due-caption"]')).toHaveText('截止已过')
+  await expect(pendingOverdue.locator('[data-testid="task-local-badge"]')).toHaveCount(0)
   await expect(pendingOverdue.locator('[data-testid="task-check"]')).toHaveCount(0)
 
   const reviewed = page.locator('[data-testid="task-row"]').filter({ hasText: 'B2 已批阅零分' })
@@ -284,13 +284,17 @@ test('Records 保留九列，1024 下内部滚动且汇总分离', async () => {
   await page.setViewportSize({ width: 1024, height: 900 })
   await openRecords()
 
-  const reviewedSummary = page.locator('.b2-summary-item').filter({ hasText: '已批阅' })
-  const doneSummary = page.locator('.b2-summary-item').filter({ hasText: '已完成' })
+  const reviewedSummary = page
+    .locator('[data-testid="records-summary-item"]')
+    .filter({ hasText: '已批阅' })
+  const doneSummary = page
+    .locator('[data-testid="records-summary-item"]')
+    .filter({ hasText: '已完成' })
   await expect(reviewedSummary).toContainText('1')
   await expect(doneSummary).toContainText('1')
-  await expect(page.locator('.b2-records-table thead th')).toHaveCount(9)
+  await expect(page.locator('[data-testid="records-table"] thead th')).toHaveCount(9)
 
-  const dimensions = await page.locator('.b2-records-scroll').evaluate((element) => ({
+  const dimensions = await page.locator('[data-testid="records-scroll"]').evaluate((element) => ({
     clientWidth: element.clientWidth,
     scrollWidth: element.scrollWidth
   }))
@@ -300,13 +304,17 @@ test('Records 保留九列，1024 下内部滚动且汇总分离', async () => {
   )
   expect(pageOverflow).toBeLessThanOrEqual(1)
 
-  const noEntryRow = page.locator('.b2-records-table tbody tr').filter({ hasText: 'B2 无官方入口' })
-  await noEntryRow.locator('.b2-record-unavailable').scrollIntoViewIfNeeded()
-  await expect(noEntryRow.locator('.b2-record-unavailable')).toBeVisible()
-  await expect(noEntryRow.locator('.b2-record-unavailable')).toHaveText('无可用入口')
+  const noEntryRow = page
+    .locator('[data-testid="records-table"] tbody tr')
+    .filter({ hasText: 'B2 无官方入口' })
+  await noEntryRow.locator('[data-testid="record-unavailable"]').scrollIntoViewIfNeeded()
+  await expect(noEntryRow.locator('[data-testid="record-unavailable"]')).toBeVisible()
+  await expect(noEntryRow.locator('[data-testid="record-unavailable"]')).toHaveText('无可用入口')
 
-  const zeroRow = page.locator('.b2-records-table tbody tr').filter({ hasText: 'B2 已批阅零分' })
-  await expect(zeroRow.locator('.b2-record-score')).toHaveText('0 / 100')
+  const zeroRow = page
+    .locator('[data-testid="records-table"] tbody tr')
+    .filter({ hasText: 'B2 已批阅零分' })
+  await expect(zeroRow.locator('[data-testid="record-score"]')).toHaveText('0 / 100')
 })
 
 test('TaskDetail 对无入口任务显示可见降级说明', async () => {
@@ -335,9 +343,11 @@ test('TaskDetail 为平台作业附件提供应用内下载入口', async () => 
     .click()
   const modal = page.locator('.modal')
   await expect(modal).toBeVisible()
-  const attachment = modal.locator('.b2-attachment-row').filter({ hasText: 'B2 附件模板.docx' })
+  const attachment = modal
+    .locator('[data-testid="task-attachment-row"]')
+    .filter({ hasText: 'B2 附件模板.docx' })
   await expect(attachment).toBeVisible()
-  await expect(attachment.locator('.b2-attachment-size')).toHaveText('17,851 字节')
+  await expect(attachment.locator('[data-testid="task-attachment-size"]')).toHaveText('17,851 字节')
   await expect(attachment.getByRole('button', { name: '下载' })).toBeEnabled()
   await page.locator('.modal-close').click()
 })
@@ -351,15 +361,17 @@ test('TaskDetail 的分数与本地/平台状态保持分离', async () => {
     .click()
   const modal = page.locator('.modal')
   await expect(modal).toBeVisible()
-  await expect(modal.locator('.b2-fact').filter({ hasText: '成绩' })).toContainText('0 / 100')
-  await expect(modal.locator('.b2-detail-feedback')).toContainText('完成度良好')
-  await modal.locator('.b2-more-summary').click()
-  await expect(modal.locator('.b2-state-panel').filter({ hasText: '平台状态' })).toContainText(
-    '已批阅'
-  )
-  await expect(modal.locator('.b2-state-panel').filter({ hasText: '本地状态' })).toContainText(
-    '未完成'
-  )
+  await expect(
+    modal.locator('[data-testid="task-detail-fact"]').filter({ hasText: '成绩' })
+  ).toContainText('0 / 100')
+  await expect(modal.locator('[data-testid="task-detail-feedback"]')).toContainText('完成度良好')
+  await modal.locator('[data-testid="task-detail-more-summary"]').click()
+  await expect(
+    modal.locator('[data-testid="task-detail-state-panel"]').filter({ hasText: '平台状态' })
+  ).toContainText('已批阅')
+  await expect(
+    modal.locator('[data-testid="task-detail-state-panel"]').filter({ hasText: '本地状态' })
+  ).toContainText('未完成')
   await page.locator('.modal-close').click()
 
   await page
@@ -367,13 +379,13 @@ test('TaskDetail 的分数与本地/平台状态保持分离', async () => {
     .filter({ hasText: 'B2 已完成独立' })
     .locator('[data-testid="task-row-main"]')
     .click()
-  await modal.locator('.b2-more-summary').click()
-  await expect(modal.locator('.b2-state-panel').filter({ hasText: '平台状态' })).toContainText(
-    '已完成'
-  )
-  await expect(modal.locator('.b2-state-panel').filter({ hasText: '本地状态' })).toContainText(
-    '已完成'
-  )
+  await modal.locator('[data-testid="task-detail-more-summary"]').click()
+  await expect(
+    modal.locator('[data-testid="task-detail-state-panel"]').filter({ hasText: '平台状态' })
+  ).toContainText('已完成')
+  await expect(
+    modal.locator('[data-testid="task-detail-state-panel"]').filter({ hasText: '本地状态' })
+  ).toContainText('已完成')
 })
 
 test('Records 同名教学班显示完整班级标识且不被裁切', async () => {
@@ -407,8 +419,10 @@ test('Records 同名教学班显示完整班级标识且不被裁切', async () 
   await page.reload()
   await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
   await openRecords()
-  const row = page.locator('.b2-records-table tbody tr').filter({ hasText: 'B2 已批阅零分' })
-  const classLabel = row.locator('.records-class')
+  const row = page
+    .locator('[data-testid="records-table"] tbody tr')
+    .filter({ hasText: 'B2 已批阅零分' })
+  const classLabel = row.locator('[data-testid="record-class"]')
   await expect(classLabel).toBeVisible()
   await expect(classLabel).toContainText('教学班')
   await expect(classLabel).toContainText('班级')

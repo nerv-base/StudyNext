@@ -8,7 +8,11 @@ import {
   resolveLastCompleteSyncAt,
   summarizeSyncIssueDetail
 } from '@shared/sync-feedback'
+import { createModuleCx } from '../../lib/css-modules'
 import { formatDateTime } from '../../lib/format'
+import tasksStyles from './TasksPage.module.css'
+
+const cx = createModuleCx(tasksStyles)
 
 export interface TasksSyncState {
   syncFailed: boolean
@@ -102,14 +106,14 @@ export function TasksSyncBanner({
   if (!syncFailed && !syncPartial && !syncExpired && !syncStale) return null
   return (
     <div
-      className={`today-sync-strip tone-${syncFailed ? 'danger' : 'warning'}`}
+      className={cx('today-sync-strip', syncFailed ? 'tone-danger' : 'tone-warning')}
       role={syncFailed ? 'alert' : 'status'}
     >
-      <div className="today-sync-strip-main">
-        <span className="today-sync-strip-icon" aria-hidden="true">
+      <div className={cx('today-sync-strip-main')}>
+        <span className={cx('today-sync-strip-icon')} aria-hidden="true">
           {syncStale ? <Clock3 size={14} /> : <AlertTriangle size={14} />}
         </span>
-        <strong className="today-sync-strip-label">
+        <strong className={cx('today-sync-strip-label')}>
           {syncFailed
             ? '最近同步失败，作业列表可能不是最新'
             : syncPartial
@@ -118,7 +122,7 @@ export function TasksSyncBanner({
                 ? '学习通登录已过期'
                 : '作业列表已较久未同步'}
         </strong>
-        <span className="today-sync-strip-detail">
+        <span className={cx('today-sync-strip-detail')}>
           {syncFailed
             ? `${syncIssueDetail ? `${syncIssueDetail} · ` : ''}${lastCompleteSyncAt ? `保留上次完整同步（${formatDateTime(lastCompleteSyncAt)}）` : '尚未完成过完整同步'}`
             : syncPartial
@@ -130,12 +134,12 @@ export function TasksSyncBanner({
                   : ''}
         </span>
       </div>
-      <div className="today-sync-strip-actions">
+      <div className={cx('today-sync-strip-actions')}>
         {securityBlocked && (onOpenChaoxingVerification || onOpenChaoxingHome) ? (
           <>
             <button
               type="button"
-              className="studio-strip-cta"
+              className={cx('studio-strip-cta')}
               onClick={() => (onOpenChaoxingVerification ?? onOpenChaoxingHome)?.()}
             >
               去学习通处理验证
@@ -152,7 +156,7 @@ export function TasksSyncBanner({
             ) : null}
           </>
         ) : syncExpired && onConnectChaoxing ? (
-          <button type="button" className="studio-strip-cta" onClick={onConnectChaoxing}>
+          <button type="button" className={cx('studio-strip-cta')} onClick={onConnectChaoxing}>
             重新登录
           </button>
         ) : onQuickSync ? (

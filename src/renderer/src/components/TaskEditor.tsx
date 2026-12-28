@@ -27,6 +27,10 @@ import type { NoticeTaskDraft } from '@shared/notes'
 import { Modal } from './Modal'
 import { ConfirmDialog } from './ConfirmDialog'
 import { errorMessage, reminderOffsetLabel } from '../lib/format'
+import { createModuleCx } from '../lib/css-modules'
+import styles from './TaskEditor.module.css'
+
+const cx = createModuleCx(styles)
 
 interface TaskEditorProps {
   task: Task | null
@@ -205,13 +209,13 @@ export function TaskEditor({
       >
         <form id="task-editor-form" onSubmit={(event) => void handleSubmit(event)}>
           {error ? (
-            <div className="import-result failure" style={{ margin: '0 0 14px' }}>
+            <div className={cx('import-result', 'failure')} style={{ margin: '0 0 14px' }}>
               {error}
             </div>
           ) : null}
-          <div className="form-grid">
-            <label className="field full">
-              <span className="field-label">任务标题</span>
+          <div className={cx('form-grid')}>
+            <label className={cx('field', 'full')}>
+              <span className={cx('field-label')}>任务标题</span>
               <input
                 className="input"
                 value={title}
@@ -222,8 +226,8 @@ export function TaskEditor({
               />
             </label>
 
-            <label className="field">
-              <span className="field-label">所属课程</span>
+            <label className={cx('field')}>
+              <span className={cx('field-label')}>所属课程</span>
               <select
                 className="input"
                 value={courseId}
@@ -239,8 +243,8 @@ export function TaskEditor({
             </label>
 
             {showDueInput ? (
-              <label className="field">
-                <span className="field-label">截止时间</span>
+              <label className={cx('field')}>
+                <span className={cx('field-label')}>截止时间</span>
                 <input
                   className="input"
                   type="datetime-local"
@@ -250,19 +254,23 @@ export function TaskEditor({
                     setDueEdited(true)
                   }}
                 />
-                <span className="field-hint">按本机时区保存，修改时间会重新计算提醒。</span>
+                <span className={cx('field-hint')}>按本机时区保存，修改时间会重新计算提醒。</span>
               </label>
             ) : (
-              <div className="field">
-                <span className="field-label">截止时间待确认</span>
-                <button type="button" className="btn small" onClick={() => setShowDueInput(true)}>
+              <div className={cx('field')}>
+                <span className={cx('field-label')}>截止时间待确认</span>
+                <button
+                  type="button"
+                  className={'btn ' + cx('small')}
+                  onClick={() => setShowDueInput(true)}
+                >
                   设置具体时间
                 </button>
               </div>
             )}
 
-            <label className="field">
-              <span className="field-label">优先级</span>
+            <label className={cx('field')}>
+              <span className={cx('field-label')}>优先级</span>
               <select
                 className="input"
                 value={priority}
@@ -274,8 +282,8 @@ export function TaskEditor({
               </select>
             </label>
 
-            <label className="field">
-              <span className="field-label">任务类型</span>
+            <label className={cx('field')}>
+              <span className={cx('field-label')}>任务类型</span>
               <select
                 className="input"
                 value={kind}
@@ -293,15 +301,15 @@ export function TaskEditor({
 
             {task ? (
               platformTask ? (
-                <div className="field">
-                  <span className="field-label">完成状态</span>
-                  <div className="field-hint" style={{ marginTop: 8, lineHeight: 1.6 }}>
+                <div className={cx('field')}>
+                  <span className={cx('field-label')}>完成状态</span>
+                  <div className={cx('field-hint')} style={{ marginTop: 8, lineHeight: 1.6 }}>
                     由{dataSourceLabel(task.source)}同步，本地不能修改完成状态。
                   </div>
                 </div>
               ) : (
-                <label className="field">
-                  <span className="field-label">完成状态</span>
+                <label className={cx('field')}>
+                  <span className={cx('field-label')}>完成状态</span>
                   <select
                     className="input"
                     value={status}
@@ -314,8 +322,8 @@ export function TaskEditor({
               )
             ) : null}
 
-            <label className="field full">
-              <span className="field-label">备注说明</span>
+            <label className={cx('field', 'full')}>
+              <span className={cx('field-label')}>备注说明</span>
               <textarea
                 className="textarea"
                 value={description}
@@ -325,24 +333,26 @@ export function TaskEditor({
               />
             </label>
 
-            <div className="field full">
+            <div className={cx('field', 'full')}>
               <span
-                className="field-label"
+                className={cx('field-label')}
                 style={{ display: 'flex', alignItems: 'center', gap: 6 }}
               >
                 <BellPlus size={13} /> 截止提醒
               </span>
-              <span className="field-hint" style={{ marginTop: -2 }}>
+              <span className={cx('field-hint')} style={{ marginTop: -2 }}>
                 应用运行期间由本地调度器实时提醒；安装版退出后也可由 Windows
                 任务计划程序继续检查，重新打开时会自动补发最近 10 分钟内错过的提醒。
               </span>
-              <div className="reminder-options" style={{ marginTop: 4 }}>
+              <div className={cx('reminder-options')} style={{ marginTop: 4 }}>
                 {allOffsets.map((minutes) => (
                   <button
                     key={minutes}
                     type="button"
                     className={
-                      offsets.includes(minutes) ? 'reminder-option active' : 'reminder-option'
+                      offsets.includes(minutes)
+                        ? cx('reminder-option', 'active')
+                        : cx('reminder-option')
                     }
                     aria-pressed={offsets.includes(minutes)}
                     onClick={() => toggleOffset(minutes)}
@@ -350,9 +360,11 @@ export function TaskEditor({
                     {reminderOffsetLabel(minutes)}
                   </button>
                 ))}
-                {offsets.length === 0 ? <span className="field-hint">当前未启用提醒</span> : null}
+                {offsets.length === 0 ? (
+                  <span className={cx('field-hint')}>当前未启用提醒</span>
+                ) : null}
               </div>
-              <div className="custom-reminder">
+              <div className={cx('custom-reminder')}>
                 <input
                   className="input"
                   type="text"
@@ -367,10 +379,10 @@ export function TaskEditor({
                   placeholder="自定义分钟"
                   aria-label="自定义提醒分钟数"
                 />
-                <button type="button" className="btn small" onClick={addCustomOffset}>
+                <button type="button" className={'btn ' + cx('small')} onClick={addCustomOffset}>
                   <Plus size={13} /> 添加
                 </button>
-                <span className="field-hint">范围 {REMINDER_MIN_MINUTES} 分钟 – 30 天</span>
+                <span className={cx('field-hint')}>范围 {REMINDER_MIN_MINUTES} 分钟 – 30 天</span>
               </div>
             </div>
           </div>

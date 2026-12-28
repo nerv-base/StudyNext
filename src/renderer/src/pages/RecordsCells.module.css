@@ -1,0 +1,169 @@
+/* 作业记录表格单元格局部样式：无层 CSS Modules 需显式编码最终生效的级联结果。 */
+
+.b2-record-title {
+  display: -webkit-box;
+  width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ds-text);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.b2-record-title:hover {
+  color: var(--ds-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.b2-record-title:focus-visible {
+  outline: none;
+  border-radius: var(--ds-radius-xs);
+  box-shadow: var(--ds-focus-ring);
+}
+
+.b2-record-course {
+  display: block;
+  overflow: hidden;
+  color: var(--ds-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.records-class {
+  display: block;
+  max-width: 100%;
+  margin-top: 3px;
+  color: var(--ds-text-faint);
+  font-size: 11px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.b2-record-status {
+  white-space: nowrap;
+}
+
+.b2-archived-badge {
+  min-height: 20px;
+  margin-left: 4px;
+  white-space: nowrap;
+}
+
+.b2-record-raw {
+  display: block;
+  max-width: 100%;
+  margin-top: 4px;
+  overflow: hidden;
+  color: var(--ds-text-faint);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.b2-record-score {
+  display: inline-block;
+  max-width: none;
+  padding: 1px 10px;
+  overflow: visible;
+  border: 1px solid color-mix(in srgb, var(--ds-accent) 22%, var(--craft-border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ds-accent) 7%, var(--craft-surface));
+  color: var(--ds-text);
+  font-family: var(--ds-font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 620;
+  line-height: 1.5;
+  text-overflow: clip;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.b2-record-score[data-score-state='missing'] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ds-text-faint);
+  font-weight: 400;
+}
+
+.b2-record-feedback {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ds-text-soft);
+  font-size: 10.5px;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.b2-record-attachments {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.b2-record-attachments > span {
+  overflow: hidden;
+  color: var(--ds-text-soft);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.b2-record-attachments > span.b2-more {
+  color: var(--ds-text-faint);
+}
+
+.b2-record-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-surface);
+  color: var(--ds-text-soft);
+  font: inherit;
+  font-size: 10px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.b2-record-open:hover {
+  border-color: var(--ds-accent);
+  color: var(--ds-accent);
+}
+
+.b2-record-open:focus-visible {
+  outline: none;
+  box-shadow: var(--ds-focus-ring);
+}
+
+.b2-record-unavailable {
+  display: inline-block;
+  color: var(--ds-text-faint);
+  font-size: 9.5px;
+  line-height: 1.4;
+}
+
+.b2-muted {
+  color: var(--ds-text-faint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .b2-record-title,
+  .b2-record-open {
+    transition: none;
+  }
+}

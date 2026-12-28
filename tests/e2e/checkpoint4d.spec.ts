@@ -32,7 +32,7 @@ async function openCourseMaterials(classLabel: string): Promise<void> {
   if ((await closeDownloads.count()) > 0) await closeDownloads.click()
   await page.locator('.course-rail-item').filter({ hasText: classLabel }).click()
   await page.getByRole('tab', { name: /课件资料/ }).click()
-  await expect(page.locator('.course-materials-pane')).toBeVisible()
+  await expect(page.locator('[data-testid="course-materials-pane"]')).toBeVisible()
 }
 
 async function launch(): Promise<void> {
@@ -202,25 +202,33 @@ test('课程空间按课程与教学班隔离资料，同名资料不合并', as
   await expect(
     page.locator('.course-rail-item').filter({ hasText: '教学班 2024级2班' })
   ).toHaveCount(1)
-  await expect(page.locator('.materials-item')).toHaveCount(4)
-  await expect(page.locator('.materials-item').filter({ hasText: '同名讲义.pdf' })).toHaveCount(2)
+  await expect(page.locator('[data-testid="material-row"]')).toHaveCount(4)
+  await expect(
+    page.locator('[data-testid="material-row"]').filter({ hasText: '同名讲义.pdf' })
+  ).toHaveCount(2)
 
   await openCourseMaterials('2024级2班')
-  await expect(page.locator('.materials-item')).toHaveCount(1)
-  await expect(page.locator('.materials-item').filter({ hasText: '同名讲义.pdf' })).toHaveCount(1)
+  await expect(page.locator('[data-testid="material-row"]')).toHaveCount(1)
+  await expect(
+    page.locator('[data-testid="material-row"]').filter({ hasText: '同名讲义.pdf' })
+  ).toHaveCount(1)
 })
 
 test('资料行展示下载状态，中断任务在重启后恢复为可重试状态', async () => {
   await openCourseMaterials('2024级1班')
   const completed = page
-    .locator('.materials-item')
+    .locator('[data-testid="material-row"]')
     .filter({ hasText: '同名讲义.pdf' })
     .filter({ hasText: '已完成' })
   await expect(completed).toHaveCount(1)
-  await expect(completed.locator('.download-inline-state.completed')).toContainText('已完成')
+  await expect(
+    completed.locator(
+      '[data-testid="material-row-download-state"][data-download-state="completed"]'
+    )
+  ).toContainText('已完成')
 
   const interruptedA = page
-    .locator('.materials-item')
+    .locator('[data-testid="material-row"]')
     .filter({ hasText: '同名讲义.pdf' })
     .filter({ hasText: '下载失败或中断' })
   await expect(interruptedA).toHaveCount(1)
@@ -228,27 +236,29 @@ test('资料行展示下载状态，中断任务在重启后恢复为可重试�
   await page.locator('.rail-downloads-btn').click()
   const queue = page.getByRole('region', { name: '下载队列' })
   await expect(queue).toBeVisible()
-  await expect(queue.locator('.download-queue-item')).toHaveCount(3)
+  await expect(queue.locator('[data-testid="download-queue-item"]')).toHaveCount(3)
   await expect(queue).toContainText('下载失败或中断')
   await expect(queue.getByRole('button', { name: '重试下载' })).toHaveCount(2)
   await expect(queue.getByRole('button', { name: '再次下载' })).toHaveCount(1)
 
   await queue.getByRole('button', { name: '清除全部已结束记录' }).click()
-  await expect(page.locator('.download-queue-empty')).toBeVisible()
+  await expect(page.locator('[data-testid="download-queue-empty"]')).toBeVisible()
 })
 
 test('不支持内嵌预览的官方文件在官方页面打开，第三方文件在系统浏览器打开', async () => {
   await openCourseMaterials('2024级1班')
-  const doc = page.locator('.materials-item').filter({ hasText: '实验指导.docx' })
-  await expect(doc.locator('.materials-main')).toHaveAttribute(
+  const doc = page.locator('[data-testid="material-row"]').filter({ hasText: '实验指导.docx' })
+  await expect(doc.locator('[data-testid="material-row-main"]')).toHaveAttribute(
     'title',
     '该文件不支持应用内预览，将在学习通官方页面打开'
   )
   await expect(doc.getByRole('button', { name: /在官方页面打开 实验指导.docx/ })).toBeVisible()
   await expect(doc.getByRole('button', { name: /下载 实验指导.docx/ })).toBeVisible()
 
-  const thirdParty = page.locator('.materials-item').filter({ hasText: '第三方讲义.pdf' })
-  await expect(thirdParty.locator('.materials-main')).toHaveAttribute(
+  const thirdParty = page
+    .locator('[data-testid="material-row"]')
+    .filter({ hasText: '第三方讲义.pdf' })
+  await expect(thirdParty.locator('[data-testid="material-row-main"]')).toHaveAttribute(
     'title',
     '该链接不在学习通域名，将在系统浏览器打开'
   )

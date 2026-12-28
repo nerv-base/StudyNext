@@ -296,22 +296,22 @@ test('N-006-R 1：清除队列后仍识别并打开已下载文件，不删除�
   await expect(page.locator('.studio-course-shell')).toBeVisible()
   await page.locator('.course-rail-item[data-course-id="mat-course-a"]').click()
   await page.getByRole('tab', { name: /课件资料/ }).click()
-  await expect(page.locator('.course-materials-pane')).toBeVisible()
+  await expect(page.locator('[data-testid="course-materials-pane"]')).toBeVisible()
 
   // 1. Open Download Manager -> clear all finished queue records -> user file stays intact & material stays recognized!
   await page
-    .locator('.materials-download-strip')
+    .locator('[data-testid="materials-download-strip"]')
     .getByRole('button', { name: /打开下载管理/ })
     .click()
   const queue = page.getByRole('region', { name: '下载队列' })
   await expect(queue).toBeVisible()
   await queue.getByRole('button', { name: '清除全部已结束记录' }).click()
-  await expect(page.locator('.download-queue-empty')).toBeVisible()
+  await expect(page.locator('[data-testid="download-queue-empty"]')).toBeVisible()
   expect(existsSync(LOCAL_FILE_A)).toBe(true)
 
   // Return to Course A materials -> mat-a-done STILL shows local copy & opens exact file via production IPC!
   await page.getByRole('button', { name: '返回课程' }).click()
-  const doneRow = page.locator('.materials-item[data-material-id="mat-a-done"]')
+  const doneRow = page.locator('[data-testid="material-row"][data-material-id="mat-a-done"]')
   await expect(doneRow).toContainText('已下载')
   await doneRow.getByRole('button', { name: /打开已下载文件 第一章讲义.pdf/ }).click()
   await expect.poll(getOpenedPaths).toEqual([LOCAL_FILE_A])
@@ -384,7 +384,9 @@ test('N-006-R 1：清除队列后仍识别并打开已下载文件，不删除�
   await page.getByRole('tab', { name: /课件资料/ }).click()
   await expect(page.getByRole('button', { name: '已下载 0' })).toBeVisible({ timeout: 10_000 })
   await expect(page.getByRole('button', { name: '未下载 3' })).toBeVisible()
-  const doneRowAfterRestart = page.locator('.materials-item[data-material-id="mat-a-done"]')
+  const doneRowAfterRestart = page.locator(
+    '[data-testid="material-row"][data-material-id="mat-a-done"]'
+  )
   await expect(
     doneRowAfterRestart.getByRole('button', { name: /打开已下载文件 第一章讲义.pdf/ })
   ).toHaveCount(0)
@@ -497,7 +499,7 @@ test('N-006-R 2：仅当前课程筛选批量重试不波及他课、同来源�
   await page.locator('.course-rail-item[data-course-id="mat-course-a"]').click()
   await page.getByRole('tab', { name: /课件资料/ }).click()
   await page
-    .locator('.materials-download-strip')
+    .locator('[data-testid="materials-download-strip"]')
     .getByRole('button', { name: /打开下载管理/ })
     .click()
 
@@ -652,7 +654,7 @@ test('N-006-R2：资料页空闲零循环刷新、旧记录缺失不误删新副
   await page.locator('.studio-pill-item', { hasText: '课程' }).click()
   await page.locator('.course-rail-item[data-course-id="mat-course-a"]').click()
   await page.getByRole('tab', { name: /课件资料/ }).click()
-  await expect(page.locator('.course-materials-pane')).toBeVisible()
+  await expect(page.locator('[data-testid="course-materials-pane"]')).toBeVisible()
   await page.waitForTimeout(250)
   const countAfterEnter = await getLocalFilesIpcCount()
   expect(countAfterEnter).toBeGreaterThanOrEqual(1)
@@ -672,13 +674,13 @@ test('N-006-R2：资料页空闲零循环刷新、旧记录缺失不误删新副
 
   // 2. Opening old missing download record `dl-multi-old` must NOT wipe valid `dl-multi-new` local copy index!
   await page
-    .locator('.materials-download-strip')
+    .locator('[data-testid="materials-download-strip"]')
     .getByRole('button', { name: /打开下载管理/ })
     .click()
   const queue = page.getByRole('region', { name: '下载队列' })
   await expect(queue).toBeVisible()
   await queue
-    .locator('.download-queue-item')
+    .locator('[data-testid="download-queue-item"]')
     .filter({ hasText: '双副本讲义.pdf' })
     .getByRole('button', { name: '打开文件' })
     .click()
@@ -692,7 +694,7 @@ test('N-006-R2：资料页空闲零循环刷新、旧记录缺失不误删新副
   // Return to Course A materials -> clicking 打开文件 on 双副本讲义.pdf opens multiNewPath!
   await page.getByRole('button', { name: '返回课程' }).click()
   await page
-    .locator('.materials-item[data-material-id="mat-a-multi"]')
+    .locator('[data-testid="material-row"][data-material-id="mat-a-multi"]')
     .getByRole('button', { name: /打开已下载文件 双副本讲义.pdf/ })
     .click()
   await expect.poll(getOpenedPaths).toEqual([multiNewPath])
@@ -711,11 +713,11 @@ test('N-006-R2：资料页空闲零循环刷新、旧记录缺失不误删新副
 
   // Clear finished queue records
   await page
-    .locator('.materials-download-strip')
+    .locator('[data-testid="materials-download-strip"]')
     .getByRole('button', { name: /打开下载管理/ })
     .click()
   await queue.getByRole('button', { name: '清除全部已结束记录' }).click()
-  await expect(page.locator('.download-queue-empty')).toBeVisible()
+  await expect(page.locator('[data-testid="download-queue-empty"]')).toBeVisible()
   await page.getByRole('button', { name: '返回课程' }).click()
 
   // Batch summary MUST NOT regress to "传输中"; observed terminal failure state is preserved!

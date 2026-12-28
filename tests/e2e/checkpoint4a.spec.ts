@@ -118,7 +118,7 @@ test('课程空间切换课件资料标签保留当前课程上下文', async ()
   await expect(page.locator('.course-hero-title')).toHaveText(courseName)
 
   await page.getByRole('tab', { name: /课件资料/ }).click()
-  await expect(page.locator('.course-materials-pane')).toBeVisible()
+  await expect(page.locator('[data-testid="course-materials-pane"]')).toBeVisible()
   await expect(page.locator('.course-hero-title')).toHaveText(courseName)
 })
 

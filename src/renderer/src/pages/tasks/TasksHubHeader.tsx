@@ -2,12 +2,15 @@ import { useLayoutEffect, useMemo, useRef, useState, type JSX, type KeyboardEven
 import { Clock3, Download, FolderOpen, Plus, RefreshCw } from 'lucide-react'
 import type { PortalDownload } from '@shared/types'
 import { Button } from '../../ui/primitives'
+import { createModuleCx } from '../../lib/css-modules'
 import { formatDateTime, relativeTime } from '../../lib/format'
 import type { TasksHubView } from '../Tasks'
+import tasksStyles from './TasksPage.module.css'
 import { measureActiveThumb, sameRect, type SliderRect } from './slider-utils'
 
 /** 作业枢纽页签顺序：与仓内 tablist 按钮顺序严格一致，供方向键导航使用。 */
 const HUB_TAB_VIEWS: readonly TasksHubView[] = ['list', 'records', 'exams', 'downloads']
+const cx = createModuleCx(tasksStyles)
 
 export interface TasksHubHeaderProps {
   hubView: TasksHubView
@@ -104,10 +107,10 @@ export function TasksHubHeader({
 
   return (
     <header className="studio-page-head">
-      <div className="studio-tasks-title-group">
+      <div className={cx('studio-tasks-title-group')}>
         <h1 className="page-title">作业</h1>
         <div
-          className={`segmented tasks-hub-tabs${hubSlider ? ' is-slider-ready' : ''}`}
+          className={cx('tasks-hub-tabs', hubSlider && 'is-slider-ready')}
           role="tablist"
           aria-label="作业视图切换"
           ref={hubTablistRef}
@@ -119,7 +122,7 @@ export function TasksHubHeader({
             aria-controls="tasks-hub-panel"
             tabIndex={hubView === 'list' ? 0 : -1}
             aria-selected={hubView === 'list'}
-            className={hubView === 'list' ? 'active' : ''}
+            className={cx(hubView === 'list' && 'active')}
             onClick={() => onViewChange('list')}
             onKeyDown={(event) => handleHubTabKeyDown(event, 0)}
           >
@@ -132,7 +135,7 @@ export function TasksHubHeader({
             aria-controls="tasks-hub-panel"
             tabIndex={hubView === 'records' ? 0 : -1}
             aria-selected={hubView === 'records'}
-            className={hubView === 'records' ? 'active' : ''}
+            className={cx(hubView === 'records' && 'active')}
             onClick={() => onViewChange('records')}
             onKeyDown={(event) => handleHubTabKeyDown(event, 1)}
           >
@@ -145,7 +148,7 @@ export function TasksHubHeader({
             aria-controls="tasks-hub-panel"
             tabIndex={hubView === 'exams' ? 0 : -1}
             aria-selected={hubView === 'exams'}
-            className={hubView === 'exams' ? 'active' : ''}
+            className={cx(hubView === 'exams' && 'active')}
             onClick={() => onViewChange('exams')}
             onKeyDown={(event) => handleHubTabKeyDown(event, 2)}
           >
@@ -158,28 +161,28 @@ export function TasksHubHeader({
             aria-controls="tasks-hub-panel"
             tabIndex={hubView === 'downloads' ? 0 : -1}
             aria-selected={hubView === 'downloads'}
-            className={hubView === 'downloads' ? 'active' : ''}
+            className={cx(hubView === 'downloads' && 'active')}
             onClick={() => onViewChange('downloads')}
             onKeyDown={(event) => handleHubTabKeyDown(event, 3)}
           >
             <Download size={13} aria-hidden="true" />
             <span>下载管理</span>
             {activeDownloadCount > 0 ? (
-              <span className="tasks-downloads-tab-badge is-active">
+              <span className={cx('tasks-downloads-tab-badge', 'is-active')}>
                 {activeDownloadCount} 进行中
               </span>
             ) : failedDownloadCount > 0 ? (
               <>
-                <span className="tasks-downloads-tab-count">({downloads.length})</span>
-                <span className="tasks-downloads-tab-dot" aria-hidden="true" />
+                <span className={cx('tasks-downloads-tab-count')}>({downloads.length})</span>
+                <span className={cx('tasks-downloads-tab-dot')} aria-hidden="true" />
               </>
             ) : downloads.length > 0 ? (
-              <span className="tasks-downloads-tab-count">({downloads.length})</span>
+              <span className={cx('tasks-downloads-tab-count')}>({downloads.length})</span>
             ) : null}
           </button>
           {hubSlider ? (
             <span
-              className="tasks-hub-slider"
+              className={cx('tasks-hub-slider')}
               aria-hidden="true"
               style={{
                 transform: `translate3d(${hubSlider.left}px, ${hubSlider.top}px, 0)`,
@@ -192,7 +195,7 @@ export function TasksHubHeader({
         {hubView === 'list' && overdueCount > 0 ? (
           <button
             type="button"
-            className="studio-overdue-hint"
+            className={cx('studio-overdue-hint')}
             data-testid="tasks-overdue-hint"
             aria-pressed={overduePressed}
             onClick={onToggleOverdue}
@@ -203,7 +206,7 @@ export function TasksHubHeader({
         ) : null}
         {hubView === 'list' && lastCompleteSyncAt && !syncFailed && !syncPartial && !syncExpired ? (
           <span
-            className={syncStale ? 'studio-freshness-pill warn' : 'studio-freshness-pill'}
+            className={cx('studio-freshness-pill', syncStale && 'warn')}
             title={`上次完整同步：${formatDateTime(lastCompleteSyncAt)}`}
           >
             <Clock3 size={11} aria-hidden="true" />

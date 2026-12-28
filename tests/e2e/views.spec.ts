@@ -75,7 +75,7 @@ test('所有主要视图在浅色与深色主题下完整渲染并支持自由�
   await page.screenshot({ path: 'test-results/studio-tasks-light.png' })
 
   await page.getByRole('tab', { name: /考试安排/ }).click()
-  await expect(page.locator('.studio-exams-embedded')).toBeVisible()
+  await expect(page.locator('[data-testid="exams-embedded"]')).toBeVisible()
   await page.waitForTimeout(250)
   await page.screenshot({ path: 'test-results/studio-exams-light.png' })
   await page.getByRole('tab', { name: '作业清单', exact: true }).click()
@@ -96,7 +96,7 @@ test('所有主要视图在浅色与深色主题下完整渲染并支持自由�
   await page.screenshot({ path: 'test-results/studio-tasks-dark.png' })
 
   await page.getByRole('tab', { name: /考试安排/ }).click()
-  await expect(page.locator('.studio-exams-embedded')).toBeVisible()
+  await expect(page.locator('[data-testid="exams-embedded"]')).toBeVisible()
   await page.waitForTimeout(250)
   await page.screenshot({ path: 'test-results/studio-exams-dark.png' })
   await page.getByRole('tab', { name: '作业清单', exact: true }).click()

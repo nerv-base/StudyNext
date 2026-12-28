@@ -867,7 +867,7 @@ test.describe('今日页与多视图日程', () => {
     await expect(weekAgendaChip).toBeVisible()
     await weekAgendaChip.click()
     await expect(page.locator('.modal')).toBeVisible()
-    await expect(page.locator('.b2-detail-title')).toHaveText('N8 下午作业')
+    await expect(page.locator('[data-testid="task-detail-title"]')).toHaveText('N8 下午作业')
     await page.locator('.modal-close').click()
 
     await page
@@ -994,15 +994,21 @@ test('固定时钟下陈旧进行中考试不遮蔽明日占位分考试，且�
       // 5) 考试安排页状态一致：陈旧快照显示“时间待确认”且保留原“进行中”标签；明日占位分考试显示“即将开始”与“—”分
       await isolatedPage.locator('.studio-pill-item', { hasText: '作业' }).click()
       await isolatedPage.getByRole('tab', { name: /考试安排/ }).click()
-      const staleCard = isolatedPage.locator('.exam-card').filter({ hasText: 'R2 陈旧进行中快照' })
-      await expect(staleCard.locator('.exam-status')).toHaveText('时间待确认')
-      await expect(staleCard.locator('.exam-chip', { hasText: '进行中' })).toBeVisible()
+      const staleCard = isolatedPage
+        .locator('[data-testid="exam-card"]')
+        .filter({ hasText: 'R2 陈旧进行中快照' })
+      await expect(staleCard.locator('[data-testid="exam-status"]')).toHaveText('时间待确认')
+      await expect(
+        staleCard.locator('[data-testid="exam-chip"]', { hasText: '进行中' })
+      ).toBeVisible()
 
-      const tmrCard = isolatedPage.locator('.exam-card').filter({ hasText: 'R2 明日占位分考试' })
-      await expect(tmrCard.locator('.exam-status')).toHaveText('即将开始')
+      const tmrCard = isolatedPage
+        .locator('[data-testid="exam-card"]')
+        .filter({ hasText: 'R2 明日占位分考试' })
+      await expect(tmrCard.locator('[data-testid="exam-status"]')).toHaveText('即将开始')
       await expect(tmrCard).toContainText('待进行')
       await expect(tmrCard).not.toContainText('已结束')
-      await expect(tmrCard.locator('.exam-meta')).not.toContainText('--')
+      await expect(tmrCard.locator('[data-testid="exam-meta"]')).not.toContainText('--')
     }
   )
 })

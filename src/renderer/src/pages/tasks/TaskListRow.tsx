@@ -37,6 +37,11 @@ import { Badge, DdlBurnLine, TaskCheckMark } from '../../ui/primitives'
 import { platformStatusTone } from '../../ui/status'
 import { SourcePill } from '../../components/SourceBadges'
 import { READ_ONLY_WORKSPACE_HINT } from '../../lib/workspace-capabilities'
+import { createModuleCx } from '../../lib/css-modules'
+import styles from './TaskListRow.module.css'
+import metaStyles from './TaskListRowMeta.module.css'
+
+const cx = createModuleCx(styles, metaStyles)
 
 export interface TaskListRowProps {
   task: Task
@@ -116,29 +121,25 @@ export function TaskListRow({
           : 'todo'
   return (
     <div
-      className={[
+      className={cx(
         'task-row',
         'b2-task-row',
-        completed ? 'done' : '',
-        pendingReview ? 'is-pending-review' : '',
-        actionableOverdue ? 'is-overdue' : '',
-        closedOrArchived ? 'is-archived' : '',
+        completed && 'done',
+        pendingReview && 'is-pending-review',
+        actionableOverdue && 'is-overdue',
+        closedOrArchived && 'is-archived',
         hasStatusBadges ? 'has-status' : 'no-status'
-      ]
-        .filter(Boolean)
-        .join(' ')}
+      )}
       data-testid="task-row"
     >
       {showTaskCheck ? (
         <button
           type="button"
-          className={[
+          className={cx(
             'task-check',
-            task.status === 'done' ? 'checked' : '',
-            justCompleted ? 'is-celebrating' : ''
-          ]
-            .filter(Boolean)
-            .join(' ')}
+            task.status === 'done' && 'checked',
+            justCompleted && 'is-celebrating'
+          )}
           aria-label={task.status === 'done' ? '标记为待完成' : '标记为完成'}
           aria-pressed={task.status === 'done'}
           onClick={() => onToggle(task)}
@@ -148,16 +149,14 @@ export function TaskListRow({
           data-checked={task.status === 'done' ? 'true' : 'false'}
         >
           <TaskCheckMark />
-          {justCompleted ? <span className="task-check-burst" aria-hidden="true" /> : null}
+          {justCompleted ? <span className={cx('task-check-burst')} aria-hidden="true" /> : null}
         </button>
       ) : (
         <span
-          className={['task-status-slot', `is-${slotKind}`, actionableOverdue ? 'is-overdue' : '']
-            .filter(Boolean)
-            .join(' ')}
+          className={cx('task-status-slot', `is-${slotKind}`, actionableOverdue && 'is-overdue')}
           aria-hidden="true"
         >
-          {slotKind === 'todo' ? <span className="task-status-dot is-ring" /> : null}
+          {slotKind === 'todo' ? <span className={cx('task-status-dot', 'is-ring')} /> : null}
           {slotKind === 'review' ? <Clock3 size={13} /> : null}
           {slotKind === 'done' || slotKind === 'submitted' ? <Check size={13} /> : null}
           {slotKind === 'archived' ? <Archive size={13} /> : null}
@@ -165,20 +164,20 @@ export function TaskListRow({
       )}
       <button
         type="button"
-        className="task-row-main b2-task-main"
+        className={cx('task-row-main', 'b2-task-main')}
         data-testid="task-row-main"
         onClick={() => onOpen(task)}
       >
-        <span className="task-row-title b2-task-title">{task.title}</span>
-        <span className="task-row-meta b2-task-meta">
+        <span className={cx('task-row-title', 'b2-task-title')}>{task.title}</span>
+        <span className={cx('task-row-meta', 'b2-task-meta')}>
           {task.priority !== 'medium' ? (
-            <span className={`priority-badge ${task.priority}`}>
+            <span className={cx('priority-badge', task.priority)}>
               {priorityLabel(task.priority)}
             </span>
           ) : null}
           {course ? (
             <span
-              className="course-chip"
+              className={cx('course-chip')}
               style={{ ['--chip-color' as string]: course.color }}
               title={courseLabel(course)}
             >
@@ -187,12 +186,12 @@ export function TaskListRow({
           ) : (
             <span>未关联课程</span>
           )}
-          <span className="dot-separator" />
+          <span className={cx('dot-separator')} />
           <span>{TASK_KIND_LABEL[task.kind]}</span>
           <SourcePill source={task.source} />
           {scoreView.state === 'graded' ? (
             <span
-              className={`n7-row-score is-${scoreTier}`}
+              className={cx('n7-row-score', `is-${scoreTier}`)}
               data-testid="task-row-score"
               data-score-state={scoreView.state}
               data-score-tier={scoreTier}
@@ -202,19 +201,23 @@ export function TaskListRow({
             </span>
           ) : null}
           {feedbackPreview ? (
-            <span className="n7-row-feedback" title={feedbackPreview}>
+            <span
+              className={cx('n7-row-feedback')}
+              data-testid="task-row-feedback"
+              title={feedbackPreview}
+            >
               <MessageSquareText size={11} aria-hidden="true" />
               <span>{feedbackPreview}</span>
             </span>
           ) : null}
           {task.attachments.length > 0 ? (
-            <span className="b2-attachment-count" title={`${task.attachments.length} 个附件`}>
+            <span className={cx('b2-attachment-count')} title={`${task.attachments.length} 个附件`}>
               <Paperclip size={11} aria-hidden="true" /> {task.attachments.length}
             </span>
           ) : null}
           {enabledReminderCount > 0 ? (
             <span
-              className="reminder-count is-tag"
+              className={cx('reminder-count', 'is-tag')}
               aria-label={`已设置 ${enabledReminderCount} 条提醒`}
               title={`已设置 ${enabledReminderCount} 条截止提醒`}
             >
@@ -223,34 +226,34 @@ export function TaskListRow({
           ) : null}
         </span>
       </button>
-      <span className="b2-task-due">
+      <span className={cx('b2-task-due')}>
         {dueLabel ? (
           <>
-            <span className={actionableOverdue ? 'b2-due-value overdue' : 'b2-due-value'}>
-              {dueLabel}
-            </span>
+            <span className={cx('b2-due-value', actionableOverdue && 'overdue')}>{dueLabel}</span>
             {dueCaption ? (
-              <span className="b2-due-caption">
+              <span className={cx('b2-due-caption')} data-testid="task-due-caption">
                 <DdlBurnLine burn={burn} />
                 {dueCaption}
               </span>
             ) : null}
             {midnightHint ? (
-              <span className="b2-due-midnight" title={midnightHint.fullHint}>
+              <span className={cx('b2-due-midnight')} title={midnightHint.fullHint}>
                 {midnightHint.shortHint}
               </span>
             ) : null}
           </>
         ) : (
-          <span className="b2-due-caption is-unknown">{formatUnknownDueLabel(task)}</span>
+          <span className={cx('b2-due-caption', 'is-unknown')} data-testid="task-due-caption">
+            {formatUnknownDueLabel(task)}
+          </span>
         )}
       </span>
-      <span className="b2-task-status">
+      <span className={cx('b2-task-status')}>
         {draftSummary ? (
           onOpenSubmissionWorkbench ? (
             <button
               type="button"
-              className={`draft-stage-pill${draftSummary.lastStagedAt ? ' is-staged' : ''}`}
+              className={cx('draft-stage-pill', draftSummary.lastStagedAt && 'is-staged')}
               onClick={(event) => {
                 event.stopPropagation()
                 onOpenSubmissionWorkbench(task)
@@ -265,7 +268,7 @@ export function TaskListRow({
               <span>{formatDraftSummaryLabel(draftSummary)}</span>
             </button>
           ) : (
-            <span className={`draft-stage-pill${draftSummary.lastStagedAt ? ' is-staged' : ''}`}>
+            <span className={cx('draft-stage-pill', draftSummary.lastStagedAt && 'is-staged')}>
               <NotebookPen size={11} aria-hidden="true" />
               <span>{formatDraftSummaryLabel(draftSummary)}</span>
             </span>
@@ -274,24 +277,29 @@ export function TaskListRow({
         {platformLabel ? (
           <Badge
             tone={platformStatusTone(platformClass ?? 'unknown')}
-            className={`platform-tag ${platformClass ?? 'unknown'}`}
+            className={cx('platform-tag', platformClass ?? 'unknown')}
+            data-testid="task-platform-badge"
           >
             {pendingReview ? <Clock3 size={11} /> : null}
             {platformLabel}
           </Badge>
         ) : null}
         {closedOrArchived && statusView.closedLabel ? (
-          <Badge tone="neutral" className="b2-archived-badge">
+          <Badge tone="neutral" className={cx('b2-archived-badge')}>
             {statusView.closedLabel}
           </Badge>
         ) : null}
         {showLocalPill && platform ? (
-          <Badge tone={task.status === 'done' ? 'success' : 'danger'} className="b2-local-badge">
+          <Badge
+            tone={task.status === 'done' ? 'success' : 'danger'}
+            className={cx('b2-local-badge')}
+            data-testid="task-local-badge"
+          >
             {localLabel}
           </Badge>
         ) : null}
       </span>
-      <div className="task-row-actions">
+      <div className={cx('task-row-actions')}>
         {(() => {
           const portalAction = getTaskPortalAction(task, course)
           if (!onOpenInPortal || (!isPlatformTask(task) && !portalAction.target)) return null
@@ -300,10 +308,10 @@ export function TaskListRow({
               type="button"
               className={
                 portalAction.kind === 'answer'
-                  ? 'today-go-btn'
+                  ? cx('today-go-btn')
                   : portalAction.disabled
-                    ? 'today-go-btn subtle is-disabled'
-                    : 'today-go-btn subtle'
+                    ? cx('today-go-btn', 'subtle', 'is-disabled')
+                    : cx('today-go-btn', 'subtle')
               }
               onClick={() => onOpenInPortal(task)}
               disabled={portalAction.disabled}
@@ -317,7 +325,7 @@ export function TaskListRow({
         {!readOnly && onArchive && closedOrArchived ? (
           <button
             type="button"
-            className="task-row-action"
+            className={cx('task-row-action')}
             onClick={() => onArchive(task, false)}
             title="恢复到待交清单"
             aria-label="恢复到待交"
@@ -327,7 +335,7 @@ export function TaskListRow({
         ) : !readOnly && onArchive && canArchive ? (
           <button
             type="button"
-            className="task-row-action"
+            className={cx('task-row-action')}
             onClick={() => onArchive(task, true)}
             title="已截止无法作答？归档移出待交"
             aria-label="归档已截止作业"
@@ -337,7 +345,7 @@ export function TaskListRow({
         ) : null}
         <button
           type="button"
-          className="task-row-action"
+          className={cx('task-row-action')}
           onClick={() => onEdit(task)}
           aria-label="编辑任务"
           disabled={readOnly}
@@ -348,7 +356,7 @@ export function TaskListRow({
         {platform ? null : (
           <button
             type="button"
-            className="task-row-action danger"
+            className={cx('task-row-action', 'danger')}
             data-testid="task-row-delete"
             onClick={() => onDelete(task)}
             disabled={readOnly}

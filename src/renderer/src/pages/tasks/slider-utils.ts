@@ -7,7 +7,9 @@ export interface SliderRect {
 
 /** 测量分段器内当前激活按钮的位置，驱动共享滑动指示器（纯装饰，aria-hidden）。 */
 export function measureActiveThumb(root: HTMLElement): SliderRect | null {
-  const active = root.querySelector<HTMLElement>('button.active')
+  const active = root.querySelector<HTMLElement>(
+    'button[aria-selected=true], button[aria-pressed=true], button.active'
+  )
   if (!active) return null
   const width = active.offsetWidth
   const height = active.offsetHeight

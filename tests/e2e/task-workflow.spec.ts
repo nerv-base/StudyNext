@@ -304,7 +304,7 @@ test('列表直出零分成绩与教师批语，TaskDetail 主按钮优先应用
     .locator('[data-testid="task-row"]')
     .filter({ hasText: 'N7 已批阅零分带批语' })
   await expect(reviewedRow.locator('[data-testid="task-row-score"]')).toHaveText('0 / 100')
-  await expect(reviewedRow.locator('.n7-row-feedback')).toContainText('思路清晰')
+  await expect(reviewedRow.locator('[data-testid="task-row-feedback"]')).toContainText('思路清晰')
 
   // 下一步优先聚焦今晚截止作业，打开详情后本地提交区为主按钮，“去作答”为次按钮，“在浏览器打开”为轻按钮
   const nextSpotlight = page.locator('[data-testid="tasks-next-spotlight"]')
@@ -328,9 +328,15 @@ test('列表直出零分成绩与教师批语，TaskDetail 主按钮优先应用
     .locator('[data-testid="task-row-main"]')
     .click()
   await expect(modal).toBeVisible()
-  await expect(modal.locator('.b2-detail-due')).toHaveClass(/is-settled/)
-  await expect(modal.locator('.b2-detail-due')).not.toHaveClass(/is-overdue/)
-  await expect(modal.locator('.b2-detail-due')).toContainText('待审核 · 截止已过')
+  await expect(modal.locator('[data-testid="task-detail-due"]')).toHaveAttribute(
+    'data-due-tone',
+    'settled'
+  )
+  await expect(modal.locator('[data-testid="task-detail-due"]')).not.toHaveAttribute(
+    'data-due-tone',
+    'overdue'
+  )
+  await expect(modal.locator('[data-testid="task-detail-due"]')).toContainText('待审核 · 截止已过')
   await page.locator('.modal-close').click()
 })
 
@@ -339,8 +345,8 @@ test('从作业清单直达成绩与批语，支持仅看已出分、仅看有�
   await openTasksList()
 
   await page.getByRole('tab', { name: '成绩与批语' }).click()
-  await expect(page.locator('.b2-records-table')).toBeVisible()
-  await expect(page.locator('.b2-records-table thead th')).toHaveCount(9)
+  await expect(page.locator('[data-testid="records-table"]')).toBeVisible()
+  await expect(page.locator('[data-testid="records-table"] thead th')).toHaveCount(9)
 
   // 1024px 下页面级零横向溢出
   const pageOverflow = await page.evaluate(
@@ -352,23 +358,28 @@ test('从作业清单直达成绩与批语，支持仅看已出分、仅看有�
   const gradedBtn = page.getByRole('button', { name: /仅看已出分/ })
   await gradedBtn.click()
   await expect(gradedBtn).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('.b2-records-table tbody tr')).toHaveCount(1)
+  await expect(page.locator('[data-testid="records-table"] tbody tr')).toHaveCount(1)
   await expect(
-    page.locator('.b2-records-table tbody tr').first().locator('.b2-record-score')
+    page
+      .locator('[data-testid="records-table"] tbody tr')
+      .first()
+      .locator('[data-testid="record-score"]')
   ).toHaveText('0 / 100')
 
   // 仅看有批语保留批语项
   const feedbackBtn = page.getByRole('button', { name: /仅看有批语/ })
   await feedbackBtn.click()
-  await expect(page.locator('.b2-records-table tbody tr')).toHaveCount(1)
-  await expect(page.locator('.b2-records-table tbody tr').first()).toContainText('思路清晰')
+  await expect(page.locator('[data-testid="records-table"] tbody tr')).toHaveCount(1)
+  await expect(page.locator('[data-testid="records-table"] tbody tr').first()).toContainText(
+    '思路清晰'
+  )
 
   // 关闭快捷筛选后按截止时间排序
   await gradedBtn.click()
   await feedbackBtn.click()
-  await expect(page.locator('.b2-records-table tbody tr')).toHaveCount(6)
+  await expect(page.locator('[data-testid="records-table"] tbody tr')).toHaveCount(6)
   await page.getByLabel('作业记录排序').selectOption('due')
-  await expect(page.locator('.b2-records-table tbody tr').first()).toContainText(
+  await expect(page.locator('[data-testid="records-table"] tbody tr').first()).toContainText(
     'N7 待审核但截止已过'
   )
 })

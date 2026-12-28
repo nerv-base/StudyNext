@@ -1,0 +1,419 @@
+/* 考试中心局部样式：无层 CSS Modules 需显式编码最终生效的级联结果。 */
+
+/* ── 嵌入容器与汇总条 ── */
+.studio-exams-embedded {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.studio-exams-summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ds-text-muted);
+  font-size: 12px;
+}
+
+.studio-exams-summary-bar strong {
+  color: var(--ds-text);
+  font-weight: 660;
+}
+
+.studio-exams-note {
+  font-size: 11.5px;
+  color: var(--ds-text-faint);
+}
+
+/* ── 工具栏与图例 ── */
+.studio-exams-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.studio-exams-toolbar [class~='search-box'],
+.studio-exams-toolbar [class~='select'] {
+  border: 1px solid var(--craft-border);
+  border-radius: 9px;
+  background: var(--craft-surface);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.studio-exams-toolbar [class~='search-box'] {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.studio-exams-toolbar [class~='select'] {
+  flex: 0 1 200px;
+  min-width: 140px;
+}
+
+.exam-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-soft);
+}
+
+.exam-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.exam-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.exam-dot-soon {
+  background: var(--accent);
+}
+
+.exam-dot-live {
+  background: var(--success);
+}
+
+.exam-dot-past {
+  background: var(--text-soft);
+}
+
+/* ── 卡片网格 ── */
+.exam-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.exam-card {
+  --exam-accent: var(--ds-accent);
+  --exam-wash: color-mix(in srgb, var(--exam-accent) var(--craft-exam-wash-pct), transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 16px 18px 14px;
+  border: 1px solid color-mix(in srgb, var(--exam-accent) 22%, var(--craft-border));
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse 70% 125% at 0% 0%, var(--exam-wash), transparent 72%),
+    var(--craft-surface);
+  box-shadow:
+    var(--craft-card-shadow),
+    0 0 0 1px var(--atelier-hairline);
+  transition:
+    border-color var(--craft-motion-fast),
+    box-shadow var(--craft-motion-fast),
+    transform var(--craft-motion-fast);
+}
+
+.exam-card:hover {
+  transform: translateY(-1px);
+}
+
+:global(html[data-theme='dark']) .exam-card:hover {
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.48),
+    0 16px 34px -14px rgba(0, 0, 0, 0.72),
+    var(--craft-specular-hover);
+}
+
+.exam-card:active:not(:disabled) {
+  transform: scale(var(--craft-press-scale));
+  transition-duration: var(--craft-press-duration);
+}
+
+.exam-card.is-focused,
+.exam-card[data-focused='true'] {
+  background: var(--ds-accent-soft);
+  outline: 1px solid var(--ds-accent-border);
+  outline-offset: -1px;
+  transition:
+    background-color var(--ds-duration-slow) var(--ds-ease-standard),
+    border-color var(--ds-duration-slow) var(--ds-ease-standard),
+    box-shadow var(--ds-duration-slow) var(--ds-ease-standard),
+    outline-color var(--ds-duration-slow) var(--ds-ease-standard);
+}
+
+/* ── 卡片头部 ── */
+.exam-card-head {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 7px;
+  row-gap: 8px;
+  padding-bottom: 11px;
+}
+
+.exam-card-head::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--atelier-perforation) 0 5px,
+    transparent 5px 10px
+  );
+}
+
+.exam-status,
+.exam-chip {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.exam-status {
+  padding: 2px 9px;
+  border: 1px solid var(--craft-border);
+  border-radius: 999px;
+  background: var(--craft-surface-soft);
+  color: var(--ds-text-secondary);
+  font-size: 11px;
+  font-weight: 620;
+  letter-spacing: 0.01em;
+}
+
+.exam-status.exam-tone-live {
+  border-color: var(--ds-success-border);
+  background: var(--ds-success-soft);
+  color: var(--ds-success);
+}
+
+.exam-status.exam-tone-soon {
+  border-color: var(--ds-warning-border);
+  background: var(--ds-warning-soft);
+  color: var(--ds-warning);
+}
+
+.exam-status.exam-tone-done {
+  border-color: var(--ds-accent-border);
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent);
+}
+
+.exam-chip {
+  padding: 0 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ds-text-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.exam-ticket-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 3px 9px;
+  border: 1px solid color-mix(in srgb, var(--exam-accent) 34%, var(--craft-border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--exam-accent) 8%, var(--craft-surface));
+  color: var(--ds-text);
+  font-family: var(--ds-font-mono);
+  font-size: 12.5px;
+  font-weight: 660;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.exam-ticket-badge.is-live {
+  border-color: var(--ds-success-border);
+  background: var(--ds-success-soft);
+  color: var(--ds-success);
+}
+
+.exam-ticket-badge.is-soon {
+  border-color: var(--ds-warning-border);
+  background: var(--ds-warning-soft);
+  color: var(--ds-warning);
+}
+
+.exam-score-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+  min-height: 22px;
+  padding: 0 9px;
+  border: 1px solid var(--craft-border);
+  border-radius: 999px;
+  background: var(--craft-surface-soft);
+  color: var(--ds-text-secondary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.exam-score-stamp strong {
+  font-family: var(--ds-font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.exam-score-stamp span {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.exam-score-stamp.is-emerald {
+  border-color: var(--ds-success-border);
+  background: var(--ds-success-soft);
+  color: var(--ds-success);
+}
+
+.exam-score-stamp.is-cobalt {
+  border-color: var(--ds-accent-border);
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent);
+}
+
+.exam-score-stamp.is-amber {
+  border-color: var(--ds-warning-border);
+  background: var(--ds-warning-soft);
+  color: var(--ds-warning);
+}
+
+/* ── 卡片正文与页脚 ── */
+.exam-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.exam-course {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-soft);
+}
+
+.exam-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+  margin: 2px 0 0;
+}
+
+.exam-meta div {
+  min-width: 0;
+}
+
+.exam-meta dt {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 2px;
+  font-size: 11px;
+  color: var(--text-soft);
+}
+
+.exam-meta dd {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.exam-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px dashed transparent;
+}
+
+.exam-updated {
+  font-size: 11px;
+  color: var(--ds-text-muted);
+}
+
+/* ── 空状态 ── */
+.exam-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 56px 28px;
+  border: 1px solid var(--craft-border);
+  border-radius: 16px;
+  background:
+    radial-gradient(
+      ellipse 70% 120% at 50% 0%,
+      color-mix(in srgb, var(--ds-accent) 7%, transparent),
+      transparent 72%
+    ),
+    var(--craft-surface);
+  box-shadow: var(--craft-card-shadow);
+  color: var(--text-soft);
+  text-align: center;
+}
+
+.exam-empty h2 {
+  margin: 4px 0 0;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 640;
+}
+
+.exam-empty p {
+  margin: 0;
+  max-width: 520px;
+  color: var(--ds-text-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.exam-empty-illustration {
+  width: 72px;
+  height: 72px;
+  color: color-mix(in srgb, var(--ds-accent) 62%, var(--ds-text-faint));
+}
+
+@media (max-width: 1000px) {
+  .exam-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exam-card,
+  .exam-ticket-badge {
+    transition: none;
+  }
+
+  .exam-card:hover,
+  .exam-card:active:not(:disabled) {
+    transform: none;
+  }
+}

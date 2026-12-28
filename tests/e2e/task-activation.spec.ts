@@ -72,7 +72,7 @@ async function createTask(title: string): Promise<string> {
 
 async function expectFocusedTask(title: string): Promise<void> {
   if (!page) throw new Error('page unavailable')
-  await expect(page.locator('.b2-detail-title')).toHaveText(title)
+  await expect(page.locator('[data-testid="task-detail-title"]')).toHaveText(title)
 }
 
 async function spawnSecondInstance(extraArgs: string[]): Promise<number> {
@@ -145,5 +145,5 @@ test('启动参数激活、单实例转发和缺失任务降级', async () => {
   const activePage = page as Page | null
   if (!activePage) throw new Error('page unavailable')
   await expect(activePage.getByText('这条提醒对应的任务已删除或不存在')).toBeVisible()
-  await expect(activePage.locator('.b2-detail-title')).toHaveCount(0)
+  await expect(activePage.locator('[data-testid="task-detail-title"]')).toHaveCount(0)
 })

@@ -15,8 +15,9 @@ import { Button, DdlBurnLine } from '../ui/primitives'
 import { SourcePill } from '../components/SourceBadges'
 import { createModuleCx } from '../lib/css-modules'
 import examStyles from '../components/JwxtShared.module.css'
+import examPageStyles from './Exams.module.css'
 
-const examCx = createModuleCx(examStyles)
+const examCx = createModuleCx(examStyles, examPageStyles)
 
 interface ExamsProps {
   exams: Exam[]
@@ -214,7 +215,7 @@ export function Exams({
 
     window.requestAnimationFrame(() => {
       const card = document.querySelector<HTMLElement>(
-        `.exam-card[data-exam-id="${CSS.escape(focusedExamId)}"]`
+        `[data-testid="exam-card"][data-exam-id="${CSS.escape(focusedExamId)}"]`
       )
       card?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     })
@@ -236,16 +237,21 @@ export function Exams({
   }, [exams, now])
 
   return (
-    <div className={embedded ? 'studio-exams-embedded' : 'page'}>
+    <div
+      className={embedded ? examCx('studio-exams-embedded') : 'page'}
+      data-testid={embedded ? 'exams-embedded' : undefined}
+    >
       {embedded ? (
-        <div className="studio-exams-summary-bar">
+        <div className={examCx('studio-exams-summary-bar')}>
           <span>
             共 <strong>{exams.length}</strong> 场考试
             {counts.ongoing > 0 ? ` · 进行中 ${counts.ongoing}` : ''}
             {counts.upcoming > 0 ? ` · 即将开始 ${counts.upcoming}` : ''}
             {counts.past > 0 ? ` · 已结束 ${counts.past}` : ''}
           </span>
-          <span className="studio-exams-note">考试与作业分开只读展示，不直接进入考场作答页</span>
+          <span className={examCx('studio-exams-note')}>
+            考试与作业分开只读展示，不直接进入考场作答页
+          </span>
         </div>
       ) : (
         <header className="page-header">
@@ -263,7 +269,7 @@ export function Exams({
       )}
 
       {exams.length > 0 ? (
-        <div className="card toolbar studio-exams-toolbar">
+        <div className={`card toolbar ${examCx('studio-exams-toolbar')}`}>
           <div className="search-box">
             <FileText />
             <input
@@ -287,24 +293,24 @@ export function Exams({
             ))}
             {hasUnassigned ? <option value="__unassigned__">未标注课程</option> : null}
           </select>
-          <div className="exam-legend">
-            <span className="exam-legend-item">
-              <span className="exam-dot exam-dot-soon" /> 即将开始
+          <div className={examCx('exam-legend')}>
+            <span className={examCx('exam-legend-item')}>
+              <span className={examCx('exam-dot', 'exam-dot-soon')} /> 即将开始
             </span>
-            <span className="exam-legend-item">
-              <span className="exam-dot exam-dot-live" /> 进行中
+            <span className={examCx('exam-legend-item')}>
+              <span className={examCx('exam-dot', 'exam-dot-live')} /> 进行中
             </span>
-            <span className="exam-legend-item">
-              <span className="exam-dot exam-dot-past" /> 已结束
+            <span className={examCx('exam-legend-item')}>
+              <span className={examCx('exam-dot', 'exam-dot-past')} /> 已结束
             </span>
           </div>
         </div>
       ) : null}
 
       {visible.length === 0 ? (
-        <div className="card exam-empty">
+        <div className={`card ${examCx('exam-empty')}`}>
           <svg
-            className="exam-empty-illustration"
+            className={examCx('exam-empty-illustration')}
             viewBox="0 0 72 72"
             fill="none"
             aria-hidden="true"
@@ -356,7 +362,7 @@ export function Exams({
           ) : null}
         </div>
       ) : (
-        <div className="exam-grid">
+        <div className={examCx('exam-grid')}>
           {visible.map((exam) => {
             const bucket = examBucket(exam, now)
             const isHighlighted = highlightedExamId === exam.id
@@ -367,30 +373,43 @@ export function Exams({
             const noteCount = noteCountByExamId?.get(exam.id) ?? 0
             return (
               <article
-                className={isHighlighted ? 'card exam-card is-focused' : 'card exam-card'}
+                className={`card ${examCx('exam-card', isHighlighted && 'is-focused')}`}
                 key={exam.id}
+                data-testid="exam-card"
                 data-exam-id={exam.id}
                 data-focused={isHighlighted ? 'true' : 'false'}
                 style={{ '--exam-accent': course?.color ?? 'var(--ds-accent)' } as CSSProperties}
               >
-                <div className="exam-card-head">
-                  <span className={`exam-status ${statusTone(exam, bucket)}`}>
+                <div className={examCx('exam-card-head')}>
+                  <span
+                    className={examCx('exam-status', statusTone(exam, bucket))}
+                    data-testid="exam-status"
+                  >
                     {BUCKET_LABEL[bucket]}
                   </span>
                   <SourcePill source={exam.source} />
-                  {exam.examStatus ? <span className="exam-chip">{exam.examStatus}</span> : null}
+                  {exam.examStatus ? (
+                    <span className={examCx('exam-chip')} data-testid="exam-chip">
+                      {exam.examStatus}
+                    </span>
+                  ) : null}
                   {exam.answerStatus ? (
-                    <span className="exam-chip">{exam.answerStatus}</span>
+                    <span className={examCx('exam-chip')} data-testid="exam-chip">
+                      {exam.answerStatus}
+                    </span>
                   ) : null}
                   {countdown ? (
-                    <span className={`exam-ticket-badge is-${countdown.tone}`}>
+                    <span className={examCx('exam-ticket-badge', `is-${countdown.tone}`)}>
                       <DdlBurnLine burn={countdown.burn} />
                       {countdown.text}
                     </span>
                   ) : null}
                   {scoreMetric ? (
                     <span
-                      className={`exam-score-stamp is-${examScoreTier(scoreMetric.percent)}`}
+                      className={examCx(
+                        'exam-score-stamp',
+                        `is-${examScoreTier(scoreMetric.percent)}`
+                      )}
                       title={`成绩 ${normalizeExamScore(exam.score) ?? ''}`}
                     >
                       {scoreMetric.hasExplicitFull && scoreMetric.full !== 100 ? (
@@ -407,8 +426,8 @@ export function Exams({
                     </span>
                   ) : null}
                 </div>
-                <h2 className="exam-title">{exam.title}</h2>
-                <p className="exam-course">
+                <h2 className={examCx('exam-title')}>{exam.title}</h2>
+                <p className={examCx('exam-course')}>
                   {course ? (
                     <button
                       type="button"
@@ -421,7 +440,7 @@ export function Exams({
                     (exam.courseName ?? '课程未标注')
                   )}
                 </p>
-                <dl className="exam-meta">
+                <dl className={examCx('exam-meta')} data-testid="exam-meta">
                   <div>
                     <dt>考试时间</dt>
                     <dd>
@@ -462,8 +481,10 @@ export function Exams({
                     </div>
                   ) : null}
                 </dl>
-                <div className="exam-card-foot">
-                  <span className="exam-updated">更新于 {formatDateTime(exam.updatedAt)}</span>
+                <div className={examCx('exam-card-foot')}>
+                  <span className={examCx('exam-updated')}>
+                    更新于 {formatDateTime(exam.updatedAt)}
+                  </span>
                   <>
                     {onOpenExamReviewNote ? (
                       <button

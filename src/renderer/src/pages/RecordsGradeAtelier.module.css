@@ -1,0 +1,170 @@
+/* 成绩工坊概览局部样式：无层 CSS Modules 需显式编码最终生效的级联结果。 */
+
+.grade-atelier {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 18px 24px;
+  padding: 16px 20px;
+  border: 1px solid var(--craft-border);
+  border-radius: 14px;
+  background:
+    radial-gradient(
+      ellipse 76% 150% at 0% 0%,
+      color-mix(in srgb, var(--ds-accent) 10%, transparent),
+      transparent 72%
+    ),
+    var(--craft-surface);
+  box-shadow: var(--craft-card-shadow);
+  overflow: hidden;
+}
+
+.grade-atelier-lead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.grade-atelier-label {
+  color: var(--ds-text-muted);
+  font-size: 12px;
+  font-weight: 560;
+}
+
+.grade-atelier-average {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--ds-text);
+  font-family: var(--ds-font-mono);
+  font-size: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.grade-atelier-average small {
+  color: var(--ds-text-muted);
+  font-family: var(--ds-font-ui);
+  font-size: 12px;
+  font-weight: 540;
+}
+
+.grade-atelier-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 16px;
+  min-width: 0;
+}
+
+.grade-atelier-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.grade-atelier-stat-label {
+  color: var(--ds-text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.grade-atelier-stat-value {
+  color: var(--ds-text);
+  font-family: var(--ds-font-mono);
+  font-size: 15px;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.grade-atelier-bands {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.grade-atelier-band-bar {
+  display: flex;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--craft-pill-track);
+  overflow: hidden;
+}
+
+.grade-atelier-band {
+  height: 100%;
+  transition: flex-grow var(--craft-motion);
+}
+
+.grade-atelier-band.is-high {
+  background: var(--ds-success);
+}
+
+.grade-atelier-band.is-good {
+  background: var(--ds-accent);
+}
+
+.grade-atelier-band.is-lift {
+  background: var(--ds-warning);
+}
+
+.grade-atelier-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  color: var(--ds-text-secondary);
+  font-size: 12px;
+}
+
+.grade-atelier-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.grade-atelier-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+}
+
+.grade-atelier-dot.is-high {
+  background: var(--ds-success);
+}
+
+.grade-atelier-dot.is-good {
+  background: var(--ds-accent);
+}
+
+.grade-atelier-dot.is-lift {
+  background: var(--ds-warning);
+}
+
+.grade-atelier-legend-count {
+  color: var(--ds-text);
+  font-family: var(--ds-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 900px) {
+  .grade-atelier {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grade-atelier-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grade-atelier-band {
+    transition: none;
+  }
+}

@@ -77,7 +77,7 @@ test('任务筛选计数、逾期统计与新建逾期任务保持一致', async
     .getByRole('group', { name: '按状态筛选' })
     .getByRole('button', { name: /^全部/ })
   const readAllCount = async (): Promise<number> => {
-    const text = await allTab.locator('.b2-tab-count').innerText()
+    const text = await allTab.locator('[data-testid="tasks-tab-count"]').innerText()
     return Number(text.trim())
   }
   const readOverdueCount = async (): Promise<number> => {
