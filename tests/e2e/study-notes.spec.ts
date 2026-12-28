@@ -131,7 +131,7 @@ test('章节、作业详情与通知中心双向联动闭环', async () => {
 
   // 2. From Tasks -> TaskDetail, create a draft note linked to a task
   await page.locator('.studio-pill-item', { hasText: '作业' }).click()
-  await page.locator('.task-row-main', { hasText: '海报概念提案' }).click()
+  await page.locator('[data-testid="task-row-main"]', { hasText: '海报概念提案' }).click()
   await expect(page.locator('.modal')).toBeVisible()
   await page
     .locator('[data-testid="nb-task-notes-section"] button', { hasText: '新建关联笔记' })

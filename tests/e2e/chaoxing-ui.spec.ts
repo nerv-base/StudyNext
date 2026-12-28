@@ -81,7 +81,7 @@ test('任务筛选计数、逾期统计与新建逾期任务保持一致', async
     return Number(text.trim())
   }
   const readOverdueCount = async (): Promise<number> => {
-    const badge = page.locator('.studio-overdue-hint')
+    const badge = page.locator('[data-testid="tasks-overdue-hint"]')
     if ((await badge.count()) === 0) return 0
     const text = await badge.innerText()
     return Number(text.match(/已逾期\s*(\d+)/)?.[1] ?? '0')
@@ -99,7 +99,9 @@ test('任务筛选计数、逾期统计与新建逾期任务保持一致', async
 
   await expect.poll(readAllCount).toBe(beforeTotal + 1)
   await expect.poll(readOverdueCount).toBe(beforeOverdue + 1)
-  await expect(page.locator('.task-row').filter({ hasText: 'E2E 逾期任务' })).toHaveCount(1)
+  await expect(
+    page.locator('[data-testid="task-row"]').filter({ hasText: 'E2E 逾期任务' })
+  ).toHaveCount(1)
 })
 
 test('设置页使用官方登录与隔离会话', async () => {

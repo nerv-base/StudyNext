@@ -93,7 +93,7 @@ test('无账号冷启动引导、任务 CRUD、重启持久化与渲染进程隔
   ).toBe('undefined')
 
   await openTasks()
-  const initialTaskCount = await page.locator('.task-row').count()
+  const initialTaskCount = await page.locator('[data-testid="task-row"]').count()
   expect(initialTaskCount).toBe(0)
 
   await page.getByRole('button', { name: '新建任务' }).click()
@@ -110,7 +110,7 @@ test('无账号冷启动引导、任务 CRUD、重启持久化与渲染进程隔
   await customReminder.fill('43')
   await page.getByRole('button', { name: '创建任务' }).click()
   await expect(page.getByText('任务已创建')).toBeVisible()
-  const createdRow = page.locator('.task-row').filter({ hasText: TASK_TITLE })
+  const createdRow = page.locator('[data-testid="task-row"]').filter({ hasText: TASK_TITLE })
   await expect(createdRow).toBeVisible()
   const reminderMinutes = await page.evaluate(
     async (title) =>
@@ -125,15 +125,17 @@ test('无账号冷启动引导、任务 CRUD、重启持久化与渲染进程隔
   await page.getByPlaceholder('例如：完成第 3 章在线作业').fill(EDITED_TITLE)
   await page.getByRole('button', { name: '保存修改' }).click()
   await expect(page.getByText('任务修改已保存，提醒已重新调度')).toBeVisible()
-  await expect(page.locator('.task-row').filter({ hasText: EDITED_TITLE })).toBeVisible()
+  await expect(
+    page.locator('[data-testid="task-row"]').filter({ hasText: EDITED_TITLE })
+  ).toBeVisible()
 
   await page.screenshot({ path: test.info().outputPath('tasks.png') })
 
   await app.close()
   await launch()
   await openTasks()
-  await expect(page.locator('.task-row')).toHaveCount(initialTaskCount + 1)
-  const persistedRow = page.locator('.task-row').filter({ hasText: EDITED_TITLE })
+  await expect(page.locator('[data-testid="task-row"]')).toHaveCount(initialTaskCount + 1)
+  const persistedRow = page.locator('[data-testid="task-row"]').filter({ hasText: EDITED_TITLE })
   await expect(persistedRow).toBeVisible()
 
   await persistedRow.getByRole('button', { name: '标记为完成' }).click()
@@ -142,7 +144,7 @@ test('无账号冷启动引导、任务 CRUD、重启持久化与渲染进程隔
   await persistedRow.getByRole('button', { name: '删除任务' }).click()
   await page.locator('.modal').getByRole('button', { name: '删除任务', exact: true }).click()
   await expect(page.getByText('任务已删除')).toBeVisible()
-  await expect(page.locator('.task-row')).toHaveCount(initialTaskCount)
+  await expect(page.locator('[data-testid="task-row"]')).toHaveCount(initialTaskCount)
 
   await page.locator('button[aria-label="设置"]').click()
   await expect(page.getByRole('heading', { name: '偏好与数据' })).toBeVisible()

@@ -282,32 +282,34 @@ test('跨课程 DDL 规划条精确区分可处理逾期与待审核过期，支
   // 点击已逾期直接定位到可处理逾期，排除待审核过期
   await overduePill.click()
   await expect(overduePill).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('.task-row')).toHaveCount(1)
-  await expect(page.locator('.task-row')).toContainText('N7 逾期未交实验')
-  await expect(page.locator('.task-row')).not.toContainText('N7 待审核但截止已过')
+  await expect(page.locator('[data-testid="task-row"]')).toHaveCount(1)
+  await expect(page.locator('[data-testid="task-row"]')).toContainText('N7 逾期未交实验')
+  await expect(page.locator('[data-testid="task-row"]')).not.toContainText('N7 待审核但截止已过')
 
   // 点击 3 天内切换到两天内与今天截止的两项
   await threeDaysPill.click()
-  await expect(page.locator('.task-row')).toHaveCount(2)
-  await expect(page.locator('.task-row').first()).toContainText('N7 今晚截止作业')
+  await expect(page.locator('[data-testid="task-row"]')).toHaveCount(2)
+  await expect(page.locator('[data-testid="task-row"]').first()).toContainText('N7 今晚截止作业')
 
   // 一键重置筛选恢复全部 6 条
   await page.getByRole('button', { name: /清除全部筛选/ }).click()
-  await expect(page.locator('.task-row')).toHaveCount(6)
+  await expect(page.locator('[data-testid="task-row"]')).toHaveCount(6)
 })
 
 test('列表直出零分成绩与教师批语，TaskDetail 主按钮优先应用内作答并区分已提交截止已过', async () => {
   await openTasksList()
 
   // 行内直接可见零分成绩和教师批语预览
-  const reviewedRow = page.locator('.task-row').filter({ hasText: 'N7 已批阅零分带批语' })
-  await expect(reviewedRow.locator('.n7-row-score')).toHaveText('0 / 100')
+  const reviewedRow = page
+    .locator('[data-testid="task-row"]')
+    .filter({ hasText: 'N7 已批阅零分带批语' })
+  await expect(reviewedRow.locator('[data-testid="task-row-score"]')).toHaveText('0 / 100')
   await expect(reviewedRow.locator('.n7-row-feedback')).toContainText('思路清晰')
 
   // 下一步优先聚焦今晚截止作业，打开详情后本地提交区为主按钮，“去作答”为次按钮，“在浏览器打开”为轻按钮
-  const nextSpotlight = page.locator('.n7-ddl-next')
+  const nextSpotlight = page.locator('[data-testid="tasks-next-spotlight"]')
   await expect(nextSpotlight).toContainText('N7 今晚截止作业')
-  await nextSpotlight.locator('.n7-ddl-next-title').click()
+  await nextSpotlight.locator('[data-testid="tasks-next-title"]').click()
 
   const modal = page.locator('.modal')
   await expect(modal).toBeVisible()
@@ -321,9 +323,9 @@ test('列表直出零分成绩与教师批语，TaskDetail 主按钮优先应用
 
   // 待审核且截止已过任务详情页使用中性已处理态，不渲染红色逾期警报
   await page
-    .locator('.task-row')
+    .locator('[data-testid="task-row"]')
     .filter({ hasText: 'N7 待审核但截止已过' })
-    .locator('.b2-task-main')
+    .locator('[data-testid="task-row-main"]')
     .click()
   await expect(modal).toBeVisible()
   await expect(modal.locator('.b2-detail-due')).toHaveClass(/is-settled/)

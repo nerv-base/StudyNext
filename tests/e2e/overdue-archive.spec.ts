@@ -172,7 +172,7 @@ test.describe.serial('已截止逾期学习通作业归档与恢复', () => {
     await expect(archivedTab).toBeVisible()
     await archivedTab.click()
 
-    const archivedRow = page.locator('.b2-task-row', { hasText: '第一章作业' })
+    const archivedRow = page.locator('[data-testid="task-row"]', { hasText: '第一章作业' })
     await expect(archivedRow).toBeVisible()
     await expect(archivedRow).toContainText('未提交')
     await expect(archivedRow).toContainText('已归档')

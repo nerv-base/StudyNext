@@ -161,8 +161,8 @@ test('日历订阅：自动验证拉取、来源筛选与精准清除本地数�
     })
 
     await openTasks(page)
-    const icsRow = page.locator('.task-row').filter({ hasText: ICS_TITLE })
-    const manualRow = page.locator('.task-row').filter({ hasText: MANUAL_TITLE })
+    const icsRow = page.locator('[data-testid="task-row"]').filter({ hasText: ICS_TITLE })
+    const manualRow = page.locator('[data-testid="task-row"]').filter({ hasText: MANUAL_TITLE })
     await expect(icsRow).toBeVisible()
     await expect(
       icsRow.locator('[data-testid="source-pill"][data-source="ics_subscription"]')
@@ -188,8 +188,12 @@ test('日历订阅：自动验证拉取、来源筛选与精准清除本地数�
     await expect(
       page.locator('[data-testid="source-pill"][data-source="ics_subscription"]')
     ).toHaveCount(0)
-    await expect(page.locator('.task-row').filter({ hasText: ICS_TITLE })).toHaveCount(0)
-    await expect(page.locator('.task-row').filter({ hasText: MANUAL_TITLE })).toBeVisible()
+    await expect(
+      page.locator('[data-testid="task-row"]').filter({ hasText: ICS_TITLE })
+    ).toHaveCount(0)
+    await expect(
+      page.locator('[data-testid="task-row"]').filter({ hasText: MANUAL_TITLE })
+    ).toBeVisible()
     await expectNoRendererErrors(page)
   } finally {
     try {

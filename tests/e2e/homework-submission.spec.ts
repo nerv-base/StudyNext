@@ -588,7 +588,7 @@ async function openTasksPage(): Promise<void> {
 
 async function openTaskDetail(taskTitle: string): Promise<void> {
   await openTasksPage()
-  await page.locator('.task-row-main', { hasText: taskTitle }).click()
+  await page.locator('[data-testid="task-row-main"]', { hasText: taskTitle }).click()
   await expect(page.locator('.modal')).toBeVisible()
 }
 

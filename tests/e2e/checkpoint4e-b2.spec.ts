@@ -228,10 +228,10 @@ test('已批阅与已完成分开计数、分组和筛选', async () => {
   await expect(reviewed).toHaveAttribute('aria-pressed', 'false')
 
   const reviewedGroup = page
-    .locator('.b2-task-group')
+    .locator('[data-testid="task-group"]')
     .filter({ has: page.locator('.b2-group-title', { hasText: '已批阅' }) })
   const doneGroup = page
-    .locator('.b2-task-group')
+    .locator('[data-testid="task-group"]')
     .filter({ has: page.locator('.b2-group-title', { hasText: '已完成' }) })
   await expect(reviewedGroup).toContainText('B2 已批阅零分')
   await expect(reviewedGroup).not.toContainText('B2 已完成独立')
@@ -240,23 +240,25 @@ test('已批阅与已完成分开计数、分组和筛选', async () => {
 
   await reviewed.click()
   await expect(reviewed).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('.task-row')).toHaveCount(1)
-  await expect(page.locator('.task-row')).toContainText('B2 已批阅零分')
-  await expect(page.locator('.task-row')).not.toContainText('B2 已完成独立')
+  await expect(page.locator('[data-testid="task-row"]')).toHaveCount(1)
+  await expect(page.locator('[data-testid="task-row"]')).toContainText('B2 已批阅零分')
+  await expect(page.locator('[data-testid="task-row"]')).not.toContainText('B2 已完成独立')
 })
 
 test('逾期不会覆盖平台状态，平台任务不能本地完成或删除', async () => {
   await openTasks()
-  const pendingOverdue = page.locator('.task-row').filter({ hasText: 'B2 待审核且截止已过' })
+  const pendingOverdue = page
+    .locator('[data-testid="task-row"]')
+    .filter({ hasText: 'B2 待审核且截止已过' })
   await expect(pendingOverdue.locator('.platform-tag')).toHaveText('待审核')
   await expect(pendingOverdue.locator('.b2-due-caption')).toHaveText('截止已过')
   await expect(pendingOverdue.locator('.b2-local-badge')).toHaveCount(0)
-  await expect(pendingOverdue.locator('.task-check')).toHaveCount(0)
+  await expect(pendingOverdue.locator('[data-testid="task-check"]')).toHaveCount(0)
 
-  const reviewed = page.locator('.task-row').filter({ hasText: 'B2 已批阅零分' })
+  const reviewed = page.locator('[data-testid="task-row"]').filter({ hasText: 'B2 已批阅零分' })
   // 平台任务不再渲染永久禁用的灰色删除图标，与详情弹窗无「删除」按钮的语义保持一致。
-  await expect(reviewed.locator('.task-row-action.danger')).toHaveCount(0)
-  await reviewed.locator('.b2-task-main').click()
+  await expect(reviewed.locator('[data-testid="task-row-delete"]')).toHaveCount(0)
+  await reviewed.locator('[data-testid="task-row-main"]').click()
   const modal = page.locator('.modal')
   await expect(modal.getByRole('button', { name: /标记为/ })).toHaveCount(0)
   await expect(modal.getByRole('button', { name: /删除/ })).toHaveCount(0)
@@ -267,15 +269,15 @@ test('搜索与课程筛选组合保持正确结果', async () => {
   await openTasks()
   const search = page.getByPlaceholder('搜索任务标题或备注')
   await search.fill('B2 已批阅零分')
-  await expect(page.locator('.task-row')).toHaveCount(1)
-  await expect(page.locator('.task-row')).toContainText('B2 已批阅零分')
+  await expect(page.locator('[data-testid="task-row"]')).toHaveCount(1)
+  await expect(page.locator('[data-testid="task-row"]')).toContainText('B2 已批阅零分')
 
   await search.fill('B2')
   const courseFilter = page.getByLabel('按课程筛选')
   const courseId = await courseFilter.locator('option').nth(1).getAttribute('value')
   if (courseId) await courseFilter.selectOption(courseId)
-  await expect(page.locator('.task-row')).toHaveCount(5)
-  await expect(page.locator('.task-row').first()).toContainText('B2')
+  await expect(page.locator('[data-testid="task-row"]')).toHaveCount(5)
+  await expect(page.locator('[data-testid="task-row"]').first()).toContainText('B2')
 })
 
 test('Records 保留九列，1024 下内部滚动且汇总分离', async () => {
@@ -311,9 +313,9 @@ test('TaskDetail 对无入口任务显示可见降级说明', async () => {
   await page.setViewportSize({ width: 1024, height: 900 })
   await openTasks()
   await page
-    .locator('.task-row')
+    .locator('[data-testid="task-row"]')
     .filter({ hasText: 'B2 无官方入口' })
-    .locator('.b2-task-main')
+    .locator('[data-testid="task-row-main"]')
     .click()
   const modal = page.locator('.modal')
   await expect(modal).toBeVisible()
@@ -327,9 +329,9 @@ test('TaskDetail 对无入口任务显示可见降级说明', async () => {
 test('TaskDetail 为平台作业附件提供应用内下载入口', async () => {
   await openTasks()
   await page
-    .locator('.task-row')
+    .locator('[data-testid="task-row"]')
     .filter({ hasText: 'B2 已批阅零分' })
-    .locator('.b2-task-main')
+    .locator('[data-testid="task-row-main"]')
     .click()
   const modal = page.locator('.modal')
   await expect(modal).toBeVisible()
@@ -343,9 +345,9 @@ test('TaskDetail 为平台作业附件提供应用内下载入口', async () => 
 test('TaskDetail 的分数与本地/平台状态保持分离', async () => {
   await openTasks()
   await page
-    .locator('.task-row')
+    .locator('[data-testid="task-row"]')
     .filter({ hasText: 'B2 已批阅零分' })
-    .locator('.b2-task-main')
+    .locator('[data-testid="task-row-main"]')
     .click()
   const modal = page.locator('.modal')
   await expect(modal).toBeVisible()
@@ -361,9 +363,9 @@ test('TaskDetail 的分数与本地/平台状态保持分离', async () => {
   await page.locator('.modal-close').click()
 
   await page
-    .locator('.task-row')
+    .locator('[data-testid="task-row"]')
     .filter({ hasText: 'B2 已完成独立' })
-    .locator('.b2-task-main')
+    .locator('[data-testid="task-row-main"]')
     .click()
   await modal.locator('.b2-more-summary').click()
   await expect(modal.locator('.b2-state-panel').filter({ hasText: '平台状态' })).toContainText(

@@ -88,7 +88,7 @@ test('只读历史工作区可启动、可读、不删除下载文件且拒绝�
     .getByRole('navigation', { name: '主导航' })
     .getByRole('button', { name: /作业/ })
     .click()
-  const taskRow = page.locator('.task-row').filter({ hasText: '历史只读任务' })
+  const taskRow = page.locator('[data-testid="task-row"]').filter({ hasText: '历史只读任务' })
   await expect(taskRow.getByRole('button', { name: '标记为完成' })).toBeDisabled()
   await expect(taskRow.getByRole('button', { name: '编辑任务' })).toBeDisabled()
   await expect(taskRow.getByRole('button', { name: '删除任务' })).toBeDisabled()

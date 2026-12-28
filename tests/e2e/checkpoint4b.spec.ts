@@ -68,10 +68,10 @@ test('本地任务可以通过 checkbox 标记完成', async () => {
   await modal.getByRole('button', { name: '创建任务' }).click()
   await expect(modal).toHaveCount(0)
 
-  const row = page.locator('.task-row').filter({ hasText: '4B 本地任务' }).first()
+  const row = page.locator('[data-testid="task-row"]').filter({ hasText: '4B 本地任务' }).first()
   await expect(row).toBeVisible()
-  await row.locator('.task-check').click()
-  await expect(row.locator('.task-check')).toHaveClass(/checked/)
+  await row.locator('[data-testid="task-check"]').click()
+  await expect(row.locator('[data-testid="task-check"]')).toHaveAttribute('data-checked', 'true')
 })
 
 test('未保存的新任务取消时要求确认', async () => {

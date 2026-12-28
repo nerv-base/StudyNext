@@ -58,7 +58,6 @@ const LEGACY_LINE_CEILINGS = {
   'src/renderer/src/pages/CourseWorkspace.tsx': 1530,
   'src/renderer/src/pages/Dashboard.tsx': 850,
   'src/renderer/src/pages/Portal.tsx': 910,
-  'src/renderer/src/pages/Tasks.tsx': 1470,
   'src/renderer/src/styles.css': 3200,
   'src/renderer/src/ui/course-studio.css': 2130,
   'src/renderer/src/ui/craft-delight.css': 4150,

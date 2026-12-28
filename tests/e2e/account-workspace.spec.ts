@@ -238,7 +238,7 @@ test('作业页要求重新登录时保留当前账号工作区和会话', async
     .getByRole('navigation', { name: '主导航' })
     .getByRole('button', { name: /作业/ })
     .click()
-  await page.locator('.task-row-main', { hasText: title }).click()
+  await page.locator('[data-testid="task-row-main"]', { hasText: title }).click()
   await page.getByRole('button', { name: '准备提交（草稿与附件）' }).click()
   await page.getByRole('button', { name: '读取作业题目与模板' }).click()
   await expect(page.getByRole('dialog', { name: '登录学习通' })).toBeVisible()
