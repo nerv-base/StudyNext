@@ -23,14 +23,18 @@ import type { ToastKind } from '../../components/ToastStack'
 import { createModuleCx } from '../../lib/css-modules'
 import { errorMessage } from '../../lib/format'
 import controlStyles from './SettingsControls.module.css'
+import controlDisplayStyles from './SettingsControlsDisplay.module.css'
 import layoutStyles from './SettingsLayout.module.css'
+import layoutTailStyles from './SettingsLayoutTail.module.css'
 import styles from './DataAboutSection.module.css'
+import extrasStyles from './SettingsExtras.module.css'
 import type { SettingsUpdater } from './helpers'
 import { getStudyNextApi } from '@renderer/api/client'
 
 const cx = createModuleCx(styles)
-const layoutCx = createModuleCx(layoutStyles)
-const controlsCx = createModuleCx(controlStyles)
+const layoutCx = createModuleCx(layoutStyles, layoutTailStyles)
+const controlsCx = createModuleCx(controlStyles, controlDisplayStyles)
+const extrasCx = createModuleCx(extrasStyles)
 
 export interface DataAboutSectionProps {
   settings: AppSettings
@@ -223,7 +227,11 @@ export function DataAboutSection({
               格式，绝不含密码、Cookie 与学号）。
             </div>
           </div>
-          <div className="setting-actions" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div
+            className={extrasCx('setting-actions')}
+            data-testid="setting-actions"
+            style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}
+          >
             <button
               type="button"
               className="btn small"
@@ -251,6 +259,7 @@ export function DataAboutSection({
           {backupExportError ? (
             <div
               className={`import-result failure settings-inline-banner ${cx('inline-banner')}`}
+              data-testid="import-result"
               role="alert"
               style={{ fontSize: 12 }}
             >
@@ -260,6 +269,7 @@ export function DataAboutSection({
           {backupImportResult ? (
             <div
               className={`import-result success settings-inline-banner ${cx('inline-banner')}`}
+              data-testid="import-result"
               role="status"
             >
               <div>
@@ -270,7 +280,7 @@ export function DataAboutSection({
                 {backupImportResult.mergedAdjustments}
               </div>
               {backupImportResult.warnings.length > 0 ? (
-                <div className="import-warning" style={{ fontSize: 12 }}>
+                <div className={extrasCx('import-warning')} style={{ fontSize: 12 }}>
                   <div>合并告警（共 {backupImportResult.warnings.length} 条）：</div>
                   <ul style={{ margin: '4px 0 0', paddingLeft: 18 }}>
                     {backupImportResult.warnings.slice(0, 8).map((warning, index) => (
@@ -318,7 +328,7 @@ export function DataAboutSection({
             <button
               type="button"
               role="switch"
-              className="app-update-preference"
+              className={extrasCx('app-update-preference')}
               aria-checked={settings.autoCheckUpdates}
               disabled={appInfo.workspace.mode === 'readonly'}
               onClick={() => void update({ autoCheckUpdates: !settings.autoCheckUpdates })}
@@ -330,7 +340,10 @@ export function DataAboutSection({
               />
             </button>
           </div>
-          <div className={`setting-actions app-update-actions ${cx('update-actions')}`}>
+          <div
+            className={`${extrasCx('setting-actions', 'app-update-actions')} ${cx('update-actions')}`}
+            data-testid="setting-actions"
+          >
             <button
               type="button"
               className="btn small"
@@ -368,9 +381,10 @@ export function DataAboutSection({
           {updateState && (updateStage !== 'idle' || updateState.checkedAt) && (
             <div
               className={`import-result settings-inline-banner ${cx('inline-banner')} ${updateStage === 'error' ? 'failure' : ''}`}
+              data-testid="import-result"
               role="status"
             >
-              <div className="app-update-status">
+              <div className={extrasCx('app-update-status')}>
                 {(updateStage === 'up_to_date' || updateStage === 'downloaded') && (
                   <CheckCircle2 size={13} aria-hidden="true" />
                 )}
@@ -394,7 +408,11 @@ export function DataAboutSection({
               遇到异常、新学校教务不兼容或想接入雨课堂/Canvas 等新平台？一键带脱敏环境提 Issue。
             </div>
           </div>
-          <div className="setting-actions" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div
+            className={extrasCx('setting-actions')}
+            data-testid="setting-actions"
+            style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}
+          >
             {onOpenFeedback ? (
               <button type="button" className="btn small" onClick={onOpenFeedback}>
                 <MessageSquarePlus size={13} /> 反馈问题 / 提 Issue

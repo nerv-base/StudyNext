@@ -14,12 +14,14 @@ import { isTaskActionable } from '@shared/task-state'
 import { getCourseProgress } from '@shared/study-progress'
 import type { Course } from '@shared/types'
 import { SourceFilterPills, SourcePill } from '../../components/SourceBadges'
+import { createModuleCx } from '../../lib/css-modules'
 import {
   DEFAULT_SOURCE_FILTER,
   filterBySource,
   shouldShowSourceFilter,
   type SourceFilter
 } from '../../lib/platform-filter'
+import railStyles from './CourseRail.module.css'
 import {
   buildCourseSubtitleIndex,
   resolveCourseFullTitle,
@@ -39,6 +41,8 @@ interface CourseRailSliderState {
 }
 
 const IDLE_SLIDER: CourseRailSliderState = { top: 0, height: 0, ready: false, animated: false }
+
+const railCx = createModuleCx(railStyles)
 
 interface CourseRailGroup {
   key: string
@@ -168,14 +172,16 @@ export function CourseRail({
   const [railSlider, setRailSlider] = useState<CourseRailSliderState>(IDLE_SLIDER)
 
   /**
-   * 共享纵向滑动高亮：跟随 `.course-rail-item.active` 的 offsetTop / offsetHeight，
+   * 共享纵向滑动高亮：跟随 `[data-testid="course-rail-item"][data-active="true"]` 的 offsetTop / offsetHeight，
    * 首次落位不做过渡（避免飞越），切课时 200ms 顺滑跟手。
    */
   useIsomorphicLayoutEffect(() => {
     const list = listRef.current
     if (!list) return
     const measure = (): void => {
-      const active = list.querySelector<HTMLElement>('.course-rail-item.active')
+      const active = list.querySelector<HTMLElement>(
+        '[data-testid="course-rail-item"][data-active="true"]'
+      )
       if (!active) {
         setRailSlider((prev) => (prev.ready ? { ...prev, ready: false } : prev))
         return
@@ -193,32 +199,38 @@ export function CourseRail({
     const observer = new ResizeObserver(measure)
     observer.observe(list)
     list
-      .querySelectorAll<HTMLElement>('.course-rail-item')
+      .querySelectorAll<HTMLElement>('[data-testid="course-rail-item"]')
       .forEach((item) => observer.observe(item))
     return () => observer.disconnect()
   }, [activeCourseId, groups])
 
   return (
-    <aside className="course-rail" aria-label="课程列表" data-collapsed={railCollapsed}>
-      <div className="course-rail-top">
-        <div className="course-rail-head">
+    <aside
+      className={railCx('course-rail')}
+      data-testid="course-rail"
+      aria-label="课程列表"
+      data-collapsed={railCollapsed}
+      data-gallery-open={galleryOpen ? 'true' : 'false'}
+    >
+      <div className={railCx('course-rail-top')}>
+        <div className={railCx('course-rail-head')}>
           {onToggleGallery ? (
             <button
               type="button"
-              className={galleryOpen ? 'course-rail-gallery-btn active' : 'course-rail-gallery-btn'}
+              className={railCx('course-rail-gallery-btn', galleryOpen && 'active')}
               aria-pressed={galleryOpen}
               title="以书架形式浏览全部课程"
               onClick={onToggleGallery}
             >
               <LayoutGrid size={13} aria-hidden="true" />
-              <span className="course-rail-gallery-label">全部课程</span>
-              <span className="course-rail-gallery-count">{visibleCourses.length}</span>
+              <span className={railCx('course-rail-gallery-label')}>全部课程</span>
+              <span className={railCx('course-rail-gallery-count')}>{visibleCourses.length}</span>
             </button>
           ) : null}
           {onToggleRailCollapsed ? (
             <button
               type="button"
-              className="course-rail-collapse-btn"
+              className={railCx('course-rail-collapse-btn')}
               aria-label="收起侧栏"
               title="收起侧栏，专注当前课程"
               onClick={onToggleRailCollapsed}
@@ -227,7 +239,7 @@ export function CourseRail({
             </button>
           ) : null}
         </div>
-        <label className="course-rail-search">
+        <label className={railCx('course-rail-search')}>
           <Search size={13} aria-hidden="true" />
           <input
             value={query}
@@ -238,7 +250,7 @@ export function CourseRail({
           {query ? (
             <button
               type="button"
-              className="course-rail-clear"
+              className={railCx('course-rail-clear')}
               aria-label="清除搜索"
               onClick={() => onQueryChange('')}
             >
@@ -246,10 +258,10 @@ export function CourseRail({
             </button>
           ) : null}
         </label>
-        <div className="course-rail-filters">
+        <div className={railCx('course-rail-filters')} data-testid="course-rail-filters">
           {semesterOptions.length > 1 ? (
             <select
-              className="course-rail-select"
+              className={railCx('course-rail-select')}
               aria-label="筛选课程学期"
               value={semester}
               onChange={(event) => onSemesterChange(event.target.value)}
@@ -262,11 +274,11 @@ export function CourseRail({
               ))}
             </select>
           ) : (
-            <span className="course-rail-count">{visibleCourses.length} 门课程</span>
+            <span className={railCx('course-rail-count')}>{visibleCourses.length} 门课程</span>
           )}
           <button
             type="button"
-            className={favoritesOnly ? 'rail-pill active' : 'rail-pill'}
+            className={railCx('rail-pill', favoritesOnly && 'active')}
             aria-pressed={favoritesOnly}
             onClick={onToggleFavoritesOnly}
           >
@@ -275,7 +287,7 @@ export function CourseRail({
           </button>
           <button
             type="button"
-            className={attentionOnly ? 'rail-pill active' : 'rail-pill'}
+            className={railCx('rail-pill', attentionOnly && 'active')}
             aria-pressed={attentionOnly}
             title="仅显示有未完成章节或待交作业的课程"
             onClick={onToggleAttentionOnly}
@@ -285,7 +297,7 @@ export function CourseRail({
         </div>
         {showSourceFilter ? (
           <SourceFilterPills
-            className="course-rail-source-filter"
+            className={railCx('course-rail-source-filter')}
             items={courses}
             value={sourceFilter}
             onChange={setSourceFilter}
@@ -300,29 +312,28 @@ export function CourseRail({
         {lastStudiedCourse && lastStudiedCourse.course.id !== activeCourseId ? (
           <button
             type="button"
-            className="course-rail-resume"
+            className={railCx('course-rail-resume')}
+            data-testid="course-rail-resume"
             title={`回到上次学习的课程：${lastStudiedCourse.course.name}`}
             onClick={() =>
               onResumeLastStudied(lastStudiedCourse.course, lastStudiedCourse.record.chapterId)
             }
           >
             <History size={12} aria-hidden="true" />
-            <span className="course-rail-resume-name">
+            <span className={railCx('course-rail-resume-name')}>
               继续上次：{lastStudiedCourse.course.name}
             </span>
           </button>
         ) : null}
       </div>
 
-      <div className="course-rail-list" ref={listRef}>
+      <div className={railCx('course-rail-list')} ref={listRef}>
         <span
-          className={[
+          className={railCx(
             'course-rail-slider',
-            railSlider.ready ? 'is-ready' : '',
-            railSlider.animated ? 'is-animated' : ''
-          ]
-            .filter(Boolean)
-            .join(' ')}
+            railSlider.ready && 'is-ready',
+            railSlider.animated && 'is-animated'
+          )}
           style={{
             transform: `translateY(${railSlider.top}px)`,
             height: `${railSlider.height}px`
@@ -330,7 +341,7 @@ export function CourseRail({
           aria-hidden="true"
         />
         {visibleCourses.length === 0 ? (
-          <div className="course-rail-empty">
+          <div className={railCx('course-rail-empty')}>
             <div>没有匹配的课程</div>
             {hasFilters && sourceFilter === 'all' ? (
               <button type="button" className="btn small" onClick={clearFilters}>
@@ -340,9 +351,9 @@ export function CourseRail({
           </div>
         ) : (
           groups.map((group) => (
-            <div className="course-rail-group" key={group.key}>
+            <div className={railCx('course-rail-group')} key={group.key}>
               {showGroupLabels ? (
-                <div className="course-rail-group-label" aria-hidden="true">
+                <div className={railCx('course-rail-group-label')} aria-hidden="true">
                   {group.label}
                 </div>
               ) : null}
@@ -357,62 +368,67 @@ export function CourseRail({
                     key={course.id}
                     type="button"
                     data-course-id={course.id}
-                    className={isSelected ? 'course-rail-item active' : 'course-rail-item'}
+                    data-testid="course-rail-item"
+                    data-active={isSelected ? 'true' : 'false'}
+                    className={railCx('course-rail-item', isSelected && 'active')}
                     title={resolveCourseFullTitle(course)}
                     style={
                       { '--course-accent': course.color || 'var(--ds-accent)' } as CSSProperties
                     }
                     onClick={() => onSelectCourse(course.id)}
                   >
-                    <span className="course-rail-dot" aria-hidden="true" />
-                    <span className="course-rail-info">
-                      <span className="course-rail-name">
-                        <span className="course-rail-title-text">{course.name}</span>
+                    <span className={railCx('course-rail-dot')} aria-hidden="true" />
+                    <span className={railCx('course-rail-info')}>
+                      <span className={railCx('course-rail-name')} data-testid="course-rail-name">
+                        <span className={railCx('course-rail-title-text')}>{course.name}</span>
                       </span>
-                      <span className="course-rail-sub">
-                        <span className="course-rail-sub-text">
+                      <span className={railCx('course-rail-sub')}>
+                        <span className={railCx('course-rail-sub-text')}>
                           {resolveCourseSubtitle(course, subtitleIndex)}
                           {isLastStudied ? (
-                            <span className="course-rail-recent-tag"> · 上次学习</span>
+                            <span className={railCx('course-rail-recent-tag')}> · 上次学习</span>
                           ) : null}
                         </span>
                         {course.source === 'unipus' ? (
                           <span
-                            className="course-rail-source-mark"
+                            className={railCx('course-rail-source-mark')}
                             title="U校园 课程"
                             aria-hidden="true"
                           />
                         ) : (
                           <SourcePill
                             source={course.source}
-                            className="course-rail-source"
+                            className={railCx('course-rail-source')}
                             variant="rail"
                           />
                         )}
                         {course.favorite ? (
                           <Star
                             size={10}
-                            className="course-rail-star"
+                            className={railCx('course-rail-star')}
                             fill="currentColor"
                             aria-hidden="true"
                           />
                         ) : null}
                       </span>
                       {progress !== null ? (
-                        <span className="course-rail-progress" aria-hidden="true">
+                        <span className={railCx('course-rail-progress')} aria-hidden="true">
                           <span
-                            className="course-rail-progress-fill"
+                            className={railCx('course-rail-progress-fill')}
                             style={{ width: `${progress}%` }}
                           />
                         </span>
                       ) : null}
                     </span>
-                    <span className="course-rail-meta">
+                    <span className={railCx('course-rail-meta')}>
                       {progress !== null ? (
-                        <span className="course-rail-pct">{progress}%</span>
+                        <span className={railCx('course-rail-pct')}>{progress}%</span>
                       ) : null}
                       {pendingTasks > 0 ? (
-                        <span className="course-rail-badge" title={`${pendingTasks} 项待交作业`}>
+                        <span
+                          className={railCx('course-rail-badge')}
+                          title={`${pendingTasks} 项待交作业`}
+                        >
                           {pendingTasks}
                         </span>
                       ) : null}
@@ -425,27 +441,28 @@ export function CourseRail({
         )}
       </div>
 
-      <div className="course-rail-foot">
+      <div className={railCx('course-rail-foot')}>
         <button
           type="button"
-          className={showDownloads ? 'rail-downloads-btn active' : 'rail-downloads-btn'}
+          className={railCx('rail-downloads-btn', showDownloads && 'active')}
+          data-testid="rail-downloads-btn"
           onClick={onToggleDownloads}
         >
           <Download size={13} aria-hidden="true" />
           <span>下载管理</span>
           {activeDownloads > 0 ? (
-            <span className="course-rail-badge" title={`${activeDownloads} 项正在下载`}>
+            <span className={railCx('course-rail-badge')} title={`${activeDownloads} 项正在下载`}>
               {activeDownloads}
             </span>
           ) : failedDownloads > 0 ? (
             <span
-              className="course-rail-badge danger"
+              className={railCx('course-rail-badge', 'danger')}
               title={`${failedDownloads} 项下载失败或中断`}
             >
               {failedDownloads}
             </span>
           ) : downloads.length > 0 ? (
-            <span className="rail-downloads-total">{downloads.length}</span>
+            <span className={railCx('rail-downloads-total')}>{downloads.length}</span>
           ) : null}
         </button>
       </div>

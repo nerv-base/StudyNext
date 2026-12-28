@@ -11,9 +11,11 @@ import {
   Radio
 } from 'lucide-react'
 import { formatRemainingCompact } from '@shared/domain'
+import { createModuleCx } from '../../lib/css-modules'
 import { formatMinutes, relativeTime } from '../../lib/format'
 import type { CourseHeroDial as CourseHeroDialModel } from '../../lib/course-schedule-display'
 import { Button } from '../../ui/primitives'
+import tabsStyles from './CourseTabs.module.css'
 import type { CourseResumeBannerProps, CourseTabsProps, CourseWorkspaceTab } from './types'
 
 /** SSR（单元测试的 renderToStaticMarkup）下 useLayoutEffect 只会告警，退回 useEffect。 */
@@ -36,6 +38,8 @@ const IDLE_SLIDER: CourseTabSliderState = {
   ready: false,
   animated: false
 }
+
+const tabsCx = createModuleCx(tabsStyles)
 
 interface CourseTabDefinition {
   id: CourseWorkspaceTab
@@ -84,7 +88,7 @@ export function CourseTabs({
     const list = tablistRef.current
     if (!list) return
     const measure = (): void => {
-      const active = list.querySelector<HTMLElement>('.course-tab.active')
+      const active = list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
       if (!active) {
         setSlider((prev) => (prev.ready ? { ...prev, ready: false } : prev))
         return
@@ -110,7 +114,7 @@ export function CourseTabs({
     if (typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(measure)
     observer.observe(list)
-    list.querySelectorAll<HTMLElement>('.course-tab').forEach((item) => observer.observe(item))
+    list.querySelectorAll<HTMLElement>('[role="tab"]').forEach((item) => observer.observe(item))
     return () => observer.disconnect()
   }, [activeTab, tabs.length])
 
@@ -140,19 +144,18 @@ export function CourseTabs({
 
   return (
     <div
-      className={slider.ready ? 'course-tabs has-slider' : 'course-tabs'}
+      className={tabsCx('course-tabs', slider.ready && 'has-slider')}
+      data-testid="course-tabs"
       role="tablist"
       aria-label="课程内容视图"
       ref={tablistRef}
     >
       <span
-        className={[
+        className={tabsCx(
           'course-tabs-slider',
-          slider.ready ? 'is-ready' : '',
-          slider.animated ? 'is-animated' : ''
-        ]
-          .filter(Boolean)
-          .join(' ')}
+          slider.ready && 'is-ready',
+          slider.animated && 'is-animated'
+        )}
         style={{
           transform: `translate(${slider.left}px, ${slider.top}px)`,
           width: `${slider.width}px`,
@@ -169,13 +172,13 @@ export function CourseTabs({
           aria-selected={activeTab === tab.id}
           aria-controls="course-tab-panel"
           tabIndex={activeTab === tab.id ? 0 : -1}
-          className={activeTab === tab.id ? 'course-tab active' : 'course-tab'}
+          className={tabsCx('course-tab', activeTab === tab.id && 'active')}
           onClick={() => onSelect(tab.id)}
           onKeyDown={(event) => handleTabKeyDown(event, index)}
         >
           {tab.icon}
           {tab.label}
-          <span className="course-tab-count">{tab.count}</span>
+          <span className={tabsCx('course-tab-count')}>{tab.count}</span>
         </button>
       ))}
     </div>
@@ -191,13 +194,23 @@ const DIAL_CIRCUMFERENCE = 2 * Math.PI * DIAL_RADIUS
  * 课程封面右侧 88px 表盘：只渲染 buildCourseHeroDial 给出的真实读数，
  * ringRatio 为 null 时不画弧线（中性轨道），绝不伪造进度。
  */
-export function CourseHeroDial({ dial }: { dial: CourseHeroDialModel }): JSX.Element {
+export function CourseHeroDial({
+  dial,
+  compact = false
+}: {
+  dial: CourseHeroDialModel
+  compact?: boolean
+}): JSX.Element {
   const ratio = dial.ringRatio
   const offset = ratio === null ? DIAL_CIRCUMFERENCE : DIAL_CIRCUMFERENCE * (1 - ratio)
   const center = DIAL_SIZE / 2
+  const toneClass =
+    dial.tone === 'materials' || dial.tone === 'activities' || dial.tone === 'idle'
+      ? `tone-${dial.tone}`
+      : undefined
   return (
-    <div className={`course-hero-dial tone-${dial.tone}`}>
-      <div className="course-hero-dial-ring">
+    <div className={tabsCx('course-hero-dial', toneClass, compact && 'is-compact')}>
+      <div className={tabsCx('course-hero-dial-ring')}>
         <svg
           width={DIAL_SIZE}
           height={DIAL_SIZE}
@@ -205,7 +218,7 @@ export function CourseHeroDial({ dial }: { dial: CourseHeroDialModel }): JSX.Ele
           aria-hidden="true"
         >
           <circle
-            className="course-hero-dial-track"
+            className={tabsCx('course-hero-dial-track')}
             cx={center}
             cy={center}
             r={DIAL_RADIUS}
@@ -214,7 +227,7 @@ export function CourseHeroDial({ dial }: { dial: CourseHeroDialModel }): JSX.Ele
           />
           {ratio === null ? null : (
             <circle
-              className="course-hero-dial-arc"
+              className={tabsCx('course-hero-dial-arc')}
               cx={center}
               cy={center}
               r={DIAL_RADIUS}
@@ -227,11 +240,11 @@ export function CourseHeroDial({ dial }: { dial: CourseHeroDialModel }): JSX.Ele
             />
           )}
         </svg>
-        <span className="course-hero-dial-value">{dial.display}</span>
+        <span className={tabsCx('course-hero-dial-value')}>{dial.display}</span>
       </div>
-      <div className="course-hero-dial-copy">
-        <span className="course-hero-dial-label">{dial.label}</span>
-        {dial.sub ? <span className="course-hero-dial-sub">{dial.sub}</span> : null}
+      <div className={tabsCx('course-hero-dial-copy')}>
+        <span className={tabsCx('course-hero-dial-label')}>{dial.label}</span>
+        {dial.sub ? <span className={tabsCx('course-hero-dial-sub')}>{dial.sub}</span> : null}
       </div>
     </div>
   )
@@ -265,21 +278,24 @@ export function CourseResumeBanner({
   const platformName = course.source === 'unipus' ? 'U校园' : '学习通'
 
   return (
-    <div className="course-resume-banner" role="region" aria-label="继续学习与下一步">
-      <div className="course-resume-main">
-        <div className="course-resume-line">
+    <div
+      className={tabsCx('course-resume-banner')}
+      data-testid="course-resume-banner"
+      role="region"
+      aria-label="继续学习与下一步"
+    >
+      <div className={tabsCx('course-resume-main')}>
+        <div className={tabsCx('course-resume-line')}>
           <span
-            className={
-              taskOnlyBanner
-                ? 'course-resume-tag'
-                : resumeTarget.kind === 'all_done'
-                  ? 'course-resume-tag done'
-                  : resumeTarget.kind === 'browse_only' ||
-                      resumeTarget.kind === 'locked_only' ||
-                      resumeTarget.kind === 'empty'
-                    ? 'course-resume-tag neutral'
-                    : 'course-resume-tag'
-            }
+            className={tabsCx(
+              'course-resume-tag',
+              !taskOnlyBanner && resumeTarget.kind === 'all_done' && 'done',
+              !taskOnlyBanner &&
+                (resumeTarget.kind === 'browse_only' ||
+                  resumeTarget.kind === 'locked_only' ||
+                  resumeTarget.kind === 'empty') &&
+                'neutral'
+            )}
           >
             {taskOnlyBanner
               ? '待交作业'
@@ -296,7 +312,7 @@ export function CourseResumeBanner({
                         : '章节目录'}
           </span>
           {resumeTarget.chapter ? (
-            <span className="course-resume-title">
+            <span className={tabsCx('course-resume-title')} data-testid="course-resume-title">
               {formatChapterDisplayTitle(
                 resumeTarget.chapter.title,
                 resumeTarget.chapterIndex ?? 1
@@ -306,10 +322,12 @@ export function CourseResumeBanner({
                 : ''}
             </span>
           ) : nextUrgentTask ? (
-            <span className="course-resume-title">{nextUrgentTask.title}</span>
+            <span className={tabsCx('course-resume-title')} data-testid="course-resume-title">
+              {nextUrgentTask.title}
+            </span>
           ) : null}
         </div>
-        <div className="course-resume-sub">
+        <div className={tabsCx('course-resume-sub')}>
           {resumeTarget.lastActivityAt &&
           (resumeTarget.kind === 'resume_recent' || resumeTarget.kind === 'resume_platform') ? (
             <span>上次学习 {relativeTime(resumeTarget.lastActivityAt)}</span>
@@ -347,7 +365,7 @@ export function CourseResumeBanner({
           {nextUrgentTask ? (
             <button
               type="button"
-              className="course-resume-task-link"
+              className={tabsCx('course-resume-task-link')}
               onClick={() => onOpenTask(nextUrgentTask)}
             >
               <Clock3 size={11} aria-hidden="true" />
@@ -358,7 +376,7 @@ export function CourseResumeBanner({
           ) : null}
         </div>
       </div>
-      <div className="course-resume-actions">
+      <div className={tabsCx('course-resume-actions')}>
         {resumeTarget.chapter ? (
           <Button
             variant="secondary"

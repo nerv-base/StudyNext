@@ -43,7 +43,7 @@ async function launch(): Promise<void> {
   })
   page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
 }
 
 /**
@@ -292,9 +292,9 @@ test.afterAll(async () => {
 })
 
 test('N-006-R 1：清除队列后仍识别并打开已下载文件，不删除用户文件；>100条历史重启仍防重复且批量传输失败有真实反馈', async () => {
-  await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
-  await page.locator('.course-rail-item[data-course-id="mat-course-a"]').click()
+  await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
+  await page.locator('[data-testid="course-rail-item"][data-course-id="mat-course-a"]').click()
   await page.getByRole('tab', { name: /课件资料/ }).click()
   await expect(page.locator('[data-testid="course-materials-pane"]')).toBeVisible()
 
@@ -343,8 +343,8 @@ test('N-006-R 1：清除队列后仍识别并打开已下载文件，不删除�
 
   await launch()
   await stubShellOpenPath()
-  await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-  await page.locator('.course-rail-item[data-course-id="mat-course-a"]').click()
+  await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+  await page.locator('[data-testid="course-rail-item"][data-course-id="mat-course-a"]').click()
   await page.getByRole('tab', { name: /课件资料/ }).click()
 
   // Even after >100 history rows & restart, mat-a-done is STILL recognized as 已下载 (1) and skipped in batch!
@@ -495,8 +495,8 @@ test('N-006-R 2：仅当前课程筛选批量重试不波及他课、同来源�
   await launch()
   await stubShellOpenPath()
 
-  await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-  await page.locator('.course-rail-item[data-course-id="mat-course-a"]').click()
+  await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+  await page.locator('[data-testid="course-rail-item"][data-course-id="mat-course-a"]').click()
   await page.getByRole('tab', { name: /课件资料/ }).click()
   await page
     .locator('[data-testid="materials-download-strip"]')
@@ -651,8 +651,8 @@ test('N-006-R2：资料页空闲零循环刷新、旧记录缺失不误删新副
     })
 
   // 1. Open Course A -> 课件资料 tab -> verify NO infinite idle IPC refresh loop!
-  await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-  await page.locator('.course-rail-item[data-course-id="mat-course-a"]').click()
+  await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+  await page.locator('[data-testid="course-rail-item"][data-course-id="mat-course-a"]').click()
   await page.getByRole('tab', { name: /课件资料/ }).click()
   await expect(page.locator('[data-testid="course-materials-pane"]')).toBeVisible()
   await page.waitForTimeout(250)
@@ -665,11 +665,11 @@ test('N-006-R2：资料页空闲零循环刷新、旧记录缺失不误删新副
   expect(countAfterIdle).toBe(countAfterEnter)
 
   // Switching to Course B triggers exactly 1 necessary refresh, then stays idle
-  await page.locator('.course-rail-item[data-course-id="mat-course-b"]').click()
+  await page.locator('[data-testid="course-rail-item"][data-course-id="mat-course-b"]').click()
   await expect.poll(getLocalFilesIpcCount).toBe(countAfterIdle + 1)
   await page.waitForTimeout(700)
   expect(await getLocalFilesIpcCount()).toBe(countAfterIdle + 1)
-  await page.locator('.course-rail-item[data-course-id="mat-course-a"]').click()
+  await page.locator('[data-testid="course-rail-item"][data-course-id="mat-course-a"]').click()
   await expect.poll(getLocalFilesIpcCount).toBe(countAfterIdle + 2)
 
   // 2. Opening old missing download record `dl-multi-old` must NOT wipe valid `dl-multi-new` local copy index!

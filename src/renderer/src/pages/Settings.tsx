@@ -35,6 +35,7 @@ import {
 } from '../lib/workspace-capabilities'
 import { useSettingsScrollSpy } from './settings/use-settings-scroll-spy'
 import layoutStyles from './settings/SettingsLayout.module.css'
+import layoutTailStyles from './settings/SettingsLayoutTail.module.css'
 
 export type { SettingsUnipusActions }
 
@@ -106,7 +107,7 @@ const SETTINGS_NAV_GROUPS: Array<{
   }
 ]
 
-const layoutCx = createModuleCx(layoutStyles)
+const layoutCx = createModuleCx(layoutStyles, layoutTailStyles)
 
 export function Settings({
   capabilities,
@@ -241,7 +242,10 @@ export function Settings({
       />
 
       {permissions.readOnly ? <p role="status">{READ_ONLY_WORKSPACE_HINT}</p> : null}
-      <div className={`settings-layout ${layoutCx('settings-layout')}`}>
+      <div
+        className={`settings-layout ${layoutCx('settings-layout')}`}
+        data-testid="settings-layout"
+      >
         <nav
           ref={navRef}
           className={`settings-nav ${layoutCx('settings-nav')}`}
@@ -282,7 +286,10 @@ export function Settings({
             </div>
           ))}
         </nav>
-        <div className={`settings-content ${layoutCx('settings-content')}`}>
+        <div
+          className={`settings-content ${layoutCx('settings-content')}`}
+          data-testid="settings-content"
+        >
           {/* 只读工作区：控件保持可点击，由主进程拒绝写入并回传干净的错误提示（不泄露 IPC 原文）。 */}
           <AppearanceSection settings={settings} update={update} />
           <BehaviorSection

@@ -31,6 +31,7 @@ import type { ExternalConnectorsActions } from '../hooks/useExternalConnectors'
 import type { WorkspaceCapabilities } from '../lib/workspace-capabilities'
 import { createNoteDraftStore } from '../lib/note-drafts'
 import { errorMessage } from '../lib/format'
+import { createModuleCx } from '../lib/css-modules'
 import { Dashboard } from '../pages/Dashboard'
 import { CourseWorkspace, type CourseWorkspaceTab } from '../pages/CourseWorkspace'
 import { Tasks } from '../pages/Tasks'
@@ -39,6 +40,9 @@ import { Settings } from '../pages/Settings'
 import type { JwxtConnectorActions } from '../pages/settings/JwxtConnectorCard'
 import type { AppPanels, AppTaskActions } from './AppModals'
 import type { AppUpdateActions } from './AppTopbar'
+import appShellStyles from './AppShell.module.css'
+
+const cx = createModuleCx(appShellStyles)
 
 /** 主导航顺序：决定顶层路由切换时的方向感（向前 / 向后 / 淡入）。 */
 const PRIMARY_ROUTE_ORDER = ['dashboard', 'courses', 'tasks', 'notices', 'settings'] as const
@@ -736,7 +740,7 @@ export function AppMainView({
 
   return (
     <div
-      className="studio-route-stage"
+      className={cx('studio-route-stage')}
       data-route-dir={routeDirection}
       key={primaryRoute}
       data-route={primaryRoute}

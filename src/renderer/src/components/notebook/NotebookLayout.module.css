@@ -12,6 +12,10 @@
   gap: 8px;
 }
 
+.course-notes-pane {
+  min-width: 0;
+}
+
 .nb-shell {
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);

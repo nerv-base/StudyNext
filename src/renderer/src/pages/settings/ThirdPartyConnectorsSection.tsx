@@ -20,6 +20,7 @@ import { createModuleCx } from '../../lib/css-modules'
 import sectionStyles from './ThirdPartyConnectorsSection.module.css'
 import connectorStyles from './SettingsConnectors.module.css'
 import layoutStyles from './SettingsLayout.module.css'
+import layoutTailStyles from './SettingsLayoutTail.module.css'
 import thirdPartyStyles from './SettingsThirdParty.module.css'
 import unipusStyles from '../../components/Unipus.module.css'
 import {
@@ -32,7 +33,7 @@ import {
 import type { ExternalConnectorsActions } from '../../hooks/useExternalConnectors'
 
 const sectionCx = createModuleCx(sectionStyles, connectorStyles, thirdPartyStyles, unipusStyles)
-const layoutCx = createModuleCx(layoutStyles)
+const layoutCx = createModuleCx(layoutStyles, layoutTailStyles)
 
 /** 设置页「第三方学习平台接入」暴露的 U校园 操作集合（由 App 注入）。 */
 export interface SettingsUnipusActions {

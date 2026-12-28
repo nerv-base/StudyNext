@@ -33,6 +33,8 @@ import { createModuleCx } from '../../lib/css-modules'
 import { getStudyNextApi } from '@renderer/api/client'
 import connectorStyles from './SettingsConnectors.module.css'
 import layoutStyles from './SettingsLayout.module.css'
+import layoutTailStyles from './SettingsLayoutTail.module.css'
+import extrasStyles from './SettingsExtras.module.css'
 import {
   ThirdPartyConnectorsSection,
   type SettingsUnipusActions
@@ -50,7 +52,8 @@ import {
 import { workspaceCapabilities, type WorkspaceCapabilities } from '../../lib/workspace-capabilities'
 
 const connectorCx = createModuleCx(connectorStyles)
-const layoutCx = createModuleCx(layoutStyles)
+const layoutCx = createModuleCx(layoutStyles, layoutTailStyles)
+const extrasCx = createModuleCx(extrasStyles)
 
 export interface PortalSyncSectionProps {
   capabilities?: WorkspaceCapabilities
@@ -461,7 +464,7 @@ export function PortalSyncSection({
 
           {showSyncBanner ? (
             <div
-              className="sync-banner"
+              className={extrasCx('sync-banner')}
               style={
                 syncStatus.state === 'failure' ? { background: 'var(--danger-soft)' } : undefined
               }
@@ -631,19 +634,19 @@ export function PortalSyncSection({
             />
           </summary>
           <div className={`security-grid ${connectorCx('st-security-grid')}`}>
-            <div className="security-item">
+            <div className={extrasCx('security-item')}>
               <strong>sandbox</strong>
               {security ? String(security.sandbox) : '检查中'}
             </div>
-            <div className="security-item">
+            <div className={extrasCx('security-item')}>
               <strong>contextIsolation</strong>
               {security ? String(security.contextIsolation) : '检查中'}
             </div>
-            <div className="security-item">
+            <div className={extrasCx('security-item')}>
               <strong>nodeIntegration</strong>
               {security ? String(security.nodeIntegration) : '检查中'}
             </div>
-            <div className="security-item">
+            <div className={extrasCx('security-item')}>
               <strong>会话分区</strong>
               {security?.partition ?? 'persist:studynext-portal'}
             </div>

@@ -18,8 +18,9 @@ import type { ThemeMode } from '@shared/types'
 import { UI_ZOOM_MAX, UI_ZOOM_MIN, UI_ZOOM_PRESETS, UI_ZOOM_STEP } from '@shared/constants'
 import { createModuleCx } from '../lib/css-modules'
 import menuStyles from './TopbarMenus.module.css'
+import popoverStyles from './TopbarPopovers.module.css'
 
-const menuCx = createModuleCx(menuStyles)
+const menuCx = createModuleCx(menuStyles, popoverStyles)
 
 export function SidebarAccountAvatar({
   src,
@@ -33,7 +34,7 @@ export function SidebarAccountAvatar({
   if (src && !failed) {
     return (
       <img
-        className="sidebar-avatar"
+        className={menuCx('sidebar-avatar')}
         src={src}
         alt=""
         referrerPolicy="no-referrer"
@@ -41,7 +42,9 @@ export function SidebarAccountAvatar({
       />
     )
   }
-  return <span className="sidebar-avatar fallback">{name?.trim().slice(0, 1) || '学'}</span>
+  return (
+    <span className={menuCx('sidebar-avatar', 'fallback')}>{name?.trim().slice(0, 1) || '学'}</span>
+  )
 }
 
 export interface TopbarZoomMenuProps {
@@ -60,13 +63,14 @@ export function TopbarZoomMenu({
   onSetUiZoom
 }: TopbarZoomMenuProps): JSX.Element {
   return (
-    <div className="titlebar-zoom-wrap" ref={menuRef}>
+    <div className={menuCx('titlebar-zoom-wrap')} ref={menuRef}>
       <button
         type="button"
+        data-testid="zoom-trigger"
         className={
           open || Math.abs(uiZoom - 1) > 0.005
-            ? 'titlebar-zoom-trigger active'
-            : 'titlebar-zoom-trigger'
+            ? menuCx('titlebar-zoom-trigger', 'active')
+            : menuCx('titlebar-zoom-trigger')
         }
         onClick={onToggleOpen}
         aria-label={`界面缩放比例 ${Math.round(uiZoom * 100)}%`}
@@ -77,32 +81,37 @@ export function TopbarZoomMenu({
         <span>{Math.round(uiZoom * 100)}%</span>
       </button>
       {open ? (
-        <div className="titlebar-zoom-popover" role="dialog" aria-label="调整界面缩放比例">
-          <div className="titlebar-zoom-head">
+        <div
+          className={menuCx('titlebar-zoom-popover')}
+          data-testid="zoom-popover"
+          role="dialog"
+          aria-label="调整界面缩放比例"
+        >
+          <div className={menuCx('titlebar-zoom-head')}>
             <span>界面缩放</span>
             <button
               type="button"
-              className="titlebar-zoom-reset"
+              className={menuCx('titlebar-zoom-reset')}
               disabled={Math.abs(uiZoom - 1) < 0.005}
               onClick={() => onSetUiZoom(1)}
             >
               <RotateCcw size={11} /> 100%
             </button>
           </div>
-          <div className="titlebar-zoom-stepper">
+          <div className={menuCx('titlebar-zoom-stepper')}>
             <button
               type="button"
-              className="zoom-step-btn"
+              className={menuCx('zoom-step-btn')}
               aria-label="缩小界面"
               disabled={uiZoom <= UI_ZOOM_MIN + 0.001}
               onClick={() => onSetUiZoom(uiZoom - UI_ZOOM_STEP)}
             >
               <Minus size={12} />
             </button>
-            <strong className="titlebar-zoom-value">{Math.round(uiZoom * 100)}%</strong>
+            <strong className={menuCx('titlebar-zoom-value')}>{Math.round(uiZoom * 100)}%</strong>
             <button
               type="button"
-              className="zoom-step-btn"
+              className={menuCx('zoom-step-btn')}
               aria-label="放大界面"
               disabled={uiZoom >= UI_ZOOM_MAX - 0.001}
               onClick={() => onSetUiZoom(uiZoom + UI_ZOOM_STEP)}
@@ -110,14 +119,15 @@ export function TopbarZoomMenu({
               <Plus size={12} />
             </button>
           </div>
-          <div className="titlebar-zoom-presets">
+          <div className={menuCx('titlebar-zoom-presets')}>
             {UI_ZOOM_PRESETS.map((preset) => {
               const active = Math.abs(uiZoom - preset) < 0.005
               return (
                 <button
                   key={preset}
                   type="button"
-                  className={active ? 'zoom-preset-btn active' : 'zoom-preset-btn'}
+                  data-testid="zoom-preset-btn"
+                  className={menuCx('zoom-preset-btn', active && 'active')}
                   aria-pressed={active}
                   onClick={() => onSetUiZoom(preset)}
                 >
@@ -126,7 +136,7 @@ export function TopbarZoomMenu({
               )
             })}
           </div>
-          <div className="titlebar-zoom-hint">快捷键 Ctrl - / Ctrl + / Ctrl 0</div>
+          <div className={menuCx('titlebar-zoom-hint')}>快捷键 Ctrl - / Ctrl + / Ctrl 0</div>
         </div>
       ) : null}
     </div>
@@ -193,7 +203,7 @@ function SecondaryAccountBlock({ account }: { account: TopbarSecondaryAccount })
   const connected = account.status === 'connected'
   return (
     <div className={menuCx('studio-popover-secondary')}>
-      <div className="studio-popover-divider" />
+      <div className={menuCx('studio-popover-divider')} />
       <div className={menuCx('studio-popover-secondary-head')}>
         <span className={menuCx('studio-popover-secondary-name')}>{account.label}</span>
         <span className={menuCx('studio-popover-status', SECONDARY_STATUS_TONE[account.status])}>
@@ -205,17 +215,32 @@ function SecondaryAccountBlock({ account }: { account: TopbarSecondaryAccount })
       ) : null}
       <div className={menuCx('studio-popover-secondary-actions')}>
         {connected ? (
-          <button type="button" className="studio-popover-item" onClick={account.onOpenPortal}>
+          <button
+            type="button"
+            className={menuCx('studio-popover-item')}
+            data-testid="popover-item"
+            onClick={account.onOpenPortal}
+          >
             <ExternalLink size={13} />
             <span>{account.openLabel ?? '打开 U校园'}</span>
           </button>
         ) : (
-          <button type="button" className="studio-popover-item" onClick={account.onRelogin}>
+          <button
+            type="button"
+            className={menuCx('studio-popover-item')}
+            data-testid="popover-item"
+            onClick={account.onRelogin}
+          >
             <LogIn size={13} />
             <span>{account.reloginLabel ?? '重新登录'}</span>
           </button>
         )}
-        <button type="button" className="studio-popover-item" onClick={account.onOpenSettings}>
+        <button
+          type="button"
+          className={menuCx('studio-popover-item')}
+          data-testid="popover-item"
+          onClick={account.onOpenSettings}
+        >
           <SettingsIcon size={13} />
           <span>{account.settingsLabel ?? '平台设置'}</span>
         </button>
@@ -247,10 +272,11 @@ export function TopbarAccountMenu({
   secondaryAccounts
 }: TopbarAccountMenuProps): JSX.Element {
   return (
-    <div className="studio-account-wrap" ref={menuRef}>
+    <div className={menuCx('studio-account-wrap')} ref={menuRef}>
       <button
         type="button"
-        className="studio-account-btn"
+        className={menuCx('studio-account-btn')}
+        data-testid="account-menu-btn"
         onClick={onToggleOpen}
         aria-label={authenticated ? `学习通账号 ${accountName}` : '学习通账号菜单'}
         aria-expanded={open}
@@ -259,17 +285,19 @@ export function TopbarAccountMenu({
           src={authenticated ? avatarUrl : null}
           name={authenticated ? displayName : null}
         />
-        <span className="studio-account-label">{authenticated ? accountName : '未登录'}</span>
+        <span className={menuCx('studio-account-label')}>
+          {authenticated ? accountName : '未登录'}
+        </span>
       </button>
 
       {open ? (
-        <div className="studio-account-popover">
-          <div className="studio-account-profile">
+        <div className={menuCx('studio-account-popover')} data-testid="account-popover">
+          <div className={menuCx('studio-account-profile')}>
             <SidebarAccountAvatar
               src={authenticated ? avatarUrl : null}
               name={authenticated ? displayName : null}
             />
-            <div className="studio-account-profile-copy">
+            <div className={menuCx('studio-account-profile-copy')}>
               <strong>{authenticated ? accountName : '未登录学习通'}</strong>
               <span>
                 {authenticated
@@ -279,41 +307,67 @@ export function TopbarAccountMenu({
             </div>
           </div>
 
-          <div className="studio-popover-actions">
+          <div className={menuCx('studio-popover-actions')}>
             <button
               type="button"
-              className="studio-popover-item"
+              className={menuCx('studio-popover-item')}
+              data-testid="popover-item"
               onClick={authenticated ? onLogout : onStartLogin}
               disabled={accountBusy}
             >
               {authenticated ? <LogOut size={13} /> : <LogIn size={13} />}
               <span>{authenticated ? '退出登录 / 切换账号' : '登录学习通'}</span>
             </button>
-            <div className="studio-popover-divider" />
-            <button type="button" className="studio-popover-item" onClick={onOpenDownloads}>
+            <div className={menuCx('studio-popover-divider')} />
+            <button
+              type="button"
+              className={menuCx('studio-popover-item')}
+              data-testid="popover-item"
+              onClick={onOpenDownloads}
+            >
               <Download size={13} />
               <span>下载管理</span>
             </button>
             {onOpenQuickStart ? (
-              <button type="button" className="studio-popover-item" onClick={onOpenQuickStart}>
+              <button
+                type="button"
+                className={menuCx('studio-popover-item')}
+                data-testid="popover-item"
+                onClick={onOpenQuickStart}
+              >
                 <Compass size={13} />
                 <span>快速开始指南</span>
               </button>
             ) : null}
             {onOpenFeedback ? (
-              <button type="button" className="studio-popover-item" onClick={onOpenFeedback}>
+              <button
+                type="button"
+                className={menuCx('studio-popover-item')}
+                data-testid="popover-item"
+                onClick={onOpenFeedback}
+              >
                 <MessageSquarePlus size={13} />
                 <span>反馈问题 / 提 Issue</span>
               </button>
             ) : null}
-            <button type="button" className="studio-popover-item" onClick={onToggleTheme}>
+            <button
+              type="button"
+              className={menuCx('studio-popover-item')}
+              data-testid="popover-item"
+              onClick={onToggleTheme}
+            >
               {theme === 'dark' ? <Sun size={13} /> : <Moon size={13} />}
               <span>
                 切换主题（当前：
                 {theme === 'system' ? '跟随系统' : theme === 'dark' ? '深色' : '浅色'}）
               </span>
             </button>
-            <button type="button" className="studio-popover-item" onClick={onOpenExternalHome}>
+            <button
+              type="button"
+              className={menuCx('studio-popover-item')}
+              data-testid="popover-item"
+              onClick={onOpenExternalHome}
+            >
               <ExternalLink size={13} />
               <span>在浏览器打开学习通</span>
             </button>

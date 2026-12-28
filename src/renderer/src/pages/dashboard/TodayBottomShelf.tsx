@@ -39,10 +39,13 @@ import { TodayActivitiesCard, type CourseActivityItem } from '../../components/T
 import { SourcePill } from '../../components/SourceBadges'
 import cardStyles from '../../components/notebook/NotebookCards.module.css'
 import examStyles from '../../components/JwxtShared.module.css'
+import shelfStyles from './TodayBottomShelf.module.css'
+import noticeStyles from './TodayNotices.module.css'
 import { useCourseDisplayTools } from './course-display'
 import { platformTone } from './OpalHeroArtwork'
 
 const cardCx = createModuleCx(cardStyles, examStyles)
+const shelfCx = createModuleCx(shelfStyles, noticeStyles)
 
 interface TodayBottomShelfProps {
   courses: Course[]
@@ -132,20 +135,20 @@ export function TodayBottomShelf({
 
   return (
     <>
-      <div className={`opal-bottom-shelf${shelfCourses.length === 0 ? ' is-solo' : ''}`}>
+      <div className={shelfCx('opal-bottom-shelf', shelfCourses.length === 0 && 'is-solo')}>
         {shelfCourses.length > 0 ? (
-          <section className="opal-course-shelf" aria-label="我的课程">
-            <div className="opal-shelf-head">
+          <section className={shelfCx('opal-course-shelf')} aria-label="我的课程">
+            <div className={shelfCx('opal-shelf-head')}>
               <h2>我的课程</h2>
               <button
                 type="button"
-                className="opal-shelf-link"
+                className={shelfCx('opal-shelf-link')}
                 onClick={() => onNavigate('courses')}
               >
                 全部 {shelfCoursePool.length} 门 <span aria-hidden="true">→</span>
               </button>
             </div>
-            <div className="opal-course-cards">
+            <div className={shelfCx('opal-course-cards')}>
               {shelfCourses.map((course) => {
                 const identity = courseDisplay(course)
                 const pending = pendingCountByCourse.get(course.id) ?? 0
@@ -165,19 +168,19 @@ export function TodayBottomShelf({
                   <button
                     key={course.id}
                     type="button"
-                    className="opal-course-cover"
+                    className={shelfCx('opal-course-cover')}
                     style={{ '--course-color': course.color } as CSSProperties}
                     onClick={() => onOpenCourse(course)}
                     title={identity.fullLabel}
                   >
-                    <span className="opal-course-cover-badge">{badge}</span>
+                    <span className={shelfCx('opal-course-cover-badge')}>{badge}</span>
                     <CourseMotifArt
                       kind={shelfMotifMap[course.id] ?? 'constellation'}
                       variant="cover"
-                      className="opal-course-cover-art"
+                      className={shelfCx('opal-course-cover-art')}
                     />
-                    <span className="opal-course-cover-title">{identity.title}</span>
-                    <span className="opal-course-cover-meta">{meta}</span>
+                    <span className={shelfCx('opal-course-cover-title')}>{identity.title}</span>
+                    <span className={shelfCx('opal-course-cover-meta')}>{meta}</span>
                   </button>
                 )
               })}
@@ -185,7 +188,7 @@ export function TodayBottomShelf({
           </section>
         ) : null}
 
-        <div className="opal-rhythm-shelf">
+        <div className={shelfCx('opal-rhythm-shelf')}>
           <TodayRhythmCard rhythm={weeklyRhythm} />
         </div>
       </div>
@@ -193,21 +196,24 @@ export function TodayBottomShelf({
       {children}
 
       <aside
-        className="today-column today-side-col opal-desk-shelf"
+        className={shelfCx('today-column', 'today-side-col', 'opal-desk-shelf')}
+        data-testid="today-side-col"
         aria-label="节拍、书桌一隅与通知"
       >
         {reviewTasks.length > 0 ? (
-          <div className="today-review-block" aria-label="已提交待审核">
-            <div className="studio-section-head today-review-head">
-              <div className="studio-section-title today-review-title-group">
-                <span className="today-review-indicator" aria-hidden="true" />
-                <span className="today-review-heading">
+          <div className={shelfCx('today-review-block')} aria-label="已提交待审核">
+            <div className={shelfCx('studio-section-head', 'today-review-head')}>
+              <div className={shelfCx('studio-section-title', 'today-review-title-group')}>
+                <span className={shelfCx('today-review-indicator')} aria-hidden="true" />
+                <span className={shelfCx('today-review-heading')}>
                   <h3>等待批阅</h3>
-                  <span className="today-review-heading-note">已提交 · 等待老师处理</span>
+                  <span className={shelfCx('today-review-heading-note')}>
+                    已提交 · 等待老师处理
+                  </span>
                 </span>
                 {pendingReviewCount > 0 ? (
                   <span
-                    className="today-review-pending"
+                    className={shelfCx('today-review-pending')}
                     aria-label={`${pendingReviewCount} 项待审核`}
                   >
                     <strong>{pendingReviewCount}</strong>
@@ -215,7 +221,10 @@ export function TodayBottomShelf({
                   </span>
                 ) : null}
                 {pendingReviewCount === 0 || reviewTasks.length > pendingReviewCount ? (
-                  <span className="studio-count-pill review" title="已提交和待审核总数">
+                  <span
+                    className={shelfCx('studio-count-pill', 'review')}
+                    title="已提交和待审核总数"
+                  >
                     {pendingReviewCount > 0
                       ? `共 ${reviewTasks.length} 项`
                       : `${reviewTasks.length} 项`}
@@ -224,13 +233,13 @@ export function TodayBottomShelf({
               </div>
               <button
                 type="button"
-                className="today-review-all-link"
+                className={shelfCx('today-review-all-link')}
                 onClick={() => onNavigate('records')}
               >
                 查看全部提交 <ArrowRight size={12} />
               </button>
             </div>
-            <div className="today-review-list">
+            <div className={shelfCx('today-review-list')}>
               {visibleReviewTasks.map((task) => {
                 const course = task.courseId ? courseById.get(task.courseId) : null
                 const isPending = task.platformStatusKind === 'pending_review'
@@ -238,24 +247,24 @@ export function TodayBottomShelf({
                   <button
                     key={task.id}
                     type="button"
-                    className={`today-review-row${isPending ? ' is-pending' : ''}`}
+                    className={shelfCx('today-review-row', isPending && 'is-pending')}
                     onClick={() => onOpenTask(task)}
                   >
                     <span
-                      className="today-course-dot"
+                      className={shelfCx('today-course-dot')}
                       style={{ background: course?.color ?? 'var(--ds-warning)' }}
                       aria-hidden="true"
                     />
-                    <span className="today-review-copy">
-                      <span className="today-review-title">{task.title}</span>
-                      <span className="today-review-course">
+                    <span className={shelfCx('today-review-copy')}>
+                      <span className={shelfCx('today-review-title')}>{task.title}</span>
+                      <span className={shelfCx('today-review-course')}>
                         {course ? courseLabel(course) : '未关联课程'}
                         <SourcePill source={task.source} />
                       </span>
                     </span>
                     <Badge
                       tone={platformTone(task.platformStatusKind)}
-                      className={`today-review-badge platform-tag ${task.platformStatusKind}`}
+                      className={`${shelfCx('today-review-badge')} platform-tag ${task.platformStatusKind}`}
                     >
                       <Clock3 size={11} aria-hidden="true" />
                       {getTaskStatusView(task, now).platformLabel}
@@ -268,7 +277,7 @@ export function TodayBottomShelf({
         ) : dataCondition === 'failure' ||
           dataCondition === 'partial' ||
           dataCondition === 'expired' ? (
-          <div className="today-review-uncertain">
+          <div className={shelfCx('today-review-uncertain')}>
             <Clock3 size={13} aria-hidden="true" />
             <span>
               {reviewEmpty.title}：{reviewEmpty.description}
@@ -278,38 +287,43 @@ export function TodayBottomShelf({
 
         {upcomingExams.items.length > 0 ? (
           <div
-            className={`today-side-block today-exam-block${upcomingExams.ongoingCount > 0 ? ' has-ongoing' : ''}`}
+            className={shelfCx(
+              'today-side-block',
+              'today-exam-block',
+              upcomingExams.ongoingCount > 0 && 'has-ongoing'
+            )}
+            data-testid="today-exam-block"
             aria-label="近期考试"
           >
-            <div className="studio-section-head">
-              <div className="studio-section-title">
+            <div className={shelfCx('studio-section-head')}>
+              <div className={shelfCx('studio-section-title')}>
                 <CalendarClock size={13} aria-hidden="true" />
                 <h2>近期考试</h2>
-                <span className="studio-count-pill">{upcomingExams.items.length}</span>
+                <span className={shelfCx('studio-count-pill')}>{upcomingExams.items.length}</span>
               </div>
               <button
                 type="button"
-                className="today-exam-all-link"
+                className={shelfCx('today-exam-all-link')}
                 onClick={() => onNavigate('exams')}
               >
                 全部考试 <ArrowRight size={12} />
               </button>
             </div>
-            <div className="today-exam-list">
+            <div className={shelfCx('today-exam-list')}>
               {upcomingExams.items.map(({ exam, bucket, course, countdownLabel }) => (
                 <button
                   key={exam.id}
                   type="button"
-                  className="today-exam-row"
+                  className={shelfCx('today-exam-row')}
                   onClick={() => (course ? onOpenCourse(course) : onNavigate('exams'))}
                   title={course ? `进入课程「${course.name}」` : '查看考试安排'}
                 >
-                  <span className="today-exam-copy">
-                    <span className="today-exam-title-row">
-                      <span className="today-exam-title">{exam.title}</span>
+                  <span className={shelfCx('today-exam-copy')}>
+                    <span className={shelfCx('today-exam-title-row')}>
+                      <span className={shelfCx('today-exam-title')}>{exam.title}</span>
                       <SourcePill source={exam.source} variant="exam" />
                     </span>
-                    <span className="today-exam-meta">
+                    <span className={shelfCx('today-exam-meta')}>
                       {exam.courseName || '课程未标注'}
                       {exam.startAt ? ` · ${formatDateTime(exam.startAt)}` : ''}
                     </span>
@@ -324,7 +338,9 @@ export function TodayBottomShelf({
                       </span>
                     ) : null}
                   </span>
-                  <span className={`today-exam-pill${bucket === 'ongoing' ? ' is-ongoing' : ''}`}>
+                  <span
+                    className={shelfCx('today-exam-pill', bucket === 'ongoing' && 'is-ongoing')}
+                  >
                     {countdownLabel}
                   </span>
                 </button>
@@ -333,26 +349,32 @@ export function TodayBottomShelf({
           </div>
         ) : null}
 
-        <div className="today-desk-surface" aria-label="笔记与通知">
+        <div className={shelfCx('today-desk-surface')} aria-label="笔记与通知">
           {reviewNotes.items.length > 0 && onOpenNote ? (
-            <div className="today-desk-section today-notes-block" aria-label="待复习与置顶笔记">
-              <div className="studio-section-head">
-                <div className="studio-section-title">
+            <div
+              className={shelfCx('today-desk-section', 'today-notes-block')}
+              data-testid="today-notes-block"
+              aria-label="待复习与置顶笔记"
+            >
+              <div className={shelfCx('studio-section-head')}>
+                <div className={shelfCx('studio-section-title')}>
                   <NotebookPen size={13} aria-hidden="true" />
                   <h2>待复习笔记</h2>
                   {reviewNotes.toReviewCount > 0 ? (
-                    <span className="studio-count-pill review">{reviewNotes.toReviewCount}</span>
+                    <span className={shelfCx('studio-count-pill', 'review')}>
+                      {reviewNotes.toReviewCount}
+                    </span>
                   ) : null}
                 </div>
                 <button
                   type="button"
-                  className="today-notes-all-link"
+                  className={shelfCx('today-notes-all-link')}
                   onClick={() => onNavigate('courses')}
                 >
                   课程空间 <ArrowRight size={12} />
                 </button>
               </div>
-              <div className="today-notes-list">
+              <div className={shelfCx('today-notes-list')}>
                 {reviewNotes.items.map((note) => {
                   const course = note.courseId ? courseById.get(note.courseId) : null
                   const checklist = countMarkdownCheckboxes(note.content)
@@ -360,24 +382,25 @@ export function TodayBottomShelf({
                     <button
                       key={note.id}
                       type="button"
-                      className="today-note-row"
+                      className={shelfCx('today-note-row')}
+                      data-testid="today-note-row"
                       onClick={() => onOpenNote(note)}
                     >
                       <span
-                        className="today-course-dot"
+                        className={shelfCx('today-course-dot')}
                         style={{ background: course?.color ?? 'var(--ds-accent)' }}
                         aria-hidden="true"
                       />
-                      <span className="today-note-copy">
-                        <span className="today-note-title">
+                      <span className={shelfCx('today-note-copy')}>
+                        <span className={shelfCx('today-note-title')}>
                           {note.pinned ? <Pin size={10} aria-hidden="true" /> : null}
                           <span>{note.title}</span>
                         </span>
-                        <span className="today-note-meta">
+                        <span className={shelfCx('today-note-meta')}>
                           {course ? courseLabel(course) : '未关联课程'} ·{' '}
                           {STUDY_NOTE_KIND_LABEL[note.kind]}
                           {checklist.total > 0 ? (
-                            <span className="today-note-check">
+                            <span className={shelfCx('today-note-check')}>
                               <ListChecks size={10} aria-hidden="true" />
                               {checklist.checked}/{checklist.total}
                             </span>
@@ -394,12 +417,15 @@ export function TodayBottomShelf({
             </div>
           ) : null}
 
-          <div className="today-desk-section today-notices-inline">
-            <div className="studio-section-head">
-              <div className="studio-section-title">
+          <div className={shelfCx('today-desk-section', 'today-notices-inline')}>
+            <div className={shelfCx('studio-section-head')}>
+              <div className={shelfCx('studio-section-title')}>
                 <h2>最新通知</h2>
                 {prioritizedNotices.unreadCount > 0 ? (
-                  <span className="today-notice-unread-pill">
+                  <span
+                    className={shelfCx('today-notice-unread-pill')}
+                    data-testid="today-notice-unread-pill"
+                  >
                     未读 {prioritizedNotices.unreadCount}
                   </span>
                 ) : null}
@@ -410,37 +436,42 @@ export function TodayBottomShelf({
             </div>
 
             {recentNotices.length > 0 && recentNotices.every((notice) => notice.isDemo) ? (
-              <p className="today-notice-provenance">本地演示通知，不代表学习通平台数据</p>
+              <p className={shelfCx('today-notice-provenance')}>
+                本地演示通知，不代表学习通平台数据
+              </p>
             ) : null}
 
             {recentNotices.length === 0 ? (
-              <div className="today-notice-empty">
+              <div className={shelfCx('today-notice-empty')}>
                 <BellRing size={15} aria-hidden="true" />
-                <div className="today-notice-empty-copy">
+                <div className={shelfCx('today-notice-empty-copy')}>
                   <strong>{noticesEmpty.title}</strong>
                   <span>{noticesEmpty.description}</span>
                 </div>
               </div>
             ) : (
-              <div className="today-notice-list">
+              <div className={shelfCx('today-notice-list')}>
                 {recentNotices.map((notice) => (
                   <button
                     key={notice.id}
                     type="button"
-                    className="today-notice-row notice-item"
+                    className={shelfCx('today-notice-row', 'notice-item')}
+                    data-testid="today-notice-item"
                     aria-label={`查看通知：${notice.title}`}
                     onClick={() => onNavigate('notices')}
                   >
-                    <span className="today-notice-icon" aria-hidden="true">
+                    <span className={shelfCx('today-notice-icon')} aria-hidden="true">
                       <Megaphone size={12} />
                     </span>
-                    <span className="today-notice-main">
-                      <span className="today-notice-title">
-                        {notice.read === false ? <span className="today-unread-dot" /> : null}
+                    <span className={shelfCx('today-notice-main')}>
+                      <span className={shelfCx('today-notice-title')}>
+                        {notice.read === false ? (
+                          <span className={shelfCx('today-unread-dot')} />
+                        ) : null}
                         {notice.title}
                         <SourcePill source={notice.source} />
                       </span>
-                      <span className="today-notice-meta">
+                      <span className={shelfCx('today-notice-meta')}>
                         <Clock3 size={10} />
                         {relativeTime(notice.publishedAt)} ·{' '}
                         {notice.isDemo
@@ -450,7 +481,7 @@ export function TodayBottomShelf({
                     </span>
                     {!readOnly && onMarkNoticeRead && notice.read === false ? (
                       <span
-                        className="today-notice-read-btn"
+                        className={shelfCx('today-notice-read-btn')}
                         role="button"
                         tabIndex={-1}
                         aria-label="标记已读"
@@ -474,7 +505,7 @@ export function TodayBottomShelf({
       {activitiesSnapshot &&
       (activitiesSnapshot.activities.length > 0 || activitiesSnapshot.health.hasIncompleteScans) ? (
         <section
-          className="today-activities-section today-activities-block"
+          className={shelfCx('today-activities-section', 'today-activities-block')}
           aria-label="课堂活动监测"
         >
           <TodayActivitiesCard

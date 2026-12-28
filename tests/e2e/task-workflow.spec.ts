@@ -38,7 +38,7 @@ async function launch(): Promise<void> {
   })
   page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
 }
 
 async function openTasksList(): Promise<void> {
@@ -311,7 +311,7 @@ test('列表直出零分成绩与教师批语，TaskDetail 主按钮优先应用
   await expect(nextSpotlight).toContainText('N7 今晚截止作业')
   await nextSpotlight.locator('[data-testid="tasks-next-title"]').click()
 
-  const modal = page.locator('.modal')
+  const modal = page.locator('[data-testid="modal-dialog"]')
   await expect(modal).toBeVisible()
   const stageBtn = modal.getByRole('button', { name: /准备提交|继续编辑并上传/ })
   const answerBtn = modal.getByRole('button', { name: /去作答/ })
@@ -319,7 +319,7 @@ test('列表直出零分成绩与教师批语，TaskDetail 主按钮优先应用
   await expect(stageBtn).toHaveClass(/ds-button--primary/)
   await expect(answerBtn).toHaveClass(/ds-button--secondary/)
   await expect(externalBtn).toHaveClass(/ds-button--ghost/)
-  await page.locator('.modal-close').click()
+  await page.locator('[data-testid="modal-close"]').click()
 
   // 待审核且截止已过任务详情页使用中性已处理态，不渲染红色逾期警报
   await page
@@ -337,7 +337,7 @@ test('列表直出零分成绩与教师批语，TaskDetail 主按钮优先应用
     'overdue'
   )
   await expect(modal.locator('[data-testid="task-detail-due"]')).toContainText('待审核 · 截止已过')
-  await page.locator('.modal-close').click()
+  await page.locator('[data-testid="modal-close"]').click()
 })
 
 test('从作业清单直达成绩与批语，支持仅看已出分、仅看有批语与按截止时间排序', async () => {

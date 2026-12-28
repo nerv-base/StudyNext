@@ -78,7 +78,7 @@ test('只读历史工作区可启动、可读、不删除下载文件且拒绝�
   })
   page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
 
   const bootstrap = await page.evaluate(() => window.studynext.bootstrap())
   expect(bootstrap.appInfo.workspace.mode).toBe('readonly')

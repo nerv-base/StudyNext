@@ -30,7 +30,7 @@ async function launchApp(dir: string): Promise<{ app: ElectronApplication; page:
     env
   })
   const win = await instance.firstWindow()
-  await win.waitForSelector('.studio-shell')
+  await win.waitForSelector('[data-testid="app-shell"]')
   return { app: instance, page: win }
 }
 
@@ -46,8 +46,8 @@ test.beforeAll(async () => {
     ).studynext.demo.reset()
   })
   await page.reload()
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
-  await page.waitForSelector('.studio-shell')
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
+  await page.waitForSelector('[data-testid="app-shell"]')
 })
 
 test.afterAll(async () => {
@@ -57,11 +57,13 @@ test.afterAll(async () => {
 
 test('今天页待复习笔记直达、笔记编辑/清单勾选与跨重启持久化', async () => {
   // 1. Dashboard shows the review notes block and clicking jumps straight to CourseWorkspace -> 学习笔记
-  const reviewBlock = page.locator('.today-notes-block')
+  const reviewBlock = page.locator('[data-testid="today-notes-block"]')
   await expect(reviewBlock).toBeVisible()
-  await reviewBlock.locator('.today-note-row', { hasText: '最短路径算法对比与实验草稿' }).click()
+  await reviewBlock
+    .locator('[data-testid="today-note-row"]', { hasText: '最短路径算法对比与实验草稿' })
+    .click()
 
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
   await expect(page.getByRole('tab', { name: /学习笔记/ })).toHaveAttribute('aria-selected', 'true')
   await expect(page.locator('[data-testid="nb-title-input"]')).toHaveValue(
     '最短路径算法对比与实验草稿'
@@ -72,7 +74,9 @@ test('今天页待复习笔记直达、笔记编辑/清单勾选与跨重启持�
   await page.screenshot({ path: 'test-results/studio-notes-light.png' })
 
   // 2. Toggle an unchecked interactive checkbox directly inside Markdown preview
-  const uncheckedToggle = page.locator('.md-task-item:not(.checked) .md-task-toggle').first()
+  const uncheckedToggle = page
+    .locator('[data-testid="md-task-item"][data-checked="false"] [data-testid="md-task-toggle"]')
+    .first()
   await expect(uncheckedToggle).toBeVisible()
   await uncheckedToggle.click()
   await expect(
@@ -105,21 +109,25 @@ test('今天页待复习笔记直达、笔记编辑/清单勾选与跨重启持�
   const paletteInput = page.getByRole('combobox', { name: '搜索或输入命令' })
   await expect(paletteInput).toBeVisible()
   await paletteInput.fill('期末重点')
-  const noteOption = page.locator('.command-item[data-kind="note"]', {
+  const noteOption = page.locator('[data-testid="command-item"][data-kind="note"]', {
     hasText: '图论拓扑排序与关键路径'
   })
   await expect(noteOption).toBeVisible()
   await noteOption.click()
 
   await expect(page.locator('[data-testid="nb-title-input"]')).toHaveValue('图论拓扑排序与关键路径')
-  await expect(page.locator('.md-view')).toContainText('使用入度队列实现 Kahn 算法')
+  await expect(page.locator('[data-testid="markdown-view"]')).toContainText(
+    '使用入度队列实现 Kahn 算法'
+  )
 })
 
 test('章节、作业详情与通知中心双向联动闭环', async () => {
   // 1. From CourseWorkspace -> 章节学习, click 笔记 on a chapter
   await page.getByRole('tab', { name: /章节学习/ }).click()
   const firstChapterNoteBtn = page
-    .locator('.chapter-card .studio-chapter-right button', { hasText: '笔记' })
+    .locator('[data-testid="chapter-card"] [data-testid="chapter-right"] button', {
+      hasText: '笔记'
+    })
     .first()
   await expect(firstChapterNoteBtn).toBeVisible()
   await firstChapterNoteBtn.click()
@@ -130,14 +138,14 @@ test('章节、作业详情与通知中心双向联动闭环', async () => {
   await expect(page.getByRole('tab', { name: /章节学习/ })).toHaveAttribute('aria-selected', 'true')
 
   // 2. From Tasks -> TaskDetail, create a draft note linked to a task
-  await page.locator('.studio-pill-item', { hasText: '作业' }).click()
+  await page.locator('[data-testid="nav-item"]', { hasText: '作业' }).click()
   await page.locator('[data-testid="task-row-main"]', { hasText: '海报概念提案' }).click()
-  await expect(page.locator('.modal')).toBeVisible()
+  await expect(page.locator('[data-testid="modal-dialog"]')).toBeVisible()
   await page
     .locator('[data-testid="nb-task-notes-section"] button', { hasText: '新建关联笔记' })
     .click()
 
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
   await expect(page.locator('[data-testid="nb-title-input"]')).toHaveValue(
     '海报概念提案 · 作业草稿'
   )
@@ -147,20 +155,20 @@ test('章节、作业详情与通知中心双向联动闭环', async () => {
   await expect(page.locator('[data-testid="notices-page"]')).toBeVisible()
   const firstNotice = page.locator('[data-testid="notice-row"]').first()
   await firstNotice.locator('button', { hasText: '转为任务' }).click()
-  await expect(page.locator('.modal')).toBeVisible()
+  await expect(page.locator('[data-testid="modal-dialog"]')).toBeVisible()
   const taskTitleInput = page.locator('#task-editor-form input').first()
   await expect(taskTitleInput).not.toHaveValue('')
-  await page.locator('.modal-footer button', { hasText: '取消' }).click()
+  await page.locator('[data-testid="modal-footer"] button', { hasText: '取消' }).click()
 
   await firstNotice.locator('button', { hasText: '存为笔记' }).click()
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
   await expect(page.getByRole('tab', { name: /学习笔记/ })).toHaveAttribute('aria-selected', 'true')
 
   // Capture dark-theme screenshot of the notebook studio
   await page.locator('button[aria-label="设置"]').click()
-  await page.locator('.theme-option.dark').click()
+  await page.locator('[data-testid="theme-option-dark"]').click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-  await page.locator('.studio-pill-item', { hasText: '课程' }).click()
+  await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
   await page.getByRole('tab', { name: /学习笔记/ }).click()
   await page.waitForTimeout(350)
   await page.screenshot({ path: 'test-results/studio-notes-dark.png' })

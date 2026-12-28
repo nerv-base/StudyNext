@@ -47,6 +47,11 @@ import type { useAccountMenu } from '../hooks/useAccountMenu'
 import type { AppNavigation, AppSync } from './AppMainView'
 import type { AppPanels } from './AppModals'
 import { getStudyNextApi } from '@renderer/api/client'
+import { createModuleCx } from '../lib/css-modules'
+import appTopbarStyles from './AppTopbar.module.css'
+import appTopbarOverlayStyles from './AppTopbarOverlays.module.css'
+
+const cx = createModuleCx(appTopbarStyles, appTopbarOverlayStyles)
 
 export interface AppUpdateActions {
   handleDownloadUpdate: () => void
@@ -271,7 +276,7 @@ export function AppTopbar({
     const nav = navRef.current
     if (!nav) return
     const measure = (): void => {
-      const active = nav.querySelector<HTMLElement>('.studio-pill-item.active')
+      const active = nav.querySelector<HTMLElement>('[aria-current="page"]')
       if (!active) {
         setSlider((prev) => (prev.ready ? { ...prev, ready: false } : prev))
         return
@@ -287,7 +292,7 @@ export function AppTopbar({
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(nav)
-    nav.querySelectorAll('.studio-pill-item').forEach((item) => observer.observe(item))
+    nav.querySelectorAll<HTMLElement>('button').forEach((item) => observer.observe(item))
     return () => observer.disconnect()
   }, [activePrimaryNav])
 
@@ -343,25 +348,27 @@ export function AppTopbar({
   return (
     <>
       <header
-        className="titlebar studio-topbar"
+        className={cx('titlebar', 'studio-topbar')}
+        data-testid="studio-topbar"
         onDoubleClick={(event) => {
           if (event.target === event.currentTarget) api.window.toggleMaximize()
         }}
       >
-        <div className="studio-topbar-left">
+        <div className={cx('studio-topbar-left')}>
           <button
             type="button"
-            className="titlebar-brand studio-brand"
+            className={cx('titlebar-brand', 'studio-brand')}
+            data-testid="titlebar-brand"
             onClick={() => navigate('dashboard')}
             title="回到今天"
           >
-            <BrandMark size={22} className="studio-brand-mark" />
+            <BrandMark size={22} className={cx('studio-brand-mark')} />
             <span>StudyNext</span>
           </button>
           {canGoBack || portalOverlayOpen ? (
             <button
               type="button"
-              className="titlebar-back studio-back-btn"
+              className={cx('titlebar-back', 'studio-back-btn')}
               onClick={goBack}
               aria-label={portalOverlayOpen ? '返回应用' : '返回上一页'}
               title={portalOverlayOpen ? '关闭内嵌页面并返回' : '返回上一页'}
@@ -371,9 +378,14 @@ export function AppTopbar({
           ) : null}
         </div>
 
-        <nav className="studio-pill-nav" aria-label="主导航" ref={navRef}>
+        <nav
+          className={cx('studio-pill-nav')}
+          data-testid="studio-pill-nav"
+          aria-label="主导航"
+          ref={navRef}
+        >
           <span
-            className={slider.ready ? 'studio-pill-slider is-ready' : 'studio-pill-slider'}
+            className={cx('studio-pill-slider', slider.ready && 'is-ready')}
             style={{ transform: `translateX(${slider.left}px)`, width: `${slider.width}px` }}
             aria-hidden="true"
           />
@@ -384,26 +396,28 @@ export function AppTopbar({
               <button
                 key={item.id}
                 type="button"
-                className={
-                  active ? 'nav-item studio-pill-item active' : 'nav-item studio-pill-item'
-                }
+                className={cx('nav-item', 'studio-pill-item', active && 'active')}
+                data-testid="nav-item"
                 onClick={() => navigate(item.id)}
                 aria-current={active ? 'page' : undefined}
               >
                 <Icon size={13} />
                 <span>{item.label}</span>
                 {item.id === 'tasks' && openCount > 0 ? (
-                  <span className="studio-pill-badge">{openCount}</span>
+                  <span className={cx('studio-pill-badge')} data-testid="nav-item-badge">
+                    {openCount}
+                  </span>
                 ) : null}
               </button>
             )
           })}
         </nav>
 
-        <div className="studio-topbar-right">
+        <div className={cx('studio-topbar-right')}>
           <button
             type="button"
-            className="sidebar-search-trigger studio-search-btn"
+            className={cx('sidebar-search-trigger', 'studio-search-btn')}
+            data-testid="topbar-search-btn"
             onClick={() => setCommandOpen(true)}
             aria-label="全局搜索与命令"
             title="全局搜索与命令（Ctrl K）"
@@ -415,7 +429,7 @@ export function AppTopbar({
 
           <button
             type="button"
-            className={route === 'notices' ? 'studio-icon-btn active' : 'studio-icon-btn'}
+            className={cx('studio-icon-btn', route === 'notices' && 'active')}
             onClick={() => navigate('notices')}
             aria-label="通知收件箱"
             title={
@@ -424,7 +438,7 @@ export function AppTopbar({
           >
             <BellRing size={14} />
             {unreadNoticeCount > 0 ? (
-              <span className="studio-icon-badge studio-unread-badge">
+              <span className={cx('studio-icon-badge', 'studio-unread-badge')}>
                 {unreadNoticeCount > 99 ? '99+' : unreadNoticeCount}
               </span>
             ) : null}
@@ -432,13 +446,12 @@ export function AppTopbar({
 
           <button
             type="button"
-            className={
-              downloadsOpen
-                ? 'studio-icon-btn studio-downloads-btn active'
-                : activeDownloadCount > 0
-                  ? 'studio-icon-btn studio-downloads-btn is-busy'
-                  : 'studio-icon-btn studio-downloads-btn'
-            }
+            className={cx(
+              'studio-icon-btn',
+              'studio-downloads-btn',
+              downloadsOpen && 'active',
+              !downloadsOpen && activeDownloadCount > 0 && 'is-busy'
+            )}
             onClick={onToggleDownloads}
             aria-label="下载管理"
             aria-expanded={downloadsOpen}
@@ -446,19 +459,16 @@ export function AppTopbar({
           >
             <Download size={14} />
             {activeDownloadCount > 0 ? (
-              <span className="studio-icon-badge">{activeDownloadCount}</span>
+              <span className={cx('studio-icon-badge')}>{activeDownloadCount}</span>
             ) : failedDownloadCount > 0 ? (
-              <span className="studio-status-dot danger" />
+              <span className={cx('studio-status-dot', 'danger')} />
             ) : null}
           </button>
 
           <button
             type="button"
-            className={
-              syncBusy
-                ? 'studio-icon-btn titlebar-status is-syncing'
-                : 'studio-icon-btn titlebar-status'
-            }
+            className={cx('studio-icon-btn', 'titlebar-status', syncBusy && 'is-syncing')}
+            data-testid="titlebar-status"
             onClick={onTopSyncClick}
             disabled={syncBusy}
             aria-label={syncButtonLabel}
@@ -466,27 +476,27 @@ export function AppTopbar({
           >
             <RefreshCw size={13} className={syncBusy ? 'spin' : undefined} />
             {/* 同步中用旋转图标表达状态，不再复用与未读通知相同的 6px 蓝点。 */}
-            {syncBusy ? null : <span className={`studio-status-dot ${topbarSyncIndicator.tone}`} />}
+            {syncBusy ? null : (
+              <span className={cx('studio-status-dot', topbarSyncIndicator.tone)} />
+            )}
           </button>
 
-          <div className="titlebar-display-group" role="group" aria-label="外观与缩放">
+          <div className={cx('titlebar-display-group')} role="group" aria-label="外观与缩放">
             <button
               type="button"
-              className={[
+              className={cx(
                 'titlebar-theme-trigger',
                 resolvedTheme === 'dark' ? 'is-dark' : 'is-light',
-                themePopping ? 'is-popping' : ''
-              ]
-                .filter(Boolean)
-                .join(' ')}
+                themePopping && 'is-popping'
+              )}
               onClick={onQuickToggleThemeClick}
               aria-label={themeToggleLabel}
               title={themeToggleTitle}
             >
-              <Sun size={13} className="titlebar-theme-icon sun" aria-hidden="true" />
-              <Moon size={13} className="titlebar-theme-icon moon" aria-hidden="true" />
+              <Sun size={13} className={cx('titlebar-theme-icon', 'sun')} aria-hidden="true" />
+              <Moon size={13} className={cx('titlebar-theme-icon', 'moon')} aria-hidden="true" />
             </button>
-            <span className="titlebar-display-sep" aria-hidden="true" />
+            <span className={cx('titlebar-display-sep')} aria-hidden="true" />
             <TopbarZoomMenu
               uiZoom={data.settings.uiZoom}
               open={zoomMenuOpen}
@@ -532,7 +542,7 @@ export function AppTopbar({
 
           <button
             type="button"
-            className={route === 'settings' ? 'studio-icon-btn active' : 'studio-icon-btn'}
+            className={cx('studio-icon-btn', route === 'settings' && 'active')}
             onClick={() => navigate('settings')}
             aria-label="设置"
             title="设置"
@@ -540,12 +550,12 @@ export function AppTopbar({
             <SettingsIcon size={14} />
           </button>
 
-          <span className="studio-topbar-sep" aria-hidden="true" />
+          <span className={cx('studio-topbar-sep')} aria-hidden="true" />
 
-          <div className="window-controls">
+          <div className={cx('window-controls')}>
             <button
               type="button"
-              className="window-control"
+              className={cx('window-control')}
               aria-label="最小化"
               onClick={() => api.window.minimize()}
             >
@@ -553,7 +563,7 @@ export function AppTopbar({
             </button>
             <button
               type="button"
-              className="window-control"
+              className={cx('window-control')}
               aria-label={maximized ? '还原窗口' : '最大化'}
               onClick={() => api.window.toggleMaximize()}
             >
@@ -561,7 +571,7 @@ export function AppTopbar({
             </button>
             <button
               type="button"
-              className="window-control close"
+              className={cx('window-control', 'close')}
               aria-label="关闭"
               onClick={() => api.window.close()}
             >
@@ -571,28 +581,28 @@ export function AppTopbar({
         </div>
 
         <span
-          className={auroraActive ? 'topbar-sync-aurora is-active' : 'topbar-sync-aurora'}
+          className={cx('topbar-sync-aurora', auroraActive && 'is-active')}
           aria-hidden="true"
         />
 
         {syncBusy ? (
           <>
-            <div className="studio-sync-progress-bar" role="status" aria-live="polite">
-              <span className="studio-sync-progress-main">
+            <div className={cx('studio-sync-progress-bar')} role="status" aria-live="polite">
+              <span className={cx('studio-sync-progress-main')}>
                 <RefreshCw size={12} className="spin" aria-hidden="true" />
                 {syncPlatformBadge ? (
-                  <span className="studio-sync-progress-step">{syncPlatformBadge}</span>
+                  <span className={cx('studio-sync-progress-step')}>{syncPlatformBadge}</span>
                 ) : null}
                 <span>{syncProgressMessage}</span>
                 {syncProgressTotal > 0 ? (
-                  <span className="studio-sync-progress-step">
+                  <span className={cx('studio-sync-progress-step')}>
                     {syncProgressCurrent}/{syncProgressTotal}
                   </span>
                 ) : null}
               </span>
               <button
                 type="button"
-                className="studio-sync-progress-cancel"
+                className={cx('studio-sync-progress-cancel')}
                 onClick={onCancelSyncClick}
                 disabled={syncCancelling}
               >
@@ -617,8 +627,13 @@ export function AppTopbar({
         )}
 
       {isWorkspaceReadOnly ? (
-        <div className="readonly-workspace-banner" role="status" aria-live="polite">
-          <div className="readonly-workspace-banner-main">
+        <div
+          className={cx('readonly-workspace-banner')}
+          data-testid="readonly-workspace-banner"
+          role="status"
+          aria-live="polite"
+        >
+          <div className={cx('readonly-workspace-banner-main')}>
             <AlertTriangle size={14} aria-hidden="true" />
             <strong>只读历史工作区</strong>
             <span>
@@ -627,7 +642,7 @@ export function AppTopbar({
           </div>
           <button
             type="button"
-            className="studio-strip-cta"
+            className={cx('studio-strip-cta')}
             onClick={() => void handleStartLogin()}
           >
             <LogIn size={12} /> 登录学习通

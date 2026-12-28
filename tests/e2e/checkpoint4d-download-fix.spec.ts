@@ -40,13 +40,13 @@ async function launch(): Promise<void> {
   })
   page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
 }
 
 async function gotoMaterials(): Promise<void> {
-  await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
-  await page.locator(`.course-rail-item[data-course-id="${courseId}"]`).click()
+  await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
+  await page.locator(`[data-testid="course-rail-item"][data-course-id="${courseId}"]`).click()
   await page.getByRole('tab', { name: /课件资料/ }).click()
   await expect(page.locator('[data-testid="course-materials-pane"]')).toBeVisible()
 }
@@ -123,7 +123,7 @@ test('URL 型文件通过生产 IPC 创建下载任务，完成后可基于当�
   await expect(
     row.locator('[data-testid="material-row-download-state"][data-download-state="completed"]')
   ).toContainText('已完成')
-  await page.locator('.rail-downloads-btn').click()
+  await page.locator('[data-testid="rail-downloads-btn"]').click()
   const queue = page.getByRole('region', { name: '下载队列' })
   await expect(queue).toBeVisible()
 

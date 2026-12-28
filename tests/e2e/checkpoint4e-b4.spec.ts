@@ -38,7 +38,7 @@ async function launch(): Promise<void> {
   })
   page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
 }
 
 async function openDashboard(): Promise<void> {
@@ -46,7 +46,7 @@ async function openDashboard(): Promise<void> {
     .getByRole('navigation', { name: '主导航' })
     .getByRole('button', { name: /今天/ })
     .click()
-  await expect(page.locator('.studio-today')).toBeVisible()
+  await expect(page.locator('[data-testid="today-page"]')).toBeVisible()
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -60,8 +60,8 @@ test.beforeAll(async () => {
     ).studynext.demo.reset()
   })
   await page.reload()
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
-  await page.waitForSelector('.studio-shell')
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
+  await page.waitForSelector('[data-testid="app-shell"]')
 })
 
 test.afterAll(async () => {
@@ -70,10 +70,12 @@ test.afterAll(async () => {
 })
 
 test('通知预览支持 Tab、Enter、Space 和鼠标激活', async () => {
-  const notice = page.locator('.today-side-col .notice-item').first()
+  const notice = page
+    .locator('[data-testid="today-side-col"] [data-testid="today-notice-item"]')
+    .first()
   await expect(notice).toBeVisible()
 
-  await page.locator('.today-side-col .text-link').focus()
+  await page.locator('[data-testid="today-side-col"] .text-link').focus()
   await page.keyboard.press('Tab')
   await expect(notice).toBeFocused()
   expect(await notice.evaluate((element) => getComputedStyle(element).boxShadow)).not.toBe('none')
@@ -83,12 +85,20 @@ test('通知预览支持 Tab、Enter、Space 和鼠标激活', async () => {
   await expect(page.getByRole('heading', { name: '通知中心' })).toBeVisible()
 
   await openDashboard()
-  await page.locator('.today-side-col .notice-item').first().focus()
-  await page.locator('.today-side-col .notice-item').first().press('Space')
+  await page
+    .locator('[data-testid="today-side-col"] [data-testid="today-notice-item"]')
+    .first()
+    .focus()
+  await page
+    .locator('[data-testid="today-side-col"] [data-testid="today-notice-item"]')
+    .first()
+    .press('Space')
   await expect(page.getByRole('heading', { name: '通知中心' })).toBeVisible()
 
   await openDashboard()
-  const noticeAfterKeyboard = page.locator('.today-side-col .notice-item').first()
+  const noticeAfterKeyboard = page
+    .locator('[data-testid="today-side-col"] [data-testid="today-notice-item"]')
+    .first()
   expect(labelBeforeKeyboard).not.toBeNull()
   await expect(noticeAfterKeyboard).toHaveAttribute('aria-label', labelBeforeKeyboard ?? '')
   await noticeAfterKeyboard.click()
@@ -98,8 +108,8 @@ test('通知预览支持 Tab、Enter、Space 和鼠标激活', async () => {
 test('1024 下首页布局合理且没有横向溢出', async () => {
   await page.setViewportSize({ width: 1024, height: 900 })
   await openDashboard()
-  const work = await page.locator('.today-work-col').boundingBox()
-  const notice = await page.locator('.today-side-col').boundingBox()
+  const work = await page.locator('[data-testid="today-work-col"]').boundingBox()
+  const notice = await page.locator('[data-testid="today-side-col"]').boundingBox()
   expect(work).not.toBeNull()
   expect(notice).not.toBeNull()
   expect(
@@ -163,14 +173,14 @@ test('跨过截止时间后待办保持可见并标记为逾期', async () => {
   )
   await page.reload()
   await page.waitForLoadState('domcontentloaded')
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
   await openDashboard()
 
-  const countPill = page.locator('.today-work-col .studio-count-pill').first()
+  const countPill = page.locator('[data-testid="today-work-count-pill"]').first()
   await expect(countPill).toBeVisible()
   const before = Number((await countPill.innerText()).trim())
-  const pendingTask = page.locator('.today-work-col .today-task-title', { hasText: 'B4 跨时任务' })
-  const pendingRow = page.locator('.today-work-col .today-task-row', { hasText: 'B4 跨时任务' })
+  const pendingTask = page.locator('[data-testid="today-task-title"]', { hasText: 'B4 跨时任务' })
+  const pendingRow = page.locator('[data-testid="today-task-row"]', { hasText: 'B4 跨时任务' })
   await expect(pendingTask).toBeVisible()
   await expect(pendingRow).not.toHaveClass(/is-overdue/)
 
@@ -194,12 +204,14 @@ test('仅有演示通知时明确标注来源，不冒充平台通知', async ()
   }
   await page.reload()
   await page.waitForLoadState('domcontentloaded')
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
   await openDashboard()
 
-  const notices = page.locator('.today-side-col')
-  await expect(notices.locator('.notice-item').first()).toBeVisible()
+  const notices = page.locator('[data-testid="today-side-col"]')
+  await expect(notices.locator('[data-testid="today-notice-item"]').first()).toBeVisible()
   await expect(notices).toContainText('本地演示通知，不代表学习通平台数据')
   await expect(notices).not.toContainText('来自学习通 Web Session 的只读通知')
-  await expect(notices.locator('.notice-item').first()).toContainText('演示通知')
+  await expect(notices.locator('[data-testid="today-notice-item"]').first()).toContainText(
+    '演示通知'
+  )
 })

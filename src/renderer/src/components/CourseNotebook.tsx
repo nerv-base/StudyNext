@@ -365,7 +365,7 @@ export function CourseNotebook({
   }
 
   return (
-    <div className="course-notes-pane">
+    <div className={layoutCx('course-notes-pane')}>
       {courseNotes.length === 0 ? (
         <NotebookEmptyState
           courseName={course.name}

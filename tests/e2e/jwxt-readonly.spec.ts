@@ -202,8 +202,8 @@ function seedChaoxing(dataDir: string): string {
 }
 
 function ui(page: Page) {
-  const topbar = page.locator('.studio-topbar')
-  const nav = topbar.locator('.studio-pill-item')
+  const topbar = page.locator('[data-testid="studio-topbar"]')
+  const nav = topbar.locator('[data-testid="nav-item"]')
   const courseRail = page.getByLabel('课程列表')
   const settings = page.getByRole('region', { name: '账号与同步' })
   const card = settings.getByTestId('jwxt-settings-card')
@@ -218,7 +218,7 @@ function ui(page: Page) {
     async openSettings() {
       await topbar.getByRole('button', { name: '设置', exact: true }).click()
       await page
-        .locator('.settings-nav')
+        .locator('[data-testid="settings-nav"]')
         .getByRole('button', { name: '账号与同步', exact: true })
         .click()
       await expect(card).toBeVisible()
@@ -243,7 +243,7 @@ function ui(page: Page) {
       await expect(page.getByRole('heading', { name: '通知中心' })).toBeVisible()
     },
     courseRows(name: string) {
-      return courseRail.locator('.course-rail-item').filter({
+      return courseRail.locator('[data-testid="course-rail-item"]').filter({
         has: page.getByText(name, { exact: true })
       })
     }
@@ -402,8 +402,8 @@ test('正方教务六模块只读同步、离线重启、隐私授权与退出�
       await expect(view.progress.getByText('专业必修', { exact: true })).toBeVisible()
       await expect(view.progress.getByText('公共必修', { exact: true })).toBeVisible()
 
-      // 全宽画廊模式下左侧 .course-rail 刻意收起，先点画廊右上角返回按钮回到工作台。
-      await page.locator('.course-gallery-back').click()
+      // 全宽画廊模式下左侧课程侧栏刻意收起，先点画廊右上角返回按钮回到工作台。
+      await page.locator('[data-testid="course-gallery-back"]').click()
       await expect(view.courseRail).toBeVisible()
 
       const mathRow = view.courseRows(math)
@@ -412,7 +412,7 @@ test('正方教务六模块只读同步、离线重启、隐私授权与退出�
       await expect(mathRow).toHaveAttribute('data-course-id', courseId)
       await expect(mathRow.getByTitle('1 项待交作业')).toBeVisible()
       await mathRow.click()
-      await expect(page.locator('.course-hero-credit')).toHaveText('4 学分')
+      await expect(page.locator('[data-testid="course-hero-credit"]')).toHaveText('4 学分')
       await expectMergedSchedule()
       await expect(peRow.locator('[data-testid="source-pill"][data-source="jwxt"]')).toHaveText(
         '教务'
@@ -568,7 +568,7 @@ test('正方教务六模块只读同步、离线重启、隐私授权与退出�
       await view.openCourses()
       await view.openCourseGallery()
       await expect(view.progress).toHaveCount(0)
-      await page.locator('.course-gallery-back').click()
+      await page.locator('[data-testid="course-gallery-back"]').click()
       await expect(view.courseRail).toBeVisible()
       await expect(view.courseRows(pe)).toHaveCount(0)
       await expect(view.courseRows(math)).toHaveAttribute('data-course-id', courseId)

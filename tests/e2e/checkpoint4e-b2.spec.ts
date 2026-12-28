@@ -38,7 +38,7 @@ async function launch(): Promise<void> {
   })
   page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
 }
 
 async function openTasks(): Promise<void> {
@@ -259,10 +259,10 @@ test('逾期不会覆盖平台状态，平台任务不能本地完成或删除',
   // 平台任务不再渲染永久禁用的灰色删除图标，与详情弹窗无「删除」按钮的语义保持一致。
   await expect(reviewed.locator('[data-testid="task-row-delete"]')).toHaveCount(0)
   await reviewed.locator('[data-testid="task-row-main"]').click()
-  const modal = page.locator('.modal')
+  const modal = page.locator('[data-testid="modal-dialog"]')
   await expect(modal.getByRole('button', { name: /标记为/ })).toHaveCount(0)
   await expect(modal.getByRole('button', { name: /删除/ })).toHaveCount(0)
-  await page.locator('.modal-close').click()
+  await page.locator('[data-testid="modal-close"]').click()
 })
 
 test('搜索与课程筛选组合保持正确结果', async () => {
@@ -325,13 +325,13 @@ test('TaskDetail 对无入口任务显示可见降级说明', async () => {
     .filter({ hasText: 'B2 无官方入口' })
     .locator('[data-testid="task-row-main"]')
     .click()
-  const modal = page.locator('.modal')
+  const modal = page.locator('[data-testid="modal-dialog"]')
   await expect(modal).toBeVisible()
   await expect(modal.getByText('没有可用的官方入口')).toBeVisible()
   await expect(modal.getByText(/不会猜测或构造官方 URL/)).toBeVisible()
   await expect(modal.getByRole('button', { name: /在浏览器打开/ })).toBeDisabled()
   await expect(modal.getByRole('button', { name: /无可用入口/ })).toBeDisabled()
-  await page.locator('.modal-close').click()
+  await page.locator('[data-testid="modal-close"]').click()
 })
 
 test('TaskDetail 为平台作业附件提供应用内下载入口', async () => {
@@ -341,7 +341,7 @@ test('TaskDetail 为平台作业附件提供应用内下载入口', async () => 
     .filter({ hasText: 'B2 已批阅零分' })
     .locator('[data-testid="task-row-main"]')
     .click()
-  const modal = page.locator('.modal')
+  const modal = page.locator('[data-testid="modal-dialog"]')
   await expect(modal).toBeVisible()
   const attachment = modal
     .locator('[data-testid="task-attachment-row"]')
@@ -349,7 +349,7 @@ test('TaskDetail 为平台作业附件提供应用内下载入口', async () => 
   await expect(attachment).toBeVisible()
   await expect(attachment.locator('[data-testid="task-attachment-size"]')).toHaveText('17,851 字节')
   await expect(attachment.getByRole('button', { name: '下载' })).toBeEnabled()
-  await page.locator('.modal-close').click()
+  await page.locator('[data-testid="modal-close"]').click()
 })
 
 test('TaskDetail 的分数与本地/平台状态保持分离', async () => {
@@ -359,7 +359,7 @@ test('TaskDetail 的分数与本地/平台状态保持分离', async () => {
     .filter({ hasText: 'B2 已批阅零分' })
     .locator('[data-testid="task-row-main"]')
     .click()
-  const modal = page.locator('.modal')
+  const modal = page.locator('[data-testid="modal-dialog"]')
   await expect(modal).toBeVisible()
   await expect(
     modal.locator('[data-testid="task-detail-fact"]').filter({ hasText: '成绩' })
@@ -372,7 +372,7 @@ test('TaskDetail 的分数与本地/平台状态保持分离', async () => {
   await expect(
     modal.locator('[data-testid="task-detail-state-panel"]').filter({ hasText: '本地状态' })
   ).toContainText('未完成')
-  await page.locator('.modal-close').click()
+  await page.locator('[data-testid="modal-close"]').click()
 
   await page
     .locator('[data-testid="task-row"]')
@@ -417,7 +417,7 @@ test('Records 同名教学班显示完整班级标识且不被裁切', async () 
   }
 
   await page.reload()
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
   await openRecords()
   const row = page
     .locator('[data-testid="records-table"] tbody tr')

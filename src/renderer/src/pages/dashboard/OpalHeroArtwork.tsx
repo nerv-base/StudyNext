@@ -1,7 +1,11 @@
 import { useId, type JSX } from 'react'
 import type { Task } from '@shared/types'
 import type { DashboardDataCondition } from '@shared/dashboard-empty'
+import { createModuleCx } from '../../lib/css-modules'
 import type { BadgeTone } from '../../ui/primitives'
+import focusHeroStyles from './TodayFocusHero.module.css'
+
+const cx = createModuleCx(focusHeroStyles)
 
 export type HeroMetaItem = { key: string; icon: 'time' | 'place' | 'teacher'; text: string }
 
@@ -33,7 +37,7 @@ export function OpalHeroArtwork(): JSX.Element {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
   return (
     <svg
-      className="opal-hero-art"
+      className={cx('opal-hero-art')}
       viewBox="0 0 660 192"
       fill="none"
       aria-hidden="true"

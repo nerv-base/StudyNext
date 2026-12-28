@@ -37,8 +37,12 @@ import type { UsePortalAndDownloadsResult } from '../hooks/usePortalAndDownloads
 import type { UseStudyNotesWorkflowResult } from '../hooks/useStudyNotesWorkflow'
 import type { WorkspaceCapabilities } from '../lib/workspace-capabilities'
 import { formatDateTime, formatTime } from '../lib/format'
+import { createModuleCx } from '../lib/css-modules'
 import { Portal } from '../pages/Portal'
 import type { AppNavigation, CourseFocusProps } from './AppMainView'
+import appShellStyles from './AppShell.module.css'
+
+const cx = createModuleCx(appShellStyles)
 
 export interface TaskEditorState {
   task: Task | null
@@ -416,7 +420,7 @@ export function AppModals({
       <ToastStack toasts={toasts} onDismiss={dismissToast} />
 
       {portalOverlayOpen ? (
-        <div className="portal-overlay studio-portal-overlay">
+        <div className={cx('portal-overlay', 'studio-portal-overlay')} data-testid="portal-overlay">
           <Portal
             entries={data.officialEntries}
             launchEntryId={portalLaunch}
@@ -456,7 +460,7 @@ export function AppModals({
           subtitle={downloadManagerSubtitle}
           onClose={() => setGlobalDownloadsOpen(false)}
           footer={
-            <div className="download-manager-footer">
+            <div className={cx('download-manager-footer')}>
               <button
                 type="button"
                 className="btn subtle"

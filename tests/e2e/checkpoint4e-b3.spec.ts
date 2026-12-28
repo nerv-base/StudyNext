@@ -43,12 +43,12 @@ async function launch(): Promise<void> {
   })
   page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
 }
 
 async function openCourses(): Promise<void> {
-  await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
+  await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
 }
 
 test.beforeAll(async () => {
@@ -57,7 +57,7 @@ test.beforeAll(async () => {
     await window.studynext.demo.reset()
   })
   await page.reload()
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
   const data = await page.evaluate(() => window.studynext.bootstrap())
 
   contentCourses = [...new Set(data.chapters.map((chapter) => chapter.courseId))]
@@ -81,26 +81,27 @@ test('跨课程搜索保留课程归属并定位到目标章节', async () => {
   if (!first || !second) return
   await openCourses()
 
-  await page.locator(`.course-rail-item[data-course-id="${first.course.id}"]`).click()
+  await page
+    .locator(`[data-testid="course-rail-item"][data-course-id="${first.course.id}"]`)
+    .click()
   await page.keyboard.press('Control+K')
-  const input = page.locator('.command-input-row input')
+  const input = page.locator('[data-testid="command-input"]')
   await expect(input).toBeVisible()
   await input.fill(second.chapter.title)
 
   const result = page
-    .locator('.command-item')
+    .locator('[data-testid="command-item"]')
     .filter({ hasText: second.chapter.title })
     .filter({ hasText: second.course.name })
     .first()
   await expect(result).toBeVisible()
   await result.click()
 
-  await expect(page.locator('.command-palette')).toHaveCount(0)
-  await expect(page.locator('.course-rail-item.active')).toHaveAttribute(
-    'data-course-id',
-    second.course.id
-  )
-  await expect(page.locator('.chapter-card.focused')).toHaveAttribute(
+  await expect(page.locator('[data-testid="command-palette"]')).toHaveCount(0)
+  await expect(
+    page.locator('[data-testid="course-rail-item"][data-active="true"]')
+  ).toHaveAttribute('data-course-id', second.course.id)
+  await expect(page.locator('[data-testid="chapter-card"][data-focused="true"]')).toHaveAttribute(
     'data-chapter-id',
     second.chapter.id
   )
@@ -111,24 +112,22 @@ test('手动选择课程跨页面保留', async () => {
   test.skip(!target, '演示数据需要至少两门带章节的课程')
   if (!target) return
   await openCourses()
-  await page.locator(`.course-rail-item[data-course-id="${target.id}"]`).click()
-  await expect(page.locator('.course-rail-item.active')).toHaveAttribute(
-    'data-course-id',
-    target.id
-  )
+  await page.locator(`[data-testid="course-rail-item"][data-course-id="${target.id}"]`).click()
+  await expect(
+    page.locator('[data-testid="course-rail-item"][data-active="true"]')
+  ).toHaveAttribute('data-course-id', target.id)
 
-  await page.locator('.studio-pill-item', { hasText: '今天' }).click()
+  await page.locator('[data-testid="nav-item"]', { hasText: '今天' }).click()
   await openCourses()
-  await expect(page.locator('.course-rail-item.active')).toHaveAttribute(
-    'data-course-id',
-    target.id
-  )
+  await expect(
+    page.locator('[data-testid="course-rail-item"][data-active="true"]')
+  ).toHaveAttribute('data-course-id', target.id)
 })
 
 test('章节手风琴使用独立按钮，支持键盘且不嵌套交互元素', async () => {
   await openCourses()
-  const card = page.locator('.chapter-card').first()
-  const toggle = card.locator('.chapter-toggle')
+  const card = page.locator('[data-testid="chapter-card"]').first()
+  const toggle = card.locator('[data-testid="chapter-toggle"]')
   await expect(toggle).toHaveAttribute('aria-expanded', 'true')
   await toggle.click()
   await expect(toggle).toHaveAttribute('aria-expanded', 'false')
@@ -138,15 +137,15 @@ test('章节手风琴使用独立按钮，支持键盘且不嵌套交互元素',
   await expect(toggle).toHaveAttribute('aria-expanded', 'true')
 
   await expect(toggle.locator('button')).toHaveCount(0)
-  await expect(card.locator('.chapter-open')).toHaveCount(1)
-  await expect(card.locator('.chapter-body [role="button"]')).toHaveCount(0)
+  await expect(card.locator('[data-testid="chapter-open"]')).toHaveCount(1)
+  await expect(card.locator('[class*="chapter-body"] [role="button"]')).toHaveCount(0)
 })
 
 test('900 宽度下课程空间单栏适配且无横向溢出', async () => {
   await openCourses()
   await page.setViewportSize({ width: 900, height: 900 })
-  await expect(page.locator('.course-rail')).toBeVisible()
-  await expect(page.locator('.course-stage')).toBeVisible()
+  await expect(page.locator('[data-testid="course-rail"]')).toBeVisible()
+  await expect(page.locator('[data-testid="course-stage"]')).toBeVisible()
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
   ).toBe(true)
@@ -199,17 +198,19 @@ test('章节进度条在 0%、50%、100% 下渲染真实宽度', async () => {
   await page.setViewportSize({ width: 1280, height: 1000 })
   await page.reload()
   await page.waitForLoadState('domcontentloaded')
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
   await openCourses()
-  await page.locator(`.course-rail-item[data-course-id="${target.course.id}"]`).click()
+  await page
+    .locator(`[data-testid="course-rail-item"][data-course-id="${target.course.id}"]`)
+    .click()
   await page.getByRole('button', { name: /全部展开/ }).click()
 
   for (const [index, chapter] of chapters.entries()) {
-    const card = page.locator(`.chapter-card[data-chapter-id="${chapter.id}"]`)
+    const card = page.locator(`[data-testid="chapter-card"][data-chapter-id="${chapter.id}"]`)
     await expect(card).toBeVisible()
     const widths = await card.evaluate((element) => {
-      const track = element.querySelector('.progress-track')
-      const fill = element.querySelector('.progress-fill')
+      const track = element.querySelector('[class*="progress-track"]')
+      const fill = element.querySelector('[class*="progress-fill"]')
       if (!track || !fill) return null
       return {
         track: track.getBoundingClientRect().width,

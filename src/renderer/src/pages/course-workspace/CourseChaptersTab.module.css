@@ -1,4 +1,4 @@
-/* 章节列表：学习策略胶囊、截止时间与任务点数量徽标。 */
+/* 章节列表：学习策略胶囊、截止时间、工具栏、提示与布局。 */
 
 .studio-chapter-caption {
   flex: 0 0 auto;
@@ -57,4 +57,309 @@
   border-color: var(--ds-accent-border);
   background: var(--ds-accent-soft);
   color: var(--ds-accent);
+}
+
+.course-chapters-pane {
+  min-width: 0;
+}
+
+.course-pane-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.course-progress-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.course-progress-pct {
+  font-family: var(--ds-font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ds-text);
+}
+
+.course-progress-bar {
+  width: 140px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ds-surface-muted);
+  overflow: hidden;
+}
+
+.course-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.course-progress-caption {
+  font-size: 12px;
+  color: var(--ds-text-faint);
+}
+
+.course-pane-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.course-filter-pills {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rail-pill {
+  height: 25px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--ds-border);
+  background: var(--ds-surface);
+  color: var(--ds-text-secondary);
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: all var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.rail-pill.active {
+  border-color: var(--ds-warning-border);
+  background: var(--ds-warning-soft);
+  color: var(--ds-warning);
+}
+
+.mini-search {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid var(--ds-border);
+  background: var(--ds-surface);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ds-text-faint);
+}
+
+.mini-search input {
+  width: 150px;
+  border: 0;
+  background: transparent;
+  color: var(--ds-text);
+  font-size: 12px;
+  outline: 0;
+}
+
+.course-rail-clear {
+  border: 0;
+  background: transparent;
+  color: var(--ds-text-faint);
+  padding: 2px;
+  cursor: pointer;
+  display: inline-flex;
+}
+
+.course-chapters-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--craft-border, var(--ds-border));
+  background: var(--craft-surface, var(--ds-surface));
+  box-shadow: var(--craft-card-shadow, none);
+}
+
+.course-chapters-notice.is-quiet {
+  padding: 8px 12px;
+  border-color: var(--craft-divider, var(--ds-border-subtle));
+  background: transparent;
+  box-shadow: none;
+}
+
+.course-chapters-notice-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  color: var(--craft-course-tone, var(--ds-accent));
+  background: color-mix(in srgb, var(--craft-course-tone, var(--ds-accent)) 10%, transparent);
+}
+
+.course-chapters-notice-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-flow: row wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+
+.course-chapters-notice-title {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 620;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--ds-text);
+}
+
+.course-chapters-notice-text {
+  flex: 1 1 260px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ds-text-muted);
+}
+
+.course-chapters-notice-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.course-chapters-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.course-chapters-main {
+  min-width: 0;
+}
+
+.course-chapters-aside {
+  min-width: 0;
+}
+
+.studio-chapter-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.studio-action-pill {
+  height: 25px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid var(--ds-border);
+  background: var(--ds-surface-muted);
+  color: var(--ds-text-secondary);
+  font-size: 11.5px;
+  font-weight: 540;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.studio-action-pill:hover {
+  border-color: var(--ds-border-strong);
+  color: var(--ds-text);
+}
+
+.studio-action-pill.primary {
+  border-color: var(--ds-accent-border);
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent);
+}
+
+.studio-action-pill.primary:hover {
+  background: var(--ds-accent-solid);
+  color: var(--ds-accent-on-solid, #ffffff);
+  border-color: transparent;
+}
+
+.studio-action-pill.is-disabled,
+.studio-action-pill.is-disabled:hover {
+  opacity: 0.58;
+  border-color: var(--ds-border);
+  background: var(--ds-surface-muted);
+  color: var(--ds-text-faint);
+  cursor: not-allowed;
+}
+
+.studio-action-pill.icon-only {
+  width: 25px;
+  padding: 0;
+  justify-content: center;
+}
+
+.chapter-open {
+  flex-shrink: 0;
+}
+
+.studio-chapter-right .studio-action-pill {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--craft-pill-track, var(--ds-surface-muted)) 72%, transparent);
+  color: var(--ds-text-secondary);
+  transition:
+    background-color var(--craft-motion-fast, var(--ds-duration-fast)),
+    border-color var(--craft-motion-fast, var(--ds-duration-fast)),
+    color var(--craft-motion-fast, var(--ds-duration-fast));
+}
+
+.studio-chapter-right .studio-action-pill:hover:not(:disabled):not(.is-disabled),
+.studio-chapter-right .studio-action-pill:focus-visible {
+  border-color: var(--craft-border-strong, var(--ds-border-strong));
+  background: var(--craft-surface, var(--ds-surface));
+  color: var(--ds-text);
+}
+
+@media (max-width: 901px) {
+  .course-pane-bar {
+    flex-wrap: wrap;
+  }
+
+  .course-pane-tools {
+    flex-wrap: wrap;
+  }
+}
+
+@media (min-width: 1220px) {
+  .course-chapters-layout {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+
+  .course-chapters-aside {
+    position: sticky;
+    top: 12px;
+  }
+}
+
+@media (max-width: 900px) {
+  .course-chapters-notice {
+    flex-wrap: wrap;
+  }
+
+  .course-chapters-notice-copy {
+    flex: 1 1 100%;
+  }
+
+  .course-chapters-notice-actions {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail-pill,
+  .studio-action-pill {
+    transition: none;
+  }
 }

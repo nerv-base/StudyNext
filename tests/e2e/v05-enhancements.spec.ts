@@ -31,7 +31,7 @@ async function launchApp(dir: string): Promise<{ app: ElectronApplication; page:
     env
   })
   const win = await instance.firstWindow()
-  await win.waitForSelector('.studio-shell')
+  await win.waitForSelector('[data-testid="app-shell"]')
   return { app: instance, page: win }
 }
 
@@ -44,10 +44,10 @@ async function expectNoHorizontalOverflow(target: Page, label: string): Promise<
 }
 
 async function openCourseWorkspace(): Promise<void> {
-  await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
-  await expect(page.locator('.course-rail-item').first()).toBeVisible()
-  await expect(page.locator('.course-hero-title')).toBeVisible()
+  await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
+  await expect(page.locator('[data-testid="course-rail-item"]').first()).toBeVisible()
+  await expect(page.locator('[data-testid="course-hero-title"]')).toBeVisible()
 }
 
 test.beforeAll(async () => {
@@ -63,8 +63,8 @@ test.beforeAll(async () => {
     ).studynext.demo.reset()
   })
   await page.reload()
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
-  await page.waitForSelector('.studio-shell')
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
+  await page.waitForSelector('[data-testid="app-shell"]')
 })
 
 test.afterAll(async () => {
@@ -75,7 +75,7 @@ test.afterAll(async () => {
 test('课程工作台提供第 6 个课堂活动标签，只读监测提示清晰且无横向溢出', async () => {
   await openCourseWorkspace()
 
-  const tabs = page.locator('.course-tabs').getByRole('tab')
+  const tabs = page.locator('[data-testid="course-tabs"]').getByRole('tab')
   await expect(tabs).toHaveCount(6)
   await expect(tabs.nth(0)).toContainText('章节学习')
   await expect(tabs.nth(1)).toContainText('课程作业')
@@ -88,7 +88,7 @@ test('课程工作台提供第 6 个课堂活动标签，只读监测提示清�
   await activitiesTab.click()
   await expect(activitiesTab).toHaveAttribute('aria-selected', 'true')
 
-  const activitiesPane = page.locator('.course-activities-pane')
+  const activitiesPane = page.locator('[data-testid="course-activities-pane"]')
   await expect(activitiesPane).toBeVisible()
   await expect(activitiesPane.getByTestId('act-readonly')).toContainText('只读监测')
   await expect(activitiesPane.getByTestId('act-panel')).toBeVisible()
@@ -100,20 +100,20 @@ test('成绩与动态标签页完整渲染且无横向溢出', async () => {
   await updatesTab.click()
   await expect(updatesTab).toHaveAttribute('aria-selected', 'true')
 
-  const updatesPane = page.locator('.course-updates-pane')
+  const updatesPane = page.locator('[data-testid="course-updates-pane"]')
   await expect(updatesPane).toBeVisible()
-  await expect(page.locator('.course-activities-pane')).toHaveCount(0)
+  await expect(page.locator('[data-testid="course-activities-pane"]')).toHaveCount(0)
   await expectNoHorizontalOverflow(page, '课程-成绩与动态')
 })
 
 test('今天课表提供导出 .ics 日历入口', async () => {
-  const courses = page.locator('.studio-course-shell')
-  await page.locator('.studio-pill-item', { hasText: '今天' }).click()
+  const courses = page.locator('[data-testid="course-workspace-shell"]')
+  await page.locator('[data-testid="nav-item"]', { hasText: '今天' }).click()
   await expect(courses).toHaveCount(0)
-  await expect(page.locator('.studio-today')).toBeVisible()
+  await expect(page.locator('[data-testid="today-page"]')).toBeVisible()
 
   const exportButton = page
-    .locator('.today-timetable-head')
+    .locator('[data-testid="calendar-timetable-head"]')
     .getByRole('button', { name: /导出 \.ics/ })
   await expect(exportButton).toBeVisible()
   await expect(exportButton).toHaveAttribute(
@@ -128,7 +128,7 @@ test('设置页提醒区块同时提供重新注册与 Windows 系统通知设�
 
   const reminderSection = page.locator('#settings-reminders')
   await expect(reminderSection).toBeVisible()
-  const reminderActions = reminderSection.locator('.setting-actions')
+  const reminderActions = reminderSection.locator('[data-testid="setting-actions"]')
   await expect(reminderActions.getByRole('button', { name: '重新注册' })).toBeVisible()
 
   if (process.platform === 'win32') {
@@ -139,7 +139,7 @@ test('设置页提醒区块同时提供重新注册与 Windows 系统通知设�
 })
 
 test('命令面板支持活动分组、快捷命令（导出课表/刷新课堂活动）与通知定位', async () => {
-  await page.locator('.studio-search-btn').click()
+  await page.locator('[data-testid="topbar-search-btn"]').click()
   const dialog = page.getByRole('dialog', { name: '全局搜索与命令' })
   await expect(dialog).toBeVisible()
 
@@ -169,12 +169,14 @@ test('设置页「数据与关于」完整渲染个人备份与版本更新检�
   const aboutSection = page.locator('#settings-about')
   await expect(aboutSection).toBeVisible()
 
-  const backupRow = aboutSection.locator('.setting-row', { hasText: '个人数据备份与迁移' })
+  const backupRow = aboutSection.locator('[data-testid="setting-row"]', {
+    hasText: '个人数据备份与迁移'
+  })
   await expect(backupRow).toBeVisible()
   await expect(backupRow.getByRole('button', { name: '导出备份 (.json)' })).toBeVisible()
   await expect(backupRow.getByRole('button', { name: '导入并合并' })).toBeVisible()
 
-  const updateRow = aboutSection.locator('.setting-row', { hasText: '版本更新检查' })
+  const updateRow = aboutSection.locator('[data-testid="setting-row"]', { hasText: '版本更新检查' })
   await expect(updateRow).toBeVisible()
   await expect(updateRow.getByRole('button', { name: '检查新版本' })).toBeVisible()
 

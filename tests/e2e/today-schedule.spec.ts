@@ -329,7 +329,9 @@ async function launchElectron(
     options?.onLaunched?.(launchedApp)
     const launchedPage = await launchedApp.firstWindow()
     await launchedPage.waitForLoadState('domcontentloaded')
-    await expect(launchedPage.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+    await expect(launchedPage.locator('[data-testid="loading-screen"]')).toHaveCount(0, {
+      timeout: 20_000
+    })
     if (options?.afterWindowReady) {
       await options.afterWindowReady(launchedPage)
     }
@@ -534,7 +536,9 @@ async function withIsolatedCrossSemesterApp(
     await installControllableClock(session.page, startIso)
     await session.page.reload()
     await session.page.waitForLoadState('domcontentloaded')
-    await expect(session.page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+    await expect(session.page.locator('[data-testid="loading-screen"]')).toHaveCount(0, {
+      timeout: 20_000
+    })
 
     await run(session.page)
   } catch (error) {
@@ -815,7 +819,7 @@ test.describe('今日页与多视图日程', () => {
     await installControllableClock(page, scheduleFixtureNow.toISOString())
     await page.reload()
     await page.waitForLoadState('domcontentloaded')
-    await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+    await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
   })
 
   test.afterAll(async () => {
@@ -835,59 +839,76 @@ test.describe('今日页与多视图日程', () => {
   })
 
   test('跨学期当前排课不被未来预录学期遮蔽，历史考试不挤占近期考试，同名同班课程可见稳定班级标识', async () => {
-    await expect(page.locator('.studio-today')).toBeVisible()
+    await expect(page.locator('[data-testid="today-page"]')).toBeVisible()
 
     // 当前学期(2026秋)两门同名同班课程均展示且可见稳定班级标识 9001 / 9002
-    const ribbon = page.locator('.today-classes-ribbon')
+    const ribbon = page.locator('[data-testid="today-classes-ribbon"]')
     await expect(ribbon).toBeVisible()
     await expect(ribbon).toContainText('一教 204')
     await expect(ribbon).toContainText('二教 305')
     await expect(ribbon).not.toContainText('未来楼 101')
-    await expect(ribbon.locator('.today-class-tag', { hasText: '9001' })).toBeVisible()
-    await expect(ribbon.locator('.today-class-tag', { hasText: '9002' })).toBeVisible()
-    await expect(ribbon.locator('.today-ribbon-pending').first()).toContainText('2 项待交')
+    await expect(
+      ribbon.locator('[data-testid="today-class-tag"]', { hasText: '9001' })
+    ).toBeVisible()
+    await expect(
+      ribbon.locator('[data-testid="today-class-tag"]', { hasText: '9002' })
+    ).toBeVisible()
+    await expect(ribbon.locator('[data-testid="today-ribbon-pending"]').first()).toContainText(
+      '2 项待交'
+    )
 
     // 近期考试只展示真实临近考试，不包含历史无结束时间或已结束考试
-    const examBlock = page.locator('.today-exam-block')
+    const examBlock = page.locator('[data-testid="today-exam-block"]')
     await expect(examBlock).toBeVisible()
     await expect(examBlock).toContainText('N8 近期阶段考试一')
     await expect(examBlock).not.toContainText('N8 历史无结束时间旧考')
     await expect(examBlock).not.toContainText('N8 历史已结束考试')
 
     // 未读通知优先展示
-    await expect(page.locator('.today-notice-unread-pill')).toContainText('未读 1')
-    await expect(page.locator('.today-side-col .notice-item').first()).toContainText(
-      'N8 未读优先通知'
-    )
+    await expect(page.locator('[data-testid="today-notice-unread-pill"]')).toContainText('未读 1')
+    await expect(
+      page.locator('[data-testid="today-side-col"] [data-testid="today-notice-item"]').first()
+    ).toContainText('N8 未读优先通知')
 
     // 周课表截止行点击作业直开详情弹窗，且 +2 项日程可直达日视图查看晚间 23:59 截止作业
-    const weekAgendaChip = page.locator('.week-table-agenda-cell .week-agenda-chip', {
-      hasText: 'N8 下午作业'
-    })
+    const weekAgendaChip = page.locator(
+      '[data-testid="week-agenda-cell"] [data-testid="week-agenda-chip"]',
+      {
+        hasText: 'N8 下午作业'
+      }
+    )
     await expect(weekAgendaChip).toBeVisible()
     await weekAgendaChip.click()
-    await expect(page.locator('.modal')).toBeVisible()
+    await expect(page.locator('[data-testid="modal-dialog"]')).toBeVisible()
     await expect(page.locator('[data-testid="task-detail-title"]')).toHaveText('N8 下午作业')
-    await page.locator('.modal-close').click()
+    await page.locator('[data-testid="modal-close"]').click()
 
     await page
-      .locator('.week-table-agenda-cell .week-agenda-more', { hasText: '+2 项日程' })
+      .locator('[data-testid="week-agenda-cell"] [data-testid="week-agenda-more"]', {
+        hasText: '+2 项日程'
+      })
       .click()
-    await expect(page.locator('.studio-day-wrap')).toBeVisible()
+    await expect(page.locator('[data-testid="calendar-day-wrap"]')).toBeVisible()
     await expect(
-      page.locator('.studio-day-task-row', { hasText: 'N8 晚间23:59截止作业' })
+      page.locator('[data-testid="calendar-day-task-row"]', {
+        hasText: 'N8 晚间23:59截止作业'
+      })
     ).toBeVisible()
     await expect(
-      page.locator('.studio-day-task-row .today-go-btn', { hasText: '去作答' }).first()
+      page
+        .locator('[data-testid="calendar-day-task-row"] [data-testid="calendar-day-go-btn"]', {
+          hasText: '去作答'
+        })
+        .first()
     ).toBeEnabled()
   })
 
   test('首页课表精简为周课表/日视图/月视图，1440px 与 1024px 切换无横向溢出', async () => {
-    const views = page.locator('.today-timetable-head .segmented')
+    const views = page.locator('[data-testid="calendar-view-tabs"]')
     const viewPanels = [
-      ['周课表', '.studio-full-week-table'],
-      ['日视图', '.studio-day-wrap'],
-      ['月视图', '.calendar-month-grid']
+      ['周课表', '[data-testid="calendar-week-table"]'],
+      ['日视图', '[data-testid="calendar-day-wrap"]'],
+      ['月视图', '[data-testid="calendar-month-grid"]']
     ] as const
     await expect(page.getByRole('button', { name: '时间轴', exact: true })).toHaveCount(0)
     await expect(views.getByRole('button')).toHaveCount(viewPanels.length)
@@ -908,35 +929,45 @@ test.describe('今日页与多视图日程', () => {
     await page.setViewportSize({ width: 1280, height: 900 })
     const today = scheduleFixtureNow
     const todayKey = localDateKey(today)
-    const views = page.locator('.today-timetable-head .segmented')
+    const views = page.locator('[data-testid="calendar-view-tabs"]')
 
     // 月视图：今日有 2 场考试 + 2 项任务 = 4 项事件 -> 渲染 1 场考试 + 2 项任务，准确提示“还有 1 项”
     await views.getByRole('button', { name: '月视图', exact: true }).click()
-    const todayCell = page.locator(`.calendar-day[data-date-key="${todayKey}"]`)
-    await expect(todayCell.locator('.calendar-exam-event')).toHaveCount(1)
-    await expect(todayCell.locator('.calendar-event')).toHaveCount(2)
-    await expect(todayCell.locator('.calendar-more')).toHaveText('还有 1 项')
+    const todayCell = page.locator(`[data-testid="calendar-day"][data-date-key="${todayKey}"]`)
+    await expect(todayCell.locator('[data-testid="calendar-exam-event"]')).toHaveCount(1)
+    await expect(todayCell.locator('[data-testid="calendar-event"]')).toHaveCount(2)
+    await expect(todayCell.locator('[data-testid="calendar-more"]')).toHaveText('还有 1 项')
 
     // 在月视图点击 7 天后的日期（下周），切换周课表、日视图均保持该日期与教学周
     const nextWeekDate = new Date(today)
     nextWeekDate.setDate(today.getDate() + 7)
     const nextWeekKey = localDateKey(nextWeekDate)
-    const targetCell = page.locator(`.calendar-day[data-date-key="${nextWeekKey}"]`)
+    const targetCell = page.locator(`[data-testid="calendar-day"][data-date-key="${nextWeekKey}"]`)
     if ((await targetCell.count()) === 0) {
       await page.getByRole('button', { name: '下一页' }).click()
     }
-    await page.locator(`.calendar-day[data-date-key="${nextWeekKey}"] .calendar-day-number`).click()
+    await page
+      .locator(
+        `[data-testid="calendar-day"][data-date-key="${nextWeekKey}"] [data-testid="calendar-day-number"]`
+      )
+      .click()
 
     // 切换到周课表：应显示第 7 周（今天是第 6 周，+7 天为第 7 周）
     await views.getByRole('button', { name: '周课表', exact: true }).click()
-    await expect(page.locator('.studio-timetable-bar .today-week-pill')).toHaveText('第 7 周')
+    await expect(
+      page.locator('[data-testid="calendar-timetable-bar"] [data-testid="calendar-week-pill"]')
+    ).toHaveText('第 7 周')
 
     // 切换到日视图：应显示选中日期与第 7 周
     await views.getByRole('button', { name: '日视图', exact: true }).click()
-    await expect(page.locator('.studio-day-wrap .studio-timetable-range')).toContainText(
+    await expect(
+      page.locator('[data-testid="calendar-day-wrap"] [data-testid="calendar-timetable-range"]')
+    ).toContainText(
       `${nextWeekDate.getFullYear()}年${nextWeekDate.getMonth() + 1}月${nextWeekDate.getDate()}日`
     )
-    await expect(page.locator('.studio-day-wrap .today-week-pill')).toHaveText('第 7 周')
+    await expect(
+      page.locator('[data-testid="calendar-day-wrap"] [data-testid="calendar-week-pill"]')
+    ).toHaveText('第 7 周')
 
     // 日视图推进一天后，月视图的日期格和右侧日程都应跟随所选日期。
     const nextPlusOne = new Date(nextWeekDate)
@@ -944,13 +975,15 @@ test.describe('今日页与多视图日程', () => {
     const nextPlusOneKey = localDateKey(nextPlusOne)
     await page.getByRole('button', { name: '下一天' }).click()
     await views.getByRole('button', { name: '月视图', exact: true }).click()
-    await expect(page.locator('.calendar-month-grid')).toBeVisible()
-    const selectedCell = page.locator(`.calendar-day[data-date-key="${nextPlusOneKey}"]`)
+    await expect(page.locator('[data-testid="calendar-month-grid"]')).toBeVisible()
+    const selectedCell = page.locator(
+      `[data-testid="calendar-day"][data-date-key="${nextPlusOneKey}"]`
+    )
     if (nextPlusOne.getMonth() !== nextWeekDate.getMonth() && (await selectedCell.count()) === 0) {
       await page.getByRole('button', { name: '下一页' }).click()
     }
-    await expect(selectedCell).toHaveClass(/\bselected\b/)
-    await expect(page.locator('.agenda-date')).toHaveText(
+    await expect(selectedCell).toHaveAttribute('data-selected', 'true')
+    await expect(page.locator('[data-testid="agenda-date"]')).toHaveText(
       `${nextPlusOne.getFullYear()} 年 ${nextPlusOne.getMonth() + 1} 月 ${nextPlusOne.getDate()} 日`
     )
   })
@@ -964,7 +997,7 @@ test('固定时钟下陈旧进行中考试不遮蔽明日占位分考试，且�
     { includeExams: true },
     async (isolatedPage) => {
       // 1) Dashboard 近期考试：展示实时进行中考试 + 明日占位分考试，不展示昨日陈旧进行中快照
-      const examBlock = isolatedPage.locator('.today-exam-block')
+      const examBlock = isolatedPage.locator('[data-testid="today-exam-block"]')
       await expect(examBlock).toBeVisible()
       await expect(examBlock).toContainText('R2 实时进行中考试')
       await expect(examBlock).toContainText('R2 明日占位分考试')
@@ -973,14 +1006,18 @@ test('固定时钟下陈旧进行中考试不遮蔽明日占位分考试，且�
       // 2) 自动学期模式：当前在 2026秋 第 18 周末，默认选中 2026秋 并展示秋季课程
       const semesterSelect = isolatedPage.getByLabel('选择课表学期')
       await expect(semesterSelect).toHaveValue('2026秋')
-      await expect(isolatedPage.locator('.studio-full-week-table')).toContainText('秋季数据结构')
+      await expect(isolatedPage.locator('[data-testid="calendar-week-table"]')).toContainText(
+        '秋季数据结构'
+      )
 
       // 3) 持续运行跨越学期边界进入 2027春 第 1 周（不 reload！）：自动模式切到 2027春
       await isolatedPage.evaluate(() => {
         ;(window as Window & { __n8Advance?: (ms: number) => void }).__n8Advance?.(10 * 60_000)
       })
       await expect(semesterSelect).toHaveValue('2027春')
-      await expect(isolatedPage.locator('.studio-full-week-table')).toContainText('春季编译原理')
+      await expect(isolatedPage.locator('[data-testid="calendar-week-table"]')).toContainText(
+        '春季编译原理'
+      )
 
       // 4) 用户手动切换回 2026秋 后继续推进时间：手动选择保持不变
       await semesterSelect.selectOption('2026秋')
@@ -992,7 +1029,7 @@ test('固定时钟下陈旧进行中考试不遮蔽明日占位分考试，且�
       await expect(semesterSelect).toHaveValue('2026秋')
 
       // 5) 考试安排页状态一致：陈旧快照显示“时间待确认”且保留原“进行中”标签；明日占位分考试显示“即将开始”与“—”分
-      await isolatedPage.locator('.studio-pill-item', { hasText: '作业' }).click()
+      await isolatedPage.locator('[data-testid="nav-item"]', { hasText: '作业' }).click()
       await isolatedPage.getByRole('tab', { name: /考试安排/ }).click()
       const staleCard = isolatedPage
         .locator('[data-testid="exam-card"]')
@@ -1020,62 +1057,88 @@ test('手选旧日期进入日视图后跨午夜进入新学期，旧日期标�
     fixedStartIso,
     { includeExams: false },
     async (isolatedPage) => {
-      await expect(isolatedPage.locator('.today-title')).toContainText('1月10日')
+      await expect(isolatedPage.locator('[data-testid="today-title"]')).toContainText('1月10日')
 
       const semesterSelect = isolatedPage.getByLabel('选择课表学期')
       await expect(semesterSelect).toHaveValue('2026秋')
 
       // 1) 在秋季学期周课表中点击 1 月 10 日（周日）进入日视图，确认标题与秋季课程正常显示
       await isolatedPage
-        .locator('.studio-full-week-table .week-table-day', { hasText: '1/10' })
+        .locator('[data-testid="calendar-week-table"] [data-testid="calendar-week-day"]', {
+          hasText: '1/10'
+        })
         .click()
-      await expect(isolatedPage.locator('.studio-day-wrap')).toBeVisible()
-      await expect(isolatedPage.locator('.studio-day-wrap .studio-timetable-range')).toContainText(
-        '2027年1月10日'
+      await expect(isolatedPage.locator('[data-testid="calendar-day-wrap"]')).toBeVisible()
+      await expect(
+        isolatedPage.locator(
+          '[data-testid="calendar-day-wrap"] [data-testid="calendar-timetable-range"]'
+        )
+      ).toContainText('2027年1月10日')
+      await expect(
+        isolatedPage.locator('[data-testid="calendar-day-wrap"] [data-testid="calendar-week-pill"]')
+      ).toHaveText('第 18 周')
+      await expect(isolatedPage.locator('[data-testid="calendar-day-session"]')).toContainText(
+        '秋季数据结构'
       )
-      await expect(isolatedPage.locator('.studio-day-wrap .today-week-pill')).toHaveText('第 18 周')
-      await expect(isolatedPage.locator('.studio-day-session')).toContainText('秋季数据结构')
-      await expect(isolatedPage.locator('.studio-day-session')).toContainText('秋楼101')
+      await expect(isolatedPage.locator('[data-testid="calendar-day-session"]')).toContainText(
+        '秋楼101'
+      )
 
       // 2) 应用持续运行，时钟跨过午夜进入 1 月 11 日（2027春 第 1 周）
       await isolatedPage.evaluate(() => {
         ;(window as Window & { __n8Advance?: (ms: number) => void }).__n8Advance?.(10 * 60_000)
       })
       // 确认首页实时时钟已进入 1 月 11 日
-      await expect(isolatedPage.locator('.today-title')).toContainText('1月11日')
+      await expect(isolatedPage.locator('[data-testid="today-title"]')).toContainText('1月11日')
 
       // 3) 手选的 1 月 10 日日视图标题、教学周、自动学期与秋季课程必须保持一致（不得显示“当天没有排课”）
-      await expect(isolatedPage.locator('.studio-day-wrap .studio-timetable-range')).toContainText(
-        '2027年1月10日'
-      )
-      await expect(isolatedPage.locator('.studio-day-wrap .today-week-pill')).toHaveText('第 18 周')
+      await expect(
+        isolatedPage.locator(
+          '[data-testid="calendar-day-wrap"] [data-testid="calendar-timetable-range"]'
+        )
+      ).toContainText('2027年1月10日')
+      await expect(
+        isolatedPage.locator('[data-testid="calendar-day-wrap"] [data-testid="calendar-week-pill"]')
+      ).toHaveText('第 18 周')
       await expect(semesterSelect).toHaveValue('2026秋')
-      await expect(isolatedPage.locator('.studio-day-session')).toContainText('秋季数据结构')
-      await expect(isolatedPage.locator('.studio-day-wrap')).not.toContainText('当天没有排课')
+      await expect(isolatedPage.locator('[data-testid="calendar-day-session"]')).toContainText(
+        '秋季数据结构'
+      )
+      await expect(isolatedPage.locator('[data-testid="calendar-day-wrap"]')).not.toContainText(
+        '当天没有排课'
+      )
 
       // 4) 点击“今天”恢复跟随当前日期（1 月 11 日）：自动模式切到 2027春 并显示春季课程
       await isolatedPage
-        .locator('.studio-day-wrap')
+        .locator('[data-testid="calendar-day-wrap"]')
         .getByRole('button', { name: '今天', exact: true })
         .click()
-      await expect(isolatedPage.locator('.studio-day-wrap .studio-timetable-range')).toContainText(
-        '2027年1月11日'
-      )
+      await expect(
+        isolatedPage.locator(
+          '[data-testid="calendar-day-wrap"] [data-testid="calendar-timetable-range"]'
+        )
+      ).toContainText('2027年1月11日')
       await expect(semesterSelect).toHaveValue('2027春')
-      await expect(isolatedPage.locator('.studio-day-session')).toContainText('春季编译原理')
+      await expect(isolatedPage.locator('[data-testid="calendar-day-session"]')).toContainText(
+        '春季编译原理'
+      )
 
       // 5) 手动选择特定学期与“全部学期”在翻动日期时均不受自动模式覆盖
       await semesterSelect.selectOption('2026秋')
       await expect(semesterSelect).toHaveValue('2026秋')
       await isolatedPage.getByRole('button', { name: '上一天' }).click()
       await expect(semesterSelect).toHaveValue('2026秋')
-      await expect(isolatedPage.locator('.studio-day-session')).toContainText('秋季数据结构')
+      await expect(isolatedPage.locator('[data-testid="calendar-day-session"]')).toContainText(
+        '秋季数据结构'
+      )
 
       await semesterSelect.selectOption('all')
       await expect(semesterSelect).toHaveValue('all')
       await isolatedPage.getByRole('button', { name: '下一天' }).click()
       await expect(semesterSelect).toHaveValue('all')
-      await expect(isolatedPage.locator('.studio-day-session')).toContainText('春季编译原理')
+      await expect(isolatedPage.locator('[data-testid="calendar-day-session"]')).toContainText(
+        '春季编译原理'
+      )
     }
   )
 })
@@ -1261,7 +1324,7 @@ test('安全清理 C：路径前缀重合的两实例强制终止 A 时仅退出
     // B 及其渲染进程、数据目录均完全不受影响
     expect(isChildProcessExited(procB)).toBe(false)
     expect(existsSync(dirB)).toBe(true)
-    await expect(pageB.locator('.studio-today')).toBeVisible()
+    await expect(pageB.locator('[data-testid="today-page"]')).toBeVisible()
     expect(await pageB.evaluate(() => document.readyState)).toBe('complete')
   } catch (error) {
     testPrimaryError = error

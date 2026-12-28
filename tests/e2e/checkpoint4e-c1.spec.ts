@@ -37,13 +37,13 @@ async function launch(): Promise<void> {
   })
   page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
 }
 
 async function openSettings(): Promise<void> {
   await page.locator('button[aria-label="设置"]').click()
   await expect(page.getByRole('heading', { name: '偏好与数据' })).toBeVisible()
-  await page.locator('.main-scroll').evaluate((element) => {
+  await page.locator('[data-testid="main-scroll"]').evaluate((element) => {
     element.scrollTop = 0
   })
 }
@@ -83,7 +83,7 @@ test('六个 section 常驻，点击导航滚动并同步 active 状态', async 
   await expect
     .poll(async () =>
       page.locator('#settings-portal').evaluate((element) => {
-        const container = element.closest('.main-scroll')
+        const container = element.closest('[data-testid="main-scroll"]')
         if (!container) return Number.POSITIVE_INFINITY
         return element.getBoundingClientRect().top - container.getBoundingClientRect().top
       })
@@ -95,7 +95,7 @@ test('六个 section 常驻，点击导航滚动并同步 active 状态', async 
   await expect
     .poll(async () =>
       page
-        .locator('.main-scroll')
+        .locator('[data-testid="main-scroll"]')
         .evaluate((element) =>
           Math.abs(element.scrollTop + element.clientHeight - element.scrollHeight)
         )
@@ -186,7 +186,7 @@ test('宽屏切换至 900px 后 active 导航保持完整可见', async () => {
 test('手动滚动更新 active，顶部和底部边界正确', async () => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await openSettings()
-  await page.locator('.main-scroll').evaluate((element) => {
+  await page.locator('[data-testid="main-scroll"]').evaluate((element) => {
     const section = document.getElementById('settings-behavior')
     if (!section) return
     const containerTop = element.getBoundingClientRect().top
@@ -194,12 +194,12 @@ test('手动滚动更新 active，顶部和底部边界正确', async () => {
   })
   await expectActive('应用行为')
 
-  await page.locator('.main-scroll').evaluate((element) => {
+  await page.locator('[data-testid="main-scroll"]').evaluate((element) => {
     element.scrollTop = element.scrollHeight
   })
   await expectActive('数据与关于')
 
-  await page.locator('.main-scroll').evaluate((element) => {
+  await page.locator('[data-testid="main-scroll"]').evaluate((element) => {
     element.scrollTop = 0
   })
   await expectActive('外观')

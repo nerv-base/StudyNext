@@ -1,0 +1,290 @@
+.today-rhythm-card {
+  position: relative;
+  overflow: hidden;
+  flex: 1;
+  padding: 12px 15px;
+  border-radius: 18px;
+  border: 1px solid var(--opal-hairline-strong);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.92) 0%, rgba(249, 252, 255, 0.8) 100%);
+  box-shadow: var(--opal-card-shadow);
+}
+
+:global(html[data-theme='dark']) .today-rhythm-card {
+  border-color: rgba(190, 214, 255, 0.12);
+  background: linear-gradient(150deg, rgba(26, 34, 54, 0.92) 0%, rgba(19, 26, 42, 0.8) 100%);
+  box-shadow: var(--opal-card-shadow);
+}
+
+.today-rhythm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 20px;
+}
+
+.today-rhythm-kicker {
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  color: var(--ds-text-muted);
+  white-space: nowrap;
+}
+
+.today-rhythm-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ds-text) 4%, transparent);
+  color: var(--ds-text-muted);
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.today-rhythm-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  row-gap: 4px;
+  column-gap: 8px;
+  margin-top: 6px;
+}
+
+.today-rhythm-metric {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+  row-gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.today-rhythm-number {
+  font-family: var(--ds-font-mono);
+  font-size: 28px;
+  font-weight: 680;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ds-text);
+}
+
+.today-rhythm-unit {
+  font-size: 12.5px;
+  color: var(--ds-text-secondary);
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.today-rhythm-delta {
+  margin-left: 0;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ds-success) 11%, transparent);
+  color: var(--ds-success);
+  font-size: 11.5px;
+  font-weight: 620;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+:global(html[data-theme='dark']) .today-rhythm-delta {
+  background: color-mix(in srgb, var(--ds-success) 16%, transparent);
+  color: var(--ds-success);
+}
+
+.today-rhythm-chart {
+  margin-top: 6px;
+}
+
+.today-rhythm-plot {
+  position: relative;
+  width: 100%;
+  height: 38px;
+}
+
+.today-rhythm-svg {
+  display: block;
+  width: 100%;
+  height: 38px;
+  overflow: visible;
+}
+
+.today-rhythm-line {
+  fill: none;
+  stroke: var(--ds-accent);
+  stroke-width: 1.85;
+  vector-effect: non-scaling-stroke;
+  animation: today-rhythm-line-in 560ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both;
+}
+
+.today-rhythm-area {
+  animation: today-rhythm-area-in 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes today-rhythm-line-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes today-rhythm-area-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.today-rhythm-halo {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ds-accent) 18%, transparent);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition:
+    left 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    top 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.today-rhythm-dot {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--ds-surface);
+  border: 1.5px solid color-mix(in srgb, var(--ds-accent) 68%, transparent);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition:
+    width 180ms var(--ds-ease-standard),
+    height 180ms var(--ds-ease-standard),
+    background-color 180ms var(--ds-ease-standard),
+    border-color 180ms var(--ds-ease-standard);
+}
+
+.today-rhythm-dot.has-activity {
+  width: 6px;
+  height: 6px;
+  background: color-mix(in srgb, var(--ds-accent) 45%, var(--ds-surface));
+}
+
+.today-rhythm-dot.is-active {
+  width: 8px;
+  height: 8px;
+  background: var(--ds-accent);
+  border-color: var(--ds-accent);
+}
+
+.today-rhythm-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.today-rhythm-day-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ds-text-muted);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color var(--craft-motion-fast),
+    background-color var(--craft-motion-fast),
+    border-color var(--craft-motion-fast);
+}
+
+.today-rhythm-day-btn:hover {
+  color: var(--ds-text);
+  background: color-mix(in srgb, var(--ds-text) 4%, transparent);
+}
+
+.today-rhythm-day-btn.is-today {
+  color: var(--ds-accent);
+  font-weight: 620;
+}
+
+.today-rhythm-day-btn.is-active {
+  color: var(--ds-text);
+  font-weight: 680;
+  background: color-mix(in srgb, var(--ds-text) 5%, transparent);
+}
+
+.today-rhythm-day-btn.is-today.is-active {
+  color: var(--ds-accent);
+  font-weight: 680;
+  background: color-mix(in srgb, var(--ds-accent) 12%, transparent);
+  border-color: var(--ds-accent-border);
+}
+
+.today-rhythm-day-btn.is-today::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  left: auto;
+  bottom: auto;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: currentColor;
+  transform: none;
+}
+
+.today-rhythm-day-btn:focus-visible {
+  outline: 0;
+  border-color: var(--ds-accent-border);
+  box-shadow: var(--ds-focus-ring);
+}
+
+.today-rhythm-caption {
+  margin: 6px 0 0;
+  min-height: 1.5em;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ds-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .today-rhythm-line,
+  .today-rhythm-area {
+    animation: none;
+  }
+
+  .today-rhythm-halo,
+  .today-rhythm-dot,
+  .today-rhythm-day-btn {
+    transition: none;
+  }
+
+  .today-rhythm-day-btn {
+    transform: none;
+  }
+}

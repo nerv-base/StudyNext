@@ -1,5 +1,9 @@
 import type { JSX } from 'react'
 import type { CourseMotifKind } from '@shared/course-motif'
+import { createModuleCx } from '../lib/css-modules'
+import styles from './CourseMotifArt.module.css'
+
+const cx = createModuleCx(styles)
 
 export interface CourseMotifArtProps {
   kind: CourseMotifKind
@@ -59,46 +63,46 @@ function coverMotif(kind: CourseMotifKind): JSX.Element {
       return (
         <>
           <path
-            className="cc-line"
+            className={cx('cc-line')}
             d="M26 70 L 58 34 L 94 56 M 58 34 L 84 18"
             strokeWidth="2"
             strokeLinecap="round"
           />
-          <circle className="cc-node-a" cx="58" cy="34" r="14" strokeWidth="1.4" />
-          <circle className="cc-node-b" cx="94" cy="56" r="10" strokeWidth="1.2" />
-          <circle className="cc-node-c" cx="26" cy="70" r="8" strokeWidth="1.5" />
+          <circle className={cx('cc-node-a')} cx="58" cy="34" r="14" strokeWidth="1.4" />
+          <circle className={cx('cc-node-b')} cx="94" cy="56" r="10" strokeWidth="1.2" />
+          <circle className={cx('cc-node-c')} cx="26" cy="70" r="8" strokeWidth="1.5" />
         </>
       )
     case 'globe':
       return (
         <>
-          <circle className="cc-node-a" cx="72" cy="40" r="28" strokeWidth="1.4" />
-          <ellipse className="cc-line" cx="72" cy="40" rx="28" ry="11" strokeWidth="1.3" />
-          <ellipse className="cc-line" cx="72" cy="40" rx="12" ry="28" strokeWidth="1.3" />
-          <circle className="cc-node-solid" cx="90" cy="32" r="4" />
+          <circle className={cx('cc-node-a')} cx="72" cy="40" r="28" strokeWidth="1.4" />
+          <ellipse className={cx('cc-line')} cx="72" cy="40" rx="28" ry="11" strokeWidth="1.3" />
+          <ellipse className={cx('cc-line')} cx="72" cy="40" rx="12" ry="28" strokeWidth="1.3" />
+          <circle className={cx('cc-node-solid')} cx="90" cy="32" r="4" />
         </>
       )
     case 'gaussian':
       return (
         <>
           <path
-            className="cc-area"
+            className={cx('cc-area')}
             d="M12 72 C 38 72, 48 20, 68 20 C 88 20, 96 72, 112 72 L 112 88 L 12 88 Z"
           />
           <path
-            className="cc-line"
+            className={cx('cc-line')}
             d="M12 72 C 38 72, 48 20, 68 20 C 88 20, 96 72, 112 72"
             strokeWidth="2"
             strokeLinecap="round"
           />
-          <circle className="cc-node-c" cx="68" cy="20" r="4.5" strokeWidth="1.8" />
+          <circle className={cx('cc-node-c')} cx="68" cy="20" r="4.5" strokeWidth="1.8" />
         </>
       )
     case 'glass_layers':
       return (
         <>
           <rect
-            className="cc-node-a"
+            className={cx('cc-node-a')}
             x="42"
             y="16"
             width="44"
@@ -108,7 +112,7 @@ function coverMotif(kind: CourseMotifKind): JSX.Element {
             strokeWidth="1.4"
           />
           <rect
-            className="cc-node-b"
+            className={cx('cc-node-b')}
             x="54"
             y="28"
             width="42"
@@ -123,46 +127,46 @@ function coverMotif(kind: CourseMotifKind): JSX.Element {
       return (
         <>
           <path
-            className="cc-line"
+            className={cx('cc-line')}
             d="M84 54 L 70 78 L 42 78 L 28 54 L 42 30 L 70 30 Z"
             strokeWidth="1.8"
             strokeLinejoin="round"
           />
-          <path className="cc-area" d="M68 54 L 62 64 L 50 64 L 44 54 L 50 44 L 62 44 Z" />
+          <path className={cx('cc-area')} d="M68 54 L 62 64 L 50 64 L 44 54 L 50 44 L 62 44 Z" />
           <path
-            className="cc-line"
+            className={cx('cc-line')}
             d="M84 54 L 97 47 M 42 30 L 34 17 M 42 78 L 34 91"
             strokeWidth="1.5"
             strokeLinecap="round"
           />
-          <circle className="cc-node-a" cx="97" cy="47" r="6" strokeWidth="1.4" />
-          <circle className="cc-node-b" cx="34" cy="17" r="5" strokeWidth="1.3" />
-          <circle className="cc-node-c" cx="34" cy="91" r="4.5" strokeWidth="1.5" />
+          <circle className={cx('cc-node-a')} cx="97" cy="47" r="6" strokeWidth="1.4" />
+          <circle className={cx('cc-node-b')} cx="34" cy="17" r="5" strokeWidth="1.3" />
+          <circle className={cx('cc-node-c')} cx="34" cy="91" r="4.5" strokeWidth="1.5" />
         </>
       )
     case 'scroll':
       return (
         <>
           <path
-            className="cc-node-a"
+            className={cx('cc-node-a')}
             d="M56 36 C 46 28, 32 25, 18 27 L 18 84 C 32 82, 46 85, 56 93 Z"
             strokeWidth="1.4"
             strokeLinejoin="round"
           />
           <path
-            className="cc-node-b"
+            className={cx('cc-node-b')}
             d="M56 36 C 66 28, 80 25, 94 27 L 94 84 C 80 82, 66 85, 56 93 Z"
             strokeWidth="1.3"
             strokeLinejoin="round"
           />
           <path
-            className="cc-line"
+            className={cx('cc-line')}
             d="M26 42 C 34 41, 42 42, 50 46 M 26 54 C 34 53, 42 54, 50 58 M 26 66 C 34 65, 42 66, 50 70"
             strokeWidth="1.2"
             strokeLinecap="round"
           />
           <path
-            className="cc-line"
+            className={cx('cc-line')}
             d="M62 46 C 70 42, 78 41, 86 42 M 62 58 C 70 54, 78 53, 86 54 M 62 70 C 70 66, 78 65, 86 66"
             strokeWidth="1.2"
             strokeLinecap="round"
@@ -172,41 +176,41 @@ function coverMotif(kind: CourseMotifKind): JSX.Element {
     case 'waveform':
       return (
         <>
-          <circle className="cc-node-a" cx="30" cy="28" r="13" strokeWidth="1.4" />
+          <circle className={cx('cc-node-a')} cx="30" cy="28" r="13" strokeWidth="1.4" />
           <path
-            className="cc-line"
+            className={cx('cc-line')}
             d="M12 40 C 22 22, 34 22, 44 40 S 66 58, 76 40 S 98 22, 102 32"
             strokeWidth="2"
             strokeLinecap="round"
           />
           <path
-            className="cc-line"
+            className={cx('cc-line')}
             d="M12 62 C 22 44, 34 44, 44 62 S 66 80, 76 62 S 98 44, 102 54"
             strokeWidth="1.8"
             strokeLinecap="round"
           />
           <path
-            className="cc-line"
+            className={cx('cc-line')}
             d="M12 84 C 22 66, 34 66, 44 84 S 66 102, 76 84 S 98 66, 102 76"
             strokeWidth="1.6"
             strokeLinecap="round"
           />
-          <circle className="cc-node-solid" cx="94" cy="20" r="4" />
+          <circle className={cx('cc-node-solid')} cx="94" cy="20" r="4" />
         </>
       )
     case 'grid_pulse':
       return (
         <>
-          <circle className="cc-line" cx="80" cy="32" r="14" strokeWidth="1.4" />
-          <circle className="cc-node-b" cx="80" cy="32" r="6" strokeWidth="1.4" />
-          <circle className="cc-node-a" cx="32" cy="32" r="4.5" strokeWidth="1.2" />
-          <circle className="cc-node-a" cx="56" cy="32" r="4.5" strokeWidth="1.2" />
-          <circle className="cc-node-a" cx="32" cy="56" r="4.5" strokeWidth="1.2" />
-          <circle className="cc-node-a" cx="56" cy="56" r="4.5" strokeWidth="1.2" />
-          <circle className="cc-node-a" cx="80" cy="56" r="4.5" strokeWidth="1.2" />
-          <circle className="cc-node-a" cx="32" cy="80" r="4.5" strokeWidth="1.2" />
-          <circle className="cc-node-a" cx="56" cy="80" r="4.5" strokeWidth="1.2" />
-          <circle className="cc-node-a" cx="80" cy="80" r="4.5" strokeWidth="1.2" />
+          <circle className={cx('cc-line')} cx="80" cy="32" r="14" strokeWidth="1.4" />
+          <circle className={cx('cc-node-b')} cx="80" cy="32" r="6" strokeWidth="1.4" />
+          <circle className={cx('cc-node-a')} cx="32" cy="32" r="4.5" strokeWidth="1.2" />
+          <circle className={cx('cc-node-a')} cx="56" cy="32" r="4.5" strokeWidth="1.2" />
+          <circle className={cx('cc-node-a')} cx="32" cy="56" r="4.5" strokeWidth="1.2" />
+          <circle className={cx('cc-node-a')} cx="56" cy="56" r="4.5" strokeWidth="1.2" />
+          <circle className={cx('cc-node-a')} cx="80" cy="56" r="4.5" strokeWidth="1.2" />
+          <circle className={cx('cc-node-a')} cx="32" cy="80" r="4.5" strokeWidth="1.2" />
+          <circle className={cx('cc-node-a')} cx="56" cy="80" r="4.5" strokeWidth="1.2" />
+          <circle className={cx('cc-node-a')} cx="80" cy="80" r="4.5" strokeWidth="1.2" />
         </>
       )
   }

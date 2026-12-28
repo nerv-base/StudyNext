@@ -39,12 +39,12 @@ test.beforeAll(async () => {
   )
   page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
   await page.evaluate(async () => {
     await window.studynext.demo.reset()
   })
   await page.reload()
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
 })
 
 test.afterAll(async () => {
@@ -53,24 +53,24 @@ test.afterAll(async () => {
 })
 
 test('课程空间与合并在首页的课表/日视图/月视图可用', async () => {
-  await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
-  await expect(page.locator('.course-rail-item')).toHaveCount(5)
-  await page.locator('.course-rail-item').first().click()
-  await expect(page.locator('.course-hero-title')).toBeVisible()
+  await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
+  await expect(page.locator('[data-testid="course-rail-item"]')).toHaveCount(5)
+  await page.locator('[data-testid="course-rail-item"]').first().click()
+  await expect(page.locator('[data-testid="course-hero-title"]')).toBeVisible()
 
-  await page.locator('.studio-pill-item', { hasText: '今天' }).click()
-  await expect(page.locator('.studio-full-week-table')).toBeVisible()
-  const views = page.locator('.today-timetable-head .segmented')
+  await page.locator('[data-testid="nav-item"]', { hasText: '今天' }).click()
+  await expect(page.locator('[data-testid="calendar-week-table"]')).toBeVisible()
+  const views = page.locator('[data-testid="calendar-view-tabs"]')
   await views.getByRole('button', { name: '日视图', exact: true }).click()
-  await expect(page.locator('.studio-day-wrap')).toBeVisible()
+  await expect(page.locator('[data-testid="calendar-day-wrap"]')).toBeVisible()
   await views.getByRole('button', { name: '月视图', exact: true }).click()
-  await expect(page.locator('.calendar-month-grid')).toBeVisible()
+  await expect(page.locator('[data-testid="calendar-month-grid"]')).toBeVisible()
   await page.screenshot({ path: test.info().outputPath('chaoxing-calendar.png') })
 })
 
 test('任务筛选计数、逾期统计与新建逾期任务保持一致', async () => {
-  await page.locator('.studio-pill-item', { hasText: '作业' }).click()
+  await page.locator('[data-testid="nav-item"]', { hasText: '作业' }).click()
   await expect(page.getByRole('heading', { name: '作业', exact: true })).toBeVisible()
 
   const allTab = page
@@ -107,7 +107,10 @@ test('任务筛选计数、逾期统计与新建逾期任务保持一致', async
 test('设置页使用官方登录与隔离会话', async () => {
   await page.locator('button[aria-label="设置"]').click()
   await expect(page.locator('.page-title')).toHaveText('偏好与数据')
-  await page.locator('.settings-nav').getByRole('button', { name: '账号与同步' }).click()
+  await page
+    .locator('[data-testid="settings-nav"]')
+    .getByRole('button', { name: '账号与同步' })
+    .click()
   const panel = page.getByRole('region', { name: '账号与同步' })
   await expect(panel.locator('.chaoxing-credentials, input[type="password"]')).toHaveCount(0)
   await expect(panel.getByText('学习通连接', { exact: true })).toBeVisible()

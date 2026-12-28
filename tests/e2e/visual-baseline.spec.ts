@@ -18,12 +18,12 @@ let page: Page
 let dataDir: string
 
 async function openPrimaryView(label: '今天' | '课程' | '作业'): Promise<void> {
-  await page.locator('.studio-pill-item', { hasText: label }).click()
+  await page.locator('[data-testid="nav-item"]', { hasText: label }).click()
 }
 
 async function openSettings(): Promise<void> {
   await page.locator(`button[aria-label='设置']`).click()
-  await expect(page.locator('.settings-page')).toBeVisible()
+  await expect(page.locator('[data-testid="ds-settings-page"]')).toBeVisible()
   await expect(page.getByRole('heading', { name: '偏好与数据' })).toBeVisible()
 }
 
@@ -39,8 +39,8 @@ async function openExamsTab(): Promise<void> {
 }
 
 async function openQuickStart(): Promise<void> {
-  await page.locator('.studio-account-btn').click()
-  await page.locator('.studio-popover-item', { hasText: '快速开始指南' }).click()
+  await page.locator('[data-testid="account-menu-btn"]').click()
+  await page.locator('[data-testid="popover-item"]', { hasText: '快速开始指南' }).click()
   const modal = page.getByRole('dialog', { name: '快速开始 · StudyNext' })
   await expect(modal).toBeVisible()
   const pauseButton = modal.getByRole('button', { name: '暂停动画演示' })
@@ -89,7 +89,7 @@ test.beforeAll(async () => {
   page = await app.firstWindow()
   await page.setViewportSize(VIEWPORT)
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' })
-  await page.waitForSelector('.studio-shell')
+  await page.waitForSelector('[data-testid="app-shell"]')
   await page.evaluate(async () => {
     await (
       window as unknown as { studynext: { demo: { reset: () => Promise<void> } } }
@@ -98,9 +98,9 @@ test.beforeAll(async () => {
   await page.reload()
   await page.setViewportSize(VIEWPORT)
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' })
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
-  await page.waitForSelector('.studio-shell')
-  await expect(page.locator('.studio-today')).toBeVisible()
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
+  await page.waitForSelector('[data-testid="app-shell"]')
+  await expect(page.locator('[data-testid="today-page"]')).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 })
 
@@ -110,12 +110,12 @@ test.afterAll(async () => {
 })
 
 test('亮色与深色主题关键视图保持视觉稳定', async () => {
-  await expect(page.locator('.studio-today')).toBeVisible()
-  await expect(page.locator('.studio-full-week-table')).toBeVisible()
+  await expect(page.locator('[data-testid="today-page"]')).toBeVisible()
+  await expect(page.locator('[data-testid="calendar-week-table"]')).toBeVisible()
   await capture('today-light')
 
   await openPrimaryView('课程')
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
   await capture('courses-light')
 
   await openPrimaryView('作业')
@@ -136,18 +136,18 @@ test('亮色与深色主题关键视图保持视觉稳定', async () => {
   await capture('quickstart-light')
   await closeQuickStart()
 
-  await expect(page.locator('.settings-page')).toBeVisible()
-  await page.locator('.theme-option.dark').click()
+  await expect(page.locator('[data-testid="ds-settings-page"]')).toBeVisible()
+  await page.locator('[data-testid="theme-option-dark"]').click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await capture('settings-dark')
 
   await openPrimaryView('今天')
-  await expect(page.locator('.studio-today')).toBeVisible()
-  await expect(page.locator('.studio-full-week-table')).toBeVisible()
+  await expect(page.locator('[data-testid="today-page"]')).toBeVisible()
+  await expect(page.locator('[data-testid="calendar-week-table"]')).toBeVisible()
   await capture('today-dark')
 
   await openPrimaryView('课程')
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
   await capture('courses-dark')
 
   await openPrimaryView('作业')

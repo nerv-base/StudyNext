@@ -28,10 +28,11 @@ import type { WorkspaceCapabilities } from '../../lib/workspace-capabilities'
 import unipusStyles from '../../components/Unipus.module.css'
 import connectorStyles from './SettingsConnectors.module.css'
 import layoutStyles from './SettingsLayout.module.css'
+import layoutTailStyles from './SettingsLayoutTail.module.css'
 import thirdPartyStyles from './SettingsThirdParty.module.css'
 
 const cx = createModuleCx(connectorStyles, thirdPartyStyles, unipusStyles)
-const layoutCx = createModuleCx(layoutStyles)
+const layoutCx = createModuleCx(layoutStyles, layoutTailStyles)
 
 type Id = ExternalConnectorId
 type Snapshot = ExternalConnectorSnapshot

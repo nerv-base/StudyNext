@@ -108,7 +108,7 @@ test.beforeAll(async () => {
   })
   page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
   dbPath = join(DATA_DIR, 'workspaces', 'local.sqlite')
   await waitForFile(dbPath)
 })
@@ -124,17 +124,19 @@ test.describe.serial('已截止逾期学习通作业归档与恢复', () => {
   test.beforeAll(async () => {
     taskId = await seedSingleOverduePlatformHomework()
     await page.reload()
-    await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+    await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
   })
 
   test('从任务详情归档逾期未交作业后立即移出「今天」和顶部待交计数，且不伪造完成状态', async () => {
     const tasksNav = page.getByRole('button', { name: /作业/ }).first()
-    await expect(tasksNav.locator('.studio-pill-badge')).toHaveText('1')
-    await expect(page.locator('.today-task-row', { hasText: '第一章作业' })).toBeVisible()
+    await expect(tasksNav.locator('[data-testid="nav-item-badge"]')).toHaveText('1')
+    await expect(
+      page.locator('[data-testid="today-task-row"]', { hasText: '第一章作业' })
+    ).toBeVisible()
 
     // 打开任务详情，应看到“已截止 · 移出待交”操作
-    await page.locator('.today-task-main', { hasText: '第一章作业' }).click()
-    const modal = page.locator('.modal')
+    await page.locator('[data-testid="today-task-main"]', { hasText: '第一章作业' }).click()
+    const modal = page.locator('[data-testid="modal-dialog"]')
     await expect(modal).toBeVisible()
     await expect(modal.getByRole('button', { name: '已截止 · 移出待交' })).toBeVisible()
 
@@ -146,8 +148,10 @@ test.describe.serial('已截止逾期学习通作业归档与恢复', () => {
 
     // 关闭弹窗：今天页面待交列表清空，顶部作业角标消失
     await modal.getByRole('button', { name: '关闭' }).click()
-    await expect(page.locator('.today-task-row', { hasText: '第一章作业' })).toHaveCount(0)
-    await expect(tasksNav.locator('.studio-pill-badge')).toHaveCount(0)
+    await expect(
+      page.locator('[data-testid="today-task-row"]', { hasText: '第一章作业' })
+    ).toHaveCount(0)
+    await expect(tasksNav.locator('[data-testid="nav-item-badge"]')).toHaveCount(0)
 
     // 核实 SQLite 诚实记录：未伪造 status='done'，保留 platform_status_kind='not_submitted'
     const row = readTaskRow(taskId)
@@ -160,11 +164,13 @@ test.describe.serial('已截止逾期学习通作业归档与恢复', () => {
 
   test('刷新后保持归档状态，并可在「作业 → 已截止归档」中恢复，也可在「今天」行内一键归档', async () => {
     await page.reload()
-    await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+    await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
 
     const tasksNav = page.getByRole('button', { name: /作业/ }).first()
-    await expect(tasksNav.locator('.studio-pill-badge')).toHaveCount(0)
-    await expect(page.locator('.today-task-row', { hasText: '第一章作业' })).toHaveCount(0)
+    await expect(tasksNav.locator('[data-testid="nav-item-badge"]')).toHaveCount(0)
+    await expect(
+      page.locator('[data-testid="today-task-row"]', { hasText: '第一章作业' })
+    ).toHaveCount(0)
 
     // 进入作业页，查看「已截止归档」标签并恢复到待交
     await tasksNav.click()
@@ -179,13 +185,15 @@ test.describe.serial('已截止逾期学习通作业归档与恢复', () => {
     await archivedRow.getByRole('button', { name: '恢复到待交' }).click()
 
     // 恢复后顶部作业角标回到 1，切回今天页可见行内一键“归档”按钮
-    await expect(tasksNav.locator('.studio-pill-badge')).toHaveText('1')
+    await expect(tasksNav.locator('[data-testid="nav-item-badge"]')).toHaveText('1')
     await page.getByRole('button', { name: '今天' }).first().click()
-    const todayRow = page.locator('.today-task-row', { hasText: '第一章作业' })
+    const todayRow = page.locator('[data-testid="today-task-row"]', { hasText: '第一章作业' })
     await expect(todayRow).toBeVisible()
     await todayRow.getByRole('button', { name: '已截止无法作答，移出待交并归档' }).click()
 
-    await expect(page.locator('.today-task-row', { hasText: '第一章作业' })).toHaveCount(0)
-    await expect(tasksNav.locator('.studio-pill-badge')).toHaveCount(0)
+    await expect(
+      page.locator('[data-testid="today-task-row"]', { hasText: '第一章作业' })
+    ).toHaveCount(0)
+    await expect(tasksNav.locator('[data-testid="nav-item-badge"]')).toHaveCount(0)
   })
 })

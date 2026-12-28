@@ -1,0 +1,390 @@
+/* 章节卡片、章节进度、小节与任务点列表。 */
+
+.progress-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    var(--teal),
+    color-mix(in srgb, var(--teal) 60%, var(--accent))
+  );
+  transition: width 400ms ease;
+}
+
+.study-point {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.study-point:hover {
+  background: var(--surface-hover);
+  border-color: var(--border);
+}
+
+.study-point:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.studio-chapter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chapter-card,
+.studio-chapter {
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--craft-border, var(--ds-border));
+  background: var(--craft-surface, var(--ds-surface));
+  box-shadow: var(--craft-card-shadow, none);
+  overflow: hidden;
+  transition:
+    border-color var(--craft-motion-fast, var(--ds-duration-fast)),
+    box-shadow var(--craft-motion-fast, var(--ds-duration-fast)),
+    background-color var(--craft-motion-fast, var(--ds-duration-fast));
+}
+
+.chapter-card:hover {
+  border-color: var(--craft-border-strong, var(--ds-border-strong));
+  box-shadow: var(--craft-card-shadow-hover, var(--craft-card-shadow, none));
+}
+
+.chapter-card.expanded {
+  border-color: color-mix(
+    in srgb,
+    var(--craft-course-tone, var(--ds-accent)) 26%,
+    var(--craft-border, var(--ds-border))
+  );
+  background:
+    radial-gradient(
+      ellipse 60% 160% at 0% 0%,
+      color-mix(in srgb, var(--craft-course-tone, var(--ds-accent)) 5%, transparent),
+      transparent 72%
+    ),
+    var(--craft-surface, var(--ds-surface));
+}
+
+.chapter-card.focused {
+  border-color: color-mix(
+    in srgb,
+    var(--craft-course-tone, var(--ds-accent)) 52%,
+    var(--craft-border, var(--ds-border))
+  );
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--craft-course-tone, var(--ds-accent)) 12%, transparent),
+    var(--craft-card-shadow, none);
+}
+
+.chapter-card .progress-fill {
+  transition: none;
+}
+
+.studio-chapter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+}
+
+.studio-chapter-toggle,
+.chapter-toggle {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  cursor: pointer;
+  gap: 9px;
+}
+
+.studio-chapter-chev {
+  color: var(--ds-text-faint);
+  display: inline-flex;
+  transform-origin: 50% 50%;
+  transition: transform 190ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.studio-chapter-chev.is-open {
+  transform: rotate(90deg);
+}
+
+.studio-chapter-idx {
+  font-family: var(--ds-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ds-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.studio-chapter-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ds-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.studio-chapter-pct {
+  min-width: 34px;
+  text-align: right;
+  font-family: var(--ds-font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--ds-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.studio-chapter-meta-chip {
+  font-size: 11px;
+  color: var(--ds-text-faint);
+  white-space: nowrap;
+}
+
+.studio-chapter-track {
+  width: 76px;
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(
+    in srgb,
+    var(--craft-course-tone, var(--ds-accent)) 14%,
+    var(--craft-pill-track, var(--ds-surface-muted))
+  );
+  overflow: hidden;
+}
+
+.studio-chapter-track .progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--craft-course-tone, var(--ds-accent));
+  transition: none;
+}
+
+.studio-section-open {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--ds-border);
+  background: var(--ds-surface);
+  color: var(--ds-text-secondary);
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.studio-section-open:hover {
+  border-color: var(--ds-accent-border);
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent);
+}
+
+.studio-chapter-body,
+.chapter-body {
+  padding: 4px 12px 10px 34px;
+  border-top: 1px solid var(--ds-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  animation: cs-chapter-body-in 190ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes cs-chapter-body-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.studio-section-row {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--ds-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.studio-section-row:last-child {
+  border-bottom: 0;
+}
+
+.studio-section-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.studio-sec-icon {
+  color: var(--ds-text-faint);
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.studio-sec-icon.done {
+  color: var(--ds-success);
+}
+
+.studio-sec-icon.locked {
+  color: var(--ds-text-faint);
+}
+
+.studio-sec-num {
+  font-family: var(--ds-font-mono);
+  font-size: 11px;
+  color: var(--ds-text-faint);
+}
+
+.studio-sec-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--ds-text);
+}
+
+.studio-sec-pending {
+  font-size: 11px;
+  color: var(--ds-warning);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.studio-sec-resources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-left: 22px;
+}
+
+.studio-resource-chip {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--ds-border);
+  background: var(--ds-surface-muted);
+  color: var(--ds-text-secondary);
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: all var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.studio-resource-chip:hover {
+  border-color: var(--ds-accent-border);
+  color: var(--ds-accent);
+}
+
+.studio-point-row {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  margin: 0 -8px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.studio-point-row:hover {
+  background: var(--ds-surface-muted);
+}
+
+.studio-point-row.done .studio-sec-title {
+  color: var(--ds-text-faint);
+  text-decoration: line-through;
+}
+
+.studio-point-row.done .studio-sec-icon {
+  color: color-mix(in oklab, var(--craft-course-tone, var(--ds-accent)) 62%, var(--ds-text));
+}
+
+.studio-point-row::after {
+  content: '';
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--craft-course-tone, var(--ds-accent)) 26%, transparent);
+  opacity: 0;
+  transform: scale(1);
+  pointer-events: none;
+}
+
+.studio-point-row:active::after {
+  animation: cs-point-ripple 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes cs-point-ripple {
+  from {
+    opacity: 0;
+    transform: scale(1);
+  }
+
+  40% {
+    opacity: 0.55;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(6);
+  }
+}
+
+.studio-point-meta {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--ds-text-faint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter-card,
+  .studio-chapter-chev,
+  .studio-chapter-track .progress-fill,
+  .progress-fill {
+    transition: none;
+  }
+
+  .studio-chapter-body,
+  .chapter-body,
+  .studio-point-row:active::after {
+    animation: none;
+  }
+}

@@ -28,7 +28,7 @@ async function launch(): Promise<void> {
   })
   page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
 }
 
 async function openTasks(): Promise<void> {
@@ -71,7 +71,7 @@ test.describe('公共 Modal 焦点治理', () => {
     await expect(create).toBeFocused()
 
     await page
-      .locator('.nav-item')
+      .locator('[data-testid="nav-item"]')
       .first()
       .evaluate((element) => (element as HTMLElement).focus())
     expect(await dialog.evaluate((element) => element.contains(document.activeElement))).toBe(true)

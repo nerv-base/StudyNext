@@ -23,11 +23,15 @@ import {
   isTaskClosedOrArchived
 } from '@shared/task-state'
 import { useMinuteClock } from '../../hooks/useMinuteClock'
+import { createModuleCx } from '../../lib/css-modules'
 import { ddlBurnDown } from '../../lib/format'
+import workStyles from './CourseWorkTabs.module.css'
 import { Badge, Button, DdlBurnLine, EmptyState, TaskCheckMark } from '../../ui/primitives'
 import { platformStatusTone } from '../../ui/status'
 import { SourcePill } from '../../components/SourceBadges'
 import type { CourseTasksTabProps } from './types'
+
+const cx = createModuleCx(workStyles)
 
 export function CourseTasksTab({
   course,
@@ -65,12 +69,12 @@ export function CourseTasksTab({
   }, [taskFilter, tasks])
 
   return (
-    <div className="course-tasks-pane">
-      <div className="course-pane-bar">
-        <div className="course-filter-pills" role="group" aria-label="筛选本课作业">
+    <div className={cx('course-tasks-pane')}>
+      <div className={cx('course-pane-bar')}>
+        <div className={cx('course-filter-pills')} role="group" aria-label="筛选本课作业">
           <button
             type="button"
-            className={taskFilter === 'all' ? 'rail-pill active' : 'rail-pill'}
+            className={cx('rail-pill', taskFilter === 'all' && 'active')}
             aria-pressed={taskFilter === 'all'}
             onClick={() => onTaskFilterChange('all')}
           >
@@ -78,7 +82,7 @@ export function CourseTasksTab({
           </button>
           <button
             type="button"
-            className={taskFilter === 'open' ? 'rail-pill active' : 'rail-pill'}
+            className={cx('rail-pill', taskFilter === 'open' && 'active')}
             aria-pressed={taskFilter === 'open'}
             onClick={() => onTaskFilterChange('open')}
           >
@@ -86,7 +90,7 @@ export function CourseTasksTab({
           </button>
           <button
             type="button"
-            className={taskFilter === 'done' ? 'rail-pill active' : 'rail-pill'}
+            className={cx('rail-pill', taskFilter === 'done' && 'active')}
             aria-pressed={taskFilter === 'done'}
             onClick={() => onTaskFilterChange('done')}
           >
@@ -95,7 +99,7 @@ export function CourseTasksTab({
           {archivedCourseTaskCount > 0 || taskFilter === 'archived' ? (
             <button
               type="button"
-              className={taskFilter === 'archived' ? 'rail-pill active' : 'rail-pill'}
+              className={cx('rail-pill', taskFilter === 'archived' && 'active')}
               aria-pressed={taskFilter === 'archived'}
               onClick={() => onTaskFilterChange('archived')}
             >
@@ -152,7 +156,7 @@ export function CourseTasksTab({
           }
         />
       ) : (
-        <div className="studio-flat-list">
+        <div className={cx('studio-flat-list')}>
           {visibleCourseTasks.map((task) => {
             const statusView = getTaskStatusView(task, now)
             const scoreView = getTaskScoreView(task)
@@ -174,12 +178,12 @@ export function CourseTasksTab({
             return (
               <div
                 key={task.id}
-                className={closedOrArchived ? 'studio-work-row is-archived' : 'studio-work-row'}
+                className={cx('studio-work-row', closedOrArchived && 'is-archived')}
               >
                 {statusView.canToggleLocal ? (
                   <button
                     type="button"
-                    className={task.status === 'done' ? 'task-check checked' : 'task-check'}
+                    className={cx('task-check', task.status === 'done' && 'checked')}
                     aria-label={task.status === 'done' ? '标记为待完成' : '标记为完成'}
                     aria-pressed={task.status === 'done'}
                     onClick={() => onToggleTask(task)}
@@ -188,50 +192,60 @@ export function CourseTasksTab({
                     <TaskCheckMark />
                   </button>
                 ) : platformCompleted ? (
-                  <span className="task-check is-static checked" title="学习通状态：已完成">
+                  <span
+                    className={cx('task-check', 'is-static', 'checked')}
+                    title="学习通状态：已完成"
+                  >
                     <CheckCircle2 />
                   </span>
                 ) : platformPending ? (
-                  <span className="task-check is-static is-pending" title="已提交，等待审核">
+                  <span
+                    className={cx('task-check', 'is-static', 'is-pending')}
+                    title="已提交，等待审核"
+                  >
                     <Clock3 />
                   </span>
                 ) : closedOrArchived ? (
                   <span
-                    className="task-check is-static is-archived"
+                    className={cx('task-check', 'is-static', 'is-archived')}
                     title={task.submissionClosed ? '学习通已关闭作答' : '已归档移出待交'}
                   >
                     <Archive size={13} />
                   </span>
                 ) : (
-                  <span className="task-check is-static" title="学习通任务状态由平台同步">
+                  <span className={cx('task-check', 'is-static')} title="学习通任务状态由平台同步">
                     <Circle />
                   </span>
                 )}
-                <button type="button" className="studio-work-main" onClick={() => onOpenTask(task)}>
-                  <span className="studio-work-title">
+                <button
+                  type="button"
+                  className={cx('studio-work-main')}
+                  onClick={() => onOpenTask(task)}
+                >
+                  <span className={cx('studio-work-title')}>
                     {task.title}
                     <SourcePill source={task.source} />
                   </span>
-                  <span className="studio-work-sub">
+                  <span className={cx('studio-work-sub')}>
                     {TASK_KIND_LABEL[task.kind]}
                     {task.attachments.length > 0 ? ` · ${task.attachments.length} 个附件` : ''}
                     {task.teacherFeedback ? ` · 批语：${task.teacherFeedback}` : ''}
                   </span>
                 </button>
-                <div className="studio-work-tail">
+                <div className={cx('studio-work-tail')}>
                   {scoreView.state === 'graded' ? (
-                    <span className="studio-score-pill">{scoreView.text}</span>
+                    <span className={cx('studio-score-pill')}>{scoreView.text}</span>
                   ) : null}
                   {statusView.platformLabel ? (
                     <Badge
                       tone={platformStatusTone(statusView.platformClass ?? 'unknown')}
-                      className={`platform-tag ${statusView.platformClass ?? 'unknown'}`}
+                      className={cx('platform-tag', statusView.platformClass ?? 'unknown')}
                     >
                       {statusView.platformLabel}
                     </Badge>
                   ) : null}
                   {closedOrArchived && statusView.closedLabel ? (
-                    <Badge tone="neutral" className="b2-archived-badge">
+                    <Badge tone="neutral" className={cx('b2-archived-badge')}>
                       {statusView.closedLabel}
                     </Badge>
                   ) : null}
@@ -239,7 +253,7 @@ export function CourseTasksTab({
                     onOpenSubmissionWorkbench ? (
                       <button
                         type="button"
-                        className={`draft-stage-pill${draftSummary.lastStagedAt ? ' is-staged' : ''}`}
+                        className={cx('draft-stage-pill', draftSummary.lastStagedAt && 'is-staged')}
                         onClick={(event) => {
                           event.stopPropagation()
                           onOpenSubmissionWorkbench(task)
@@ -255,7 +269,7 @@ export function CourseTasksTab({
                       </button>
                     ) : (
                       <span
-                        className={`draft-stage-pill${draftSummary.lastStagedAt ? ' is-staged' : ''}`}
+                        className={cx('draft-stage-pill', draftSummary.lastStagedAt && 'is-staged')}
                       >
                         <NotebookPen size={11} aria-hidden="true" />
                         <span>{formatDraftSummaryLabel(draftSummary)}</span>
@@ -263,7 +277,7 @@ export function CourseTasksTab({
                     )
                   ) : null}
                   {actionable ? (
-                    <span className={`studio-due-pill ${bucket}`}>
+                    <span className={cx('studio-due-pill', bucket)}>
                       <DdlBurnLine burn={ddlBurnDown(task, now)} />
                       {formatRemainingCompact(task.dueAt, now)}
                     </span>
@@ -271,7 +285,7 @@ export function CourseTasksTab({
                   {!readOnly && onArchiveTask && closedOrArchived ? (
                     <button
                       type="button"
-                      className="studio-action-pill"
+                      className={cx('studio-action-pill')}
                       onClick={() => onArchiveTask(task, false)}
                       title="恢复到待交清单"
                     >
@@ -280,7 +294,7 @@ export function CourseTasksTab({
                   ) : !readOnly && onArchiveTask && canArchive ? (
                     <button
                       type="button"
-                      className="studio-action-pill"
+                      className={cx('studio-action-pill')}
                       onClick={() => onArchiveTask(task, true)}
                       title="已截止无法作答？归档移出待交"
                     >
@@ -290,13 +304,12 @@ export function CourseTasksTab({
                   {showPortalAction ? (
                     <button
                       type="button"
-                      className={
+                      className={cx(
+                        'studio-action-pill',
                         portalAction.kind === 'answer'
-                          ? 'studio-action-pill primary'
-                          : portalAction.disabled
-                            ? 'studio-action-pill is-disabled'
-                            : 'studio-action-pill'
-                      }
+                          ? 'primary'
+                          : portalAction.disabled && 'is-disabled'
+                      )}
                       onClick={() => onOpenTaskInPortal(task)}
                       disabled={portalAction.disabled}
                       aria-disabled={portalAction.disabled}

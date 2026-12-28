@@ -1,6 +1,8 @@
 import type { JSX } from 'react'
 import { Keyboard } from 'lucide-react'
+import { createModuleCx } from '../lib/css-modules'
 import { Modal } from './Modal'
+import styles from './ShortcutsModal.module.css'
 
 interface ShortcutEntry {
   keys: readonly string[]
@@ -48,27 +50,29 @@ interface ShortcutsModalProps {
   onClose: () => void
 }
 
+const cx = createModuleCx(styles)
+
 export function ShortcutsModal({ onClose }: ShortcutsModalProps): JSX.Element {
   return (
     <Modal title="快捷键速查" onClose={onClose} wide>
-      <div className="shortcuts-modal-body">
-        <p className="shortcuts-modal-intro">
+      <div className={cx('shortcuts-modal-body')}>
+        <p className={cx('shortcuts-modal-intro')}>
           <Keyboard size={14} aria-hidden="true" />
           <span>在非输入状态下可直接按键触发，macOS 可用 ⌘ 替代 Ctrl。</span>
         </p>
-        <div className="shortcuts-grid">
+        <div className={cx('shortcuts-grid')}>
           {SHORTCUT_GROUPS.map((group) => (
-            <section key={group.title} className="shortcuts-group">
-              <h3 className="shortcuts-group-title">{group.title}</h3>
-              <ul className="shortcuts-list">
+            <section key={group.title} className={cx('shortcuts-group')}>
+              <h3 className={cx('shortcuts-group-title')}>{group.title}</h3>
+              <ul className={cx('shortcuts-list')}>
                 {group.items.map((item) => (
-                  <li key={item.label} className="shortcuts-row">
-                    <span className="shortcuts-label">{item.label}</span>
-                    <span className="shortcuts-keys">
+                  <li key={item.label} className={cx('shortcuts-row')}>
+                    <span className={cx('shortcuts-label')}>{item.label}</span>
+                    <span className={cx('shortcuts-keys')}>
                       {item.keys.map((key, index) => (
-                        <span key={`${key}-${index}`} className="shortcuts-key-wrap">
-                          {index > 0 ? <span className="shortcuts-plus">+</span> : null}
-                          <kbd className="shortcuts-kbd">{key}</kbd>
+                        <span key={`${key}-${index}`} className={cx('shortcuts-key-wrap')}>
+                          {index > 0 ? <span className={cx('shortcuts-plus')}>+</span> : null}
+                          <kbd className={cx('shortcuts-kbd')}>{key}</kbd>
                         </span>
                       ))}
                     </span>

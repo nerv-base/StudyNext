@@ -14,6 +14,8 @@ import type { UseTaskMutationsResult } from '../hooks/useTaskMutations'
 import type { UseUnipusResult } from '../hooks/useUnipus'
 import type { OverlayState } from '../stores/overlay-store'
 import type { ResolvedTheme } from '../stores/workspace-store'
+import { createModuleCx } from '../lib/css-modules'
+import appShellStyles from './AppShell.module.css'
 import { AppMainView, type AppSync } from './AppMainView'
 import { AppModals, type AppPanels } from './AppModals'
 import { AppTopbar } from './AppTopbar'
@@ -25,6 +27,8 @@ import {
   toggleDownloadManager,
   type AppDerivedModel
 } from './app-view-model'
+
+const cx = createModuleCx(appShellStyles)
 
 export interface AppShellProps {
   api: StudyNextApi
@@ -105,7 +109,11 @@ export function AppShell({
   }
 
   return (
-    <div className="app-shell c3-shell studio-shell" data-route={nav.route}>
+    <div
+      className={`c3-shell ${cx('app-shell', 'c3-shell', 'studio-shell')}`}
+      data-route={nav.route}
+      data-testid="app-shell"
+    >
       <AppTopbar
         data={viewData}
         api={api}
@@ -134,7 +142,12 @@ export function AppShell({
         setDismissedUpdateVersion={overlay.setDismissedUpdateVersion}
       />
 
-      <main className="main-scroll studio-main" ref={nav.mainScrollRef} aria-label={nav.routeTitle}>
+      <main
+        className={cx('main-scroll', 'studio-main')}
+        ref={nav.mainScrollRef}
+        data-testid="main-scroll"
+        aria-label={nav.routeTitle}
+      >
         <AppMainView
           key={viewData.appInfo.workspace.id}
           data={viewData}

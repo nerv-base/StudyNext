@@ -41,19 +41,22 @@ function launchApp(dataDir: string): ReturnType<typeof electron.launch> {
 }
 
 async function waitForApp(page: Page): Promise<void> {
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
 }
 
 async function openConnectorSettings(page: Page) {
-  await page.locator('.studio-topbar').getByRole('button', { name: '设置', exact: true }).click()
+  await page
+    .locator('[data-testid="studio-topbar"]')
+    .getByRole('button', { name: '设置', exact: true })
+    .click()
   const section = page.locator('#settings-unipus')
   await expect(section).toBeVisible()
   return section
 }
 
 async function openTasks(page: Page): Promise<void> {
-  await page.locator('.studio-topbar').getByText('作业', { exact: true }).click()
-  await expect(page.locator('.task-page-list')).toBeVisible()
+  await page.locator('[data-testid="studio-topbar"]').getByText('作业', { exact: true }).click()
+  await expect(page.locator('[data-testid="task-page-list"]')).toBeVisible()
 }
 
 async function expectNoRendererErrors(page: Page): Promise<void> {

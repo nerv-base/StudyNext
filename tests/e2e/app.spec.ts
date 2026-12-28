@@ -30,7 +30,7 @@ async function launch(): Promise<void> {
   })
   page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
 }
 
 async function openTasks(): Promise<void> {
@@ -51,8 +51,8 @@ test.afterAll(async () => {
 })
 
 test('无账号冷启动引导、任务 CRUD、重启持久化与渲染进程隔离', async () => {
-  await expect(page.locator('.titlebar-brand')).toContainText('StudyNext')
-  await expect(page.locator('.studio-today')).toBeVisible()
+  await expect(page.locator('[data-testid="titlebar-brand"]')).toContainText('StudyNext')
+  await expect(page.locator('[data-testid="today-page"]')).toBeVisible()
   const onboardingCard = page.locator('[data-testid="today-onboarding-card"]')
   await expect(onboardingCard).toBeVisible()
   await expect(onboardingCard).toContainText('需要登录学习通')
@@ -140,9 +140,14 @@ test('无账号冷启动引导、任务 CRUD、重启持久化与渲染进程隔
 
   await persistedRow.getByRole('button', { name: '标记为完成' }).click()
   await expect(persistedRow.getByRole('button', { name: '标记为待完成' })).toBeVisible()
-  await expect(page.locator('.toast.success').filter({ hasText: EDITED_TITLE })).toBeVisible()
+  await expect(
+    page.locator('[data-testid="toast"][data-tone="success"]').filter({ hasText: EDITED_TITLE })
+  ).toBeVisible()
   await persistedRow.getByRole('button', { name: '删除任务' }).click()
-  await page.locator('.modal').getByRole('button', { name: '删除任务', exact: true }).click()
+  await page
+    .locator('[data-testid="modal-dialog"]')
+    .getByRole('button', { name: '删除任务', exact: true })
+    .click()
   await expect(page.getByText('任务已删除')).toBeVisible()
   await expect(page.locator('[data-testid="task-row"]')).toHaveCount(initialTaskCount)
 
@@ -190,7 +195,7 @@ test('版本检查通过应用 IPC 更新顶栏和设置，并保存自动检查
     ).toBe(false)
 
     await settings.getByRole('button', { name: '检查新版本' }).click()
-    const banner = page.locator('.app-update-banner')
+    const banner = page.locator('[data-testid="app-update-banner"]')
     await expect(banner).toContainText('发现新版本 v9.0.0')
     await expect(banner.getByRole('button', { name: '前往下载页' })).toBeVisible()
     await expect(settings).toContainText('更新测试说明')

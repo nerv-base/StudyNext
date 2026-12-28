@@ -258,13 +258,13 @@ function seedFixtureData(): void {
 }
 
 async function openPalette(): Promise<void> {
-  if ((await page.locator('.command-palette').count()) > 0) {
+  if ((await page.locator('[data-testid="command-palette"]').count()) > 0) {
     await page.keyboard.press('Escape')
-    await expect(page.locator('.command-palette')).toHaveCount(0)
+    await expect(page.locator('[data-testid="command-palette"]')).toHaveCount(0)
   }
   await page.keyboard.press('Control+K')
-  await expect(page.locator('.command-palette')).toBeVisible()
-  await expect(page.locator('.command-input-row input')).toBeFocused()
+  await expect(page.locator('[data-testid="command-palette"]')).toBeVisible()
+  await expect(page.locator('[data-testid="command-input"]')).toBeFocused()
 }
 
 test.beforeAll(async () => {
@@ -281,23 +281,23 @@ test.beforeAll(async () => {
     env
   })
   page = await app.firstWindow()
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
   dbPath = join(DATA_DIR, 'workspaces', 'local.sqlite')
   await waitForFile(dbPath)
   seedFixtureData()
   await page.reload()
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
 })
 
 test.afterEach(async () => {
-  if ((await page.locator('.modal-close').count()) > 0) {
+  if ((await page.locator('[data-testid="modal-close"]').count()) > 0) {
     await page
-      .locator('.modal-close')
+      .locator('[data-testid="modal-close"]')
       .first()
       .click()
       .catch(() => undefined)
   }
-  if ((await page.locator('.command-palette').count()) > 0) {
+  if ((await page.locator('[data-testid="command-palette"]').count()) > 0) {
     await page.keyboard.press('Escape').catch(() => undefined)
   }
 })
@@ -309,61 +309,63 @@ test.afterAll(async () => {
 
 test('N-004-R #1：「查看全部」与分页加载可完整访问 130 条结果直至末条记录', async () => {
   await openPalette()
-  const input = page.locator('.command-input-row input')
+  const input = page.locator('[data-testid="command-input"]')
   await input.fill('算法讲义')
 
-  const expandBtn = page.locator('.command-item[data-kind="expand_scope"]')
+  const expandBtn = page.locator('[data-testid="command-item"][data-kind="expand_scope"]')
   await expect(expandBtn).toContainText('查看全部 130 条资料')
   await expandBtn.click()
 
   // Switched to '资料' scope with first 60 items + load_more row
-  await expect(page.locator('.command-item[data-kind="material"]')).toHaveCount(60)
-  const loadMore = page.locator('.command-item[data-kind="load_more"]')
+  await expect(page.locator('[data-testid="command-item"][data-kind="material"]')).toHaveCount(60)
+  const loadMore = page.locator('[data-testid="command-item"][data-kind="load_more"]')
   await expect(loadMore).toContainText('60 / 130')
 
   // Load next batch via keyboard (End + Enter)
   await page.keyboard.press('End')
   await page.keyboard.press('Enter')
-  await expect(page.locator('.command-item[data-kind="material"]')).toHaveCount(120)
+  await expect(page.locator('[data-testid="command-item"][data-kind="material"]')).toHaveCount(120)
   await expect(loadMore).toContainText('120 / 130')
 
   // Load final batch to reach item #130
   await page.keyboard.press('End')
   await page.keyboard.press('Enter')
-  await expect(page.locator('.command-item[data-kind="material"]')).toHaveCount(130)
-  await expect(page.locator('.command-item[data-kind="load_more"]')).toHaveCount(0)
+  await expect(page.locator('[data-testid="command-item"][data-kind="material"]')).toHaveCount(130)
+  await expect(page.locator('[data-testid="command-item"][data-kind="load_more"]')).toHaveCount(0)
   await expect(
-    page.locator('.command-item[data-kind="material"]').filter({ hasText: '算法讲义-130.pdf' })
+    page
+      .locator('[data-testid="command-item"][data-kind="material"]')
+      .filter({ hasText: '算法讲义-130.pdf' })
   ).toHaveCount(1)
 })
 
 test('N-004-R #2：仅仍需作答的任务显示「已逾期」，已提交/待审核/已批阅不被覆盖', async () => {
   await openPalette()
-  await page.locator('.command-input-row input').fill('状态核验')
+  await page.locator('[data-testid="command-input"]').fill('状态核验')
 
-  const unsub = page.locator('.command-item').filter({ hasText: '状态核验-未交' })
-  const sub = page.locator('.command-item').filter({ hasText: '状态核验-已交' })
-  const pending = page.locator('.command-item').filter({ hasText: '状态核验-待审' })
-  const reviewed = page.locator('.command-item').filter({ hasText: '状态核验-已批' })
+  const unsub = page.locator('[data-testid="command-item"]').filter({ hasText: '状态核验-未交' })
+  const sub = page.locator('[data-testid="command-item"]').filter({ hasText: '状态核验-已交' })
+  const pending = page.locator('[data-testid="command-item"]').filter({ hasText: '状态核验-待审' })
+  const reviewed = page.locator('[data-testid="command-item"]').filter({ hasText: '状态核验-已批' })
 
-  await expect(unsub.locator('.command-badge')).toHaveText('已逾期')
-  await expect(sub.locator('.command-badge')).toHaveText('已提交')
-  await expect(pending.locator('.command-badge')).toHaveText('待审核')
-  await expect(reviewed.locator('.command-badge')).toHaveText('已批阅 · 95 / 100')
+  await expect(unsub.locator('[data-testid="command-badge"]')).toHaveText('已逾期')
+  await expect(sub.locator('[data-testid="command-badge"]')).toHaveText('已提交')
+  await expect(pending.locator('[data-testid="command-badge"]')).toHaveText('待审核')
+  await expect(reviewed.locator('[data-testid="command-badge"]')).toHaveText('已批阅 · 95 / 100')
 })
 
 test('N-004-R #3：同名教学班与同课同截止同名作业在界面中清晰消歧', async () => {
   await openPalette()
-  const input = page.locator('.command-input-row input')
+  const input = page.locator('[data-testid="command-input"]')
   await input.fill('数值分析')
 
-  const courses = page.locator('.command-item[data-kind="course"]')
+  const courses = page.locator('[data-testid="command-item"][data-kind="course"]')
   await expect(courses).toHaveCount(2)
   await expect(courses.nth(0)).toContainText('教学班 公共1班 · 班级 3001')
   await expect(courses.nth(1)).toContainText('教学班 公共1班 · 班级 3002')
 
   await input.fill('课堂小测')
-  const tasks = page.locator('.command-item[data-kind="task"]')
+  const tasks = page.locator('[data-testid="command-item"][data-kind="task"]')
   await expect(tasks).toHaveCount(2)
   const sub0 = await tasks.nth(0).locator('small').innerText()
   const sub1 = await tasks.nth(1).locator('small').innerText()
@@ -375,26 +377,28 @@ test('N-004-R #3：同名教学班与同课同截止同名作业在界面中清�
 
 test('N-004-R #4：多词归一化精确匹配严格优于前缀匹配，Enter 直接打开真正最佳匹配项', async () => {
   await openPalette()
-  await page.locator('.command-input-row input').fill('高等 数学')
+  await page.locator('[data-testid="command-input"]').fill('高等 数学')
 
-  const firstItem = page.locator('.command-item').first()
+  const firstItem = page.locator('[data-testid="command-item"]').first()
   await expect(firstItem).toHaveAttribute('data-kind', 'task')
   await expect(firstItem).toContainText('高等 数学')
 
   // Press Enter directly -> opens TaskDetail modal for the exact-match task
   await page.keyboard.press('Enter')
-  await expect(page.locator('.command-palette')).toHaveCount(0)
-  await expect(page.locator('.modal')).toBeVisible()
-  await expect(page.locator('.modal')).toContainText('高等 数学')
+  await expect(page.locator('[data-testid="command-palette"]')).toHaveCount(0)
+  await expect(page.locator('[data-testid="modal-dialog"]')).toBeVisible()
+  await expect(page.locator('[data-testid="modal-dialog"]')).toContainText('高等 数学')
 })
 
 test('N-004-R #5：空态支持键盘聚焦与激活操作按钮，同时保留分类切换与 Escape 关闭', async () => {
   await openPalette()
-  const input = page.locator('.command-input-row input')
+  const input = page.locator('[data-testid="command-input"]')
 
   // Case A: zero hits anywhere -> ArrowDown / Tab focuses "清空搜索", Enter clears query and refocuses input
   await input.fill('完全不存在的关键词zzzz')
-  const clearBtn = page.locator('.command-empty-actions button', { hasText: '清空搜索' })
+  const clearBtn = page.locator('[data-testid="command-empty-actions"] button', {
+    hasText: '清空搜索'
+  })
   await expect(clearBtn).toBeVisible()
 
   await page.keyboard.press('Tab')
@@ -405,18 +409,24 @@ test('N-004-R #5：空态支持键盘聚焦与激活操作按钮，同时保留�
 
   // Case B: empty in specific scope ('考试') with hits in '资料' -> Tab still cycles scopes;
   // ArrowDown focuses '在「全部」中查看' and Enter activates it
-  await page.locator('.command-scope-pill', { hasText: '考试' }).click()
+  await page.locator('[data-testid="command-scope-pill"]', { hasText: '考试' }).click()
   await input.fill('算法讲义')
-  const viewAllBtn = page.locator('.command-empty-actions button', { hasText: '在「全部」中查看' })
-  const clearScopeBtn = page.locator('.command-empty-actions button', { hasText: '清空搜索' })
+  const viewAllBtn = page.locator('[data-testid="command-empty-actions"] button', {
+    hasText: '在「全部」中查看'
+  })
+  const clearScopeBtn = page.locator('[data-testid="command-empty-actions"] button', {
+    hasText: '清空搜索'
+  })
   await expect(viewAllBtn).toBeVisible()
 
   // Tab from input cycles scope (existing behavior preserved)
   await page.keyboard.press('Tab')
-  await expect(page.locator('.command-scope-pill.active')).not.toContainText('考试')
+  await expect(
+    page.locator('[data-testid="command-scope-pill"][data-active="true"]')
+  ).not.toContainText('考试')
 
   // Switch back to '考试' and test ArrowDown / ArrowRight / ArrowUp / Enter on empty-state buttons
-  await page.locator('.command-scope-pill', { hasText: '考试' }).click()
+  await page.locator('[data-testid="command-scope-pill"]', { hasText: '考试' }).click()
   await expect(viewAllBtn).toBeVisible()
   await page.keyboard.press('ArrowDown')
   await expect(viewAllBtn).toBeFocused()
@@ -431,25 +441,29 @@ test('N-004-R #5：空态支持键盘聚焦与激活操作按钮，同时保留�
   await page.keyboard.press('ArrowDown')
   await expect(viewAllBtn).toBeFocused()
   await page.keyboard.press('Enter')
-  await expect(page.locator('.command-scope-pill.active')).toContainText('全部')
-  await expect(page.locator('.command-item[data-kind="material"]').first()).toBeVisible()
+  await expect(
+    page.locator('[data-testid="command-scope-pill"][data-active="true"]')
+  ).toContainText('全部')
+  await expect(
+    page.locator('[data-testid="command-item"][data-kind="material"]').first()
+  ).toBeVisible()
 
   // Case C: Escape closes palette even while an empty-state button is focused
   await input.fill('完全不存在的关键词zzzz')
   await page.keyboard.press('ArrowDown')
   await expect(clearBtn).toBeFocused()
   await page.keyboard.press('Escape')
-  await expect(page.locator('.command-palette')).toHaveCount(0)
+  await expect(page.locator('[data-testid="command-palette"]')).toHaveCount(0)
 })
 
 test('N-005-R #6：长教学班名称不会遮住徽标开头的短班级编号', async () => {
   await openPalette()
-  await page.locator('.command-input-row input').fill('数据结构（荣誉班）')
+  await page.locator('[data-testid="command-input"]').fill('数据结构（荣誉班）')
 
-  const courses = page.locator('.command-item[data-kind="course"]')
+  const courses = page.locator('[data-testid="command-item"][data-kind="course"]')
   await expect(courses).toHaveCount(2)
   const item = courses.filter({ hasText: '班级 7001' }).first()
-  const badge = item.locator('.command-badge')
+  const badge = item.locator('[data-testid="command-badge"]')
   await expect(badge).toContainText('班级 7001')
   await expect(badge).toBeVisible()
   await expect(courses.filter({ hasText: '班级 7002' })).toHaveCount(1)

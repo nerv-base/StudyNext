@@ -50,7 +50,7 @@ test('未接入 U校园 时主界面无任何 U校园 痕迹，接入入口在�
   try {
     app = await launchUnipusApp(dataDir)
     const page = await app.firstWindow()
-    const topbar = page.locator('.studio-topbar')
+    const topbar = page.locator('[data-testid="studio-topbar"]')
     const chaoxingOnboarding = page
       .locator('[data-testid="today-onboarding-card"]')
       .getByRole('button', { name: '登录学习通', exact: true })
@@ -298,15 +298,18 @@ test('U校园 5.0 repairs saved legacy routes and opens observed iPublish sectio
         officialContents: 1
       })
 
-    await page.locator('.studio-topbar').getByRole('button', { name: '课程', exact: true }).click()
+    await page
+      .locator('[data-testid="studio-topbar"]')
+      .getByRole('button', { name: '课程', exact: true })
+      .click()
     await page
       .getByLabel('课程列表')
       .getByRole('button', { name: new RegExp(courseName) })
       .click()
-    const unit = page.locator('.studio-chapter').filter({ hasText: unitTitle })
+    const unit = page.locator('[data-testid="chapter-card"]').filter({ hasText: unitTitle })
     const toggle = unit.getByRole('button', { name: new RegExp(unitTitle) })
     const hint = unit.getByRole('button', { name: '打开 U校园 课程页并同步目录', exact: true })
-    const sectionRows = unit.locator('.studio-section-row')
+    const sectionRows = unit.locator('[class*="studio-section-row"]')
     // The workspace opens the first unit by default; exercise a real row expansion.
     await page.getByRole('button', { name: '全部折叠', exact: true }).click()
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
@@ -317,7 +320,7 @@ test('U校园 5.0 repairs saved legacy routes and opens observed iPublish sectio
     await expect(sectionRows).toHaveCount(0)
     await expect(hint).toBeVisible()
 
-    const portal = page.locator('.studio-portal')
+    const portal = page.locator('[data-testid="portal-root"]')
     await page.getByRole('button', { name: '继续学习', exact: true }).click()
     await expect(portal).toBeVisible()
     await expectEmbedded(resourcePage, 'Resource fixture')
@@ -325,7 +328,7 @@ test('U校园 5.0 repairs saved legacy routes and opens observed iPublish sectio
     // wait for the real observer's renderer update before leaving the resource page.
     await finishFixtureBootstrap.evaluate((resolve) => resolve())
     await finishFixtureBootstrap.dispose()
-    await expect(sectionRows.locator('.studio-sec-title')).toHaveText(
+    await expect(sectionRows.locator('[class*="studio-sec-title"]')).toHaveText(
       sections.map(({ title }) => title)
     )
     const { id: viewId } = await embeddedState()
@@ -367,7 +370,7 @@ test('U校园 5.0 repairs saved legacy routes and opens observed iPublish sectio
     await expect(portal).toBeHidden()
     await expect(hint).toHaveCount(0)
     await expect(
-      unit.locator('.studio-chapter-meta-chip').getByText('2/3', { exact: true })
+      unit.locator('[data-testid="chapter-meta-chip"]').getByText('2/3', { exact: true })
     ).toBeVisible()
     for (const { title, completed } of sections) {
       const row = sectionRows.filter({ hasText: title })
@@ -396,7 +399,7 @@ test('Unipus completes official login, captures textbook progress and restores t
   try {
     app = await launchUnipusApp(dataDir)
     let page = await app.firstWindow()
-    await expect(page.locator('.studio-topbar')).toBeVisible({ timeout: 20_000 })
+    await expect(page.locator('[data-testid="studio-topbar"]')).toBeVisible({ timeout: 20_000 })
     const installFixtures = (
       current: NonNullable<typeof app>,
       phase: 'login' | 'cookie' | 'refresh'
@@ -586,7 +589,10 @@ test('Unipus completes official login, captures textbook progress and restores t
       renderer.unipusLoginEvents = events
       renderer.studynext.unipus.onLoginDetected((event) => events.push(event))
     })
-    await page.locator('.studio-topbar').getByRole('button', { name: '设置', exact: true }).click()
+    await page
+      .locator('[data-testid="studio-topbar"]')
+      .getByRole('button', { name: '设置', exact: true })
+      .click()
     await expect(page.getByRole('region', { name: '账号与同步' })).toBeVisible()
     const expandUnipus = page.getByRole('button', { name: '接入 U校园 AI 版' })
     if (await expandUnipus.isVisible()) {
@@ -697,12 +703,12 @@ test('Unipus completes official login, captures textbook progress and restores t
         .filter((contents) => contents.session === officialSession).length
     }, unipusPartition)
     expect(officialContents).toBe(0)
-    const topbar = page.locator('.studio-topbar')
+    const topbar = page.locator('[data-testid="studio-topbar"]')
     await topbar.getByRole('button', { name: '课程', exact: true }).click()
-    await expect(page.locator('.course-hero-meta')).toContainText('测试教师')
-    await expect(page.locator('.course-progress-pct')).toHaveText('37%')
-    await expect(page.locator('.course-progress-caption')).toContainText('95 / 257')
-    const unit = page.locator('.studio-chapter').filter({ hasText: 'Unit 1' })
+    await expect(page.locator('[data-testid="course-hero-meta"]')).toContainText('测试教师')
+    await expect(page.locator('[class*="course-progress-pct"]')).toHaveText('37%')
+    await expect(page.locator('[class*="course-progress-caption"]')).toContainText('95 / 257')
+    const unit = page.locator('[data-testid="chapter-card"]').filter({ hasText: 'Unit 1' })
     await expect(unit.getByText('必修 2 项任务点')).toBeVisible()
     await expect(unit.getByRole('button', { name: '去学习' })).toBeEnabled()
     await expect(page.getByText('学习任务', { exact: true })).toHaveCount(0)

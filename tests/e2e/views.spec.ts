@@ -32,15 +32,15 @@ test.beforeAll(async () => {
     env
   })
   page = await app.firstWindow()
-  await page.waitForSelector('.studio-shell')
+  await page.waitForSelector('[data-testid="app-shell"]')
   await page.evaluate(async () => {
     await (
       window as unknown as { studynext: { demo: { reset: () => Promise<void> } } }
     ).studynext.demo.reset()
   })
   await page.reload()
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
-  await page.waitForSelector('.studio-shell')
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
+  await page.waitForSelector('[data-testid="app-shell"]')
 })
 
 test.afterAll(async () => {
@@ -50,26 +50,26 @@ test.afterAll(async () => {
 
 test('所有主要视图在浅色与深色主题下完整渲染并支持自由缩放', async () => {
   await page.waitForTimeout(400)
-  await expect(page.locator('.studio-pill-item')).toHaveCount(3)
-  await expect(page.locator('.studio-full-week-table')).toBeVisible()
+  await expect(page.locator('[data-testid="nav-item"]')).toHaveCount(3)
+  await expect(page.locator('[data-testid="calendar-week-table"]')).toBeVisible()
   await page.screenshot({ path: 'test-results/studio-today-light.png' })
 
   await page.getByRole('button', { name: '月视图', exact: true }).click()
-  const firstTask = page.locator('.calendar-event').first()
+  const firstTask = page.locator('[data-testid="calendar-event"]').first()
   await expect(firstTask).toBeVisible()
   await firstTask.click()
-  await expect(page.locator('.modal')).toBeVisible()
+  await expect(page.locator('[data-testid="modal-dialog"]')).toBeVisible()
   await page.keyboard.press('Escape')
-  await expect(page.locator('.modal')).toHaveCount(0)
+  await expect(page.locator('[data-testid="modal-dialog"]')).toHaveCount(0)
   await page.getByRole('button', { name: '周课表', exact: true }).click()
-  await expect(page.locator('.studio-full-week-table')).toBeVisible()
+  await expect(page.locator('[data-testid="calendar-week-table"]')).toBeVisible()
 
-  await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
+  await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
   await page.waitForTimeout(350)
   await page.screenshot({ path: 'test-results/studio-courses-light.png' })
 
-  await page.locator('.studio-pill-item', { hasText: '作业' }).click()
+  await page.locator('[data-testid="nav-item"]', { hasText: '作业' }).click()
   await expect(page.locator('.page-title')).toHaveText('作业')
   await page.waitForTimeout(350)
   await page.screenshot({ path: 'test-results/studio-tasks-light.png' })
@@ -85,12 +85,12 @@ test('所有主要视图在浅色与深色主题下完整渲染并支持自由�
   await page.waitForTimeout(350)
   await page.screenshot({ path: 'test-results/studio-settings-light.png' })
 
-  await page.locator('.theme-option.dark').click()
+  await page.locator('[data-testid="theme-option-dark"]').click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await page.waitForTimeout(350)
   await page.screenshot({ path: 'test-results/studio-settings-dark.png' })
 
-  await page.locator('.studio-pill-item', { hasText: '作业' }).click()
+  await page.locator('[data-testid="nav-item"]', { hasText: '作业' }).click()
   await expect(page.locator('.page-title')).toHaveText('作业')
   await page.waitForTimeout(300)
   await page.screenshot({ path: 'test-results/studio-tasks-dark.png' })
@@ -101,20 +101,22 @@ test('所有主要视图在浅色与深色主题下完整渲染并支持自由�
   await page.screenshot({ path: 'test-results/studio-exams-dark.png' })
   await page.getByRole('tab', { name: '作业清单', exact: true }).click()
 
-  await page.locator('.studio-pill-item', { hasText: '今天' }).click()
-  await expect(page.locator('.studio-today')).toBeVisible()
-  await expect(page.locator('.studio-full-week-table')).toBeVisible()
+  await page.locator('[data-testid="nav-item"]', { hasText: '今天' }).click()
+  await expect(page.locator('[data-testid="today-page"]')).toBeVisible()
+  await expect(page.locator('[data-testid="calendar-week-table"]')).toBeVisible()
   await page.waitForTimeout(350)
   await page.screenshot({ path: 'test-results/studio-today-dark.png' })
 
-  await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
+  await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
   await page.waitForTimeout(300)
   await page.screenshot({ path: 'test-results/studio-courses-dark.png' })
 
-  await page.locator('.titlebar-zoom-trigger').click()
-  await expect(page.locator('.titlebar-zoom-popover')).toBeVisible()
-  await page.locator('.titlebar-zoom-popover .zoom-preset-btn', { hasText: '90%' }).click()
+  await page.locator('[data-testid="zoom-trigger"]').click()
+  await expect(page.locator('[data-testid="zoom-popover"]')).toBeVisible()
+  await page
+    .locator('[data-testid="zoom-popover"] [data-testid="zoom-preset-btn"]', { hasText: '90%' })
+    .click()
   await expect
     .poll(() =>
       app.evaluate(({ BrowserWindow }) =>

@@ -1,0 +1,216 @@
+.course-bento-note {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  padding: 8px;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--craft-motion-fast);
+}
+.course-bento-note:hover {
+  background: var(--craft-surface-hover);
+}
+.course-bento-note:focus-visible,
+.course-bento-template:focus-visible {
+  outline: 0;
+  box-shadow: var(--ds-focus-ring);
+}
+.course-bento-note-title {
+  font-size: 13px;
+  color: var(--ds-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.course-bento-note-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ds-text-muted);
+}
+.course-bento-flag {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--ds-warning-soft);
+  color: var(--ds-warning);
+  font-size: 12px;
+}
+.course-bento-templates {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.course-bento-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ds-text-muted);
+}
+.course-bento-template-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.course-bento-template {
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--craft-border-strong);
+  background: var(--craft-surface-soft);
+  color: var(--ds-text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    color var(--craft-motion-fast),
+    background-color var(--craft-motion-fast);
+}
+.course-bento-template:hover:not(:disabled) {
+  color: var(--ds-text);
+  background: var(--craft-surface-hover);
+}
+.course-bento-template:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.course-bento-schedule {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.course-bento-slot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 12.5px;
+  color: var(--ds-text-secondary);
+}
+.course-bento-slot-day {
+  font-weight: 600;
+  color: var(--ds-text);
+}
+.course-bento-slot-time {
+  font-family: var(--ds-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.course-bento-slot-place {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.course-bento-slot-weeks {
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid var(--ds-border-subtle);
+  background: var(--ds-surface-muted);
+  font-size: 12px;
+  color: var(--ds-text-muted);
+}
+.course-bento-score {
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--craft-divider);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.course-bento-score-total {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.course-bento-score-total svg {
+  align-self: center;
+  color: var(--craft-course-tone, var(--ds-accent));
+}
+.course-bento-score-label {
+  font-size: 12px;
+  color: var(--ds-text-muted);
+}
+.course-bento-score-value {
+  font-family: var(--ds-font-mono);
+  font-size: 17px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--ds-text);
+}
+.course-bento-score-max {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ds-text-muted);
+}
+.course-bento-weights {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.course-bento-weight {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+}
+.course-bento-weight-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ds-text-muted);
+}
+.course-bento-weight-value {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--ds-text-secondary);
+}
+.course-bento-dynamic-tag {
+  flex-shrink: 0;
+  height: 19px;
+  padding: 0 7px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--ds-surface-muted);
+  color: var(--ds-text-secondary);
+  font-size: 12px;
+}
+.course-bento-dynamic-tag.tone-exam {
+  background: var(--ds-warning-soft);
+  color: var(--ds-warning);
+}
+.course-bento-dynamic-tag.tone-activity {
+  background: var(--ds-info-soft);
+  color: var(--ds-info);
+}
+.course-bento-dynamic-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--ds-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.course-bento-dynamic-meta {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--ds-text-muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .course-bento-note,
+  .course-bento-template {
+    transition: none;
+  }
+}

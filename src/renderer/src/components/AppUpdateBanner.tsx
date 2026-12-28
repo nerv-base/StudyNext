@@ -1,13 +1,17 @@
 import { Download, RefreshCw, ShieldCheck, X } from 'lucide-react'
 import type { AppUpdateState } from '@shared/types'
 import { formatBytes } from '../lib/format'
+import { createModuleCx } from '../lib/css-modules'
+import styles from './AppUpdateBanner.module.css'
+
+const cx = createModuleCx(styles)
 
 export function UpdateDownloadProgress({ state }: { state: AppUpdateState }) {
   const downloaded = formatBytes(state.downloadedBytes)
   const bytes =
     state.totalBytes === null ? downloaded : `${downloaded} / ${formatBytes(state.totalBytes)}`
   return (
-    <span className="app-update-progress">
+    <span className={cx('app-update-progress')}>
       <progress
         max={100}
         value={state.percent ?? undefined}
@@ -64,7 +68,7 @@ export function AppUpdateBanner({
           )}
           <button
             type="button"
-            className="studio-icon-btn"
+            className={cx('studio-icon-btn')}
             onClick={onDismiss}
             aria-label="关闭更新提示"
             title="关闭更新提示"
@@ -119,11 +123,11 @@ export function AppUpdateBanner({
       return null
   }
   return (
-    <div className="app-update-banner">
-      <div className="app-update-banner-main" role="status">
+    <div className={cx('app-update-banner')} data-testid="app-update-banner">
+      <div className={cx('app-update-banner-main')} role="status">
         {content}
       </div>
-      {actions && <div className="app-update-actions">{actions}</div>}
+      {actions && <div className={cx('app-update-actions')}>{actions}</div>}
     </div>
   )
 }

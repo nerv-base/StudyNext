@@ -36,25 +36,9 @@ function lines(count: number): string {
 function makeFixture(): string {
   const root = mkdtempSync(join(tmpdir(), 'studynext-arch-'))
   roots.push(root)
-  writeFile(root, 'src/renderer/src/main.tsx', "import './ui/layers.css'\n")
-  writeFile(
-    root,
-    'src/renderer/src/ui/layers.css',
-    [
-      '@layer legacy, redesigned;',
-      "@import './calendar.css' layer(legacy);",
-      "@import './tasks-v2.css' layer(redesigned);",
-      ''
-    ].join('\n')
-  )
-  writeFile(root, 'src/renderer/src/ui/calendar.css', '.legacy { color: red; }\n')
-  writeFile(
-    root,
-    'src/renderer/src/ui/tasks-v2.css',
-    ['.redesign { color: blue; }', "html[data-theme='dark'] .redesign { color: white; }", ''].join(
-      '\n'
-    )
-  )
+  writeFile(root, 'src/renderer/src/main.tsx', "import './ui/tokens.css'\nimport './ui/base.css'\n")
+  writeFile(root, 'src/renderer/src/ui/tokens.css', ':root { --accent: blue; }\n')
+  writeFile(root, 'src/renderer/src/ui/base.css', 'body { margin: 0; }\n')
   writeFile(root, 'src/renderer/src/components/Good.tsx', 'export const Good = () => null\n')
   writeFile(root, 'src/main/entry.ts', 'export const main = 1\n')
   return root
@@ -78,7 +62,7 @@ describe('architecture guard', () => {
       ok: true,
       violations: [],
       shrinkOpportunities: [],
-      checkedFiles: 6
+      checkedFiles: 5
     })
   })
 
@@ -131,6 +115,8 @@ describe('architecture guard', () => {
       [
         "import './bad.css'",
         "import styles from '../ui/bad.css'",
+        "import '../ui/tokens.css'",
+        "import '../ui/base.css'",
         'export const Bad = styles'
       ].join('\n')
     )
@@ -153,90 +139,6 @@ describe('architecture guard', () => {
     expect(
       bareImports.every((violation) => violation.file === 'src/renderer/src/components/Bad.tsx')
     ).toBe(true)
-  })
-
-  it('rejects a missing layers.css entry point', () => {
-    const root = makeFixture()
-    rmSync(join(root, 'src', 'renderer', 'src', 'ui', 'layers.css'))
-
-    const result = runArchitectureCheck(root)
-    expect(result.ok).toBe(false)
-    expect(result.violations).toContainEqual(
-      expect.objectContaining({
-        rule: 'css-layer-architecture',
-        file: 'src/renderer/src/ui/layers.css'
-      })
-    )
-  })
-
-  it('rejects missing layer declaration and unlayered @import', () => {
-    const root = makeFixture()
-    writeFile(
-      root,
-      'src/renderer/src/ui/layers.css',
-      ["@import './calendar.css';", "@import './tasks-v2.css' layer(redesigned);", ''].join('\n')
-    )
-
-    const result = runArchitectureCheck(root)
-    expect(result.ok).toBe(false)
-    const layerViolations = result.violations.filter(
-      (violation) => violation.rule === 'css-layer-architecture'
-    )
-    expect(layerViolations).toHaveLength(2)
-    expect(
-      layerViolations.some((violation) => violation.message.includes('@layer legacy, redesigned'))
-    ).toBe(true)
-    expect(layerViolations.some((violation) => violation.message.includes('无层裸 @import'))).toBe(
-      true
-    )
-  })
-
-  it('rejects specificity hacks in redesigned CSS but allows comments and real theme selectors', () => {
-    const root = makeFixture()
-    writeFile(
-      root,
-      'src/renderer/src/ui/tasks-v2.css',
-      [
-        '/* html[data-theme] .app-shell.studio-shell */',
-        "html[data-theme='dark'] .good { color: white; }",
-        'html[data-theme="light"] .good { color: black; }',
-        ''
-      ].join('\n')
-    )
-    expect(runArchitectureCheck(root).ok).toBe(true)
-
-    writeFile(
-      root,
-      'src/renderer/src/ui/settings.css',
-      [
-        '.app-shell.studio-shell .bad { color: red; }',
-        'html[data-theme] .bad { color: blue; }',
-        ''
-      ].join('\n')
-    )
-    writeFile(
-      root,
-      'src/renderer/src/ui/layers.css',
-      [
-        '@layer legacy, redesigned;',
-        "@import './calendar.css' layer(legacy);",
-        "@import './tasks-v2.css' layer(redesigned);",
-        "@import './settings.css' layer(redesigned);",
-        ''
-      ].join('\n')
-    )
-
-    const result = runArchitectureCheck(root)
-    expect(result.ok).toBe(false)
-    const specificityViolations = result.violations.filter(
-      (violation) => violation.rule === 'no-specificity-hack-in-redesigned'
-    )
-    expect(
-      specificityViolations.filter((violation) => violation.file.endsWith('settings.css'))
-    ).toHaveLength(2)
-    expect(specificityViolations.some((violation) => violation.file.endsWith('tasks-v2.css'))).toBe(
-      false
-    )
   })
 
   it('allows CSS Modules default and namespace imports in renderer code', () => {
@@ -325,16 +227,21 @@ describe('architecture guard', () => {
     ).toBe(true)
   })
 
-  it('rejects new global CSS files but allows tokens, base, layers and CSS Modules', () => {
+  it('rejects new global CSS files but allows tokens, base and CSS Modules', () => {
     const root = makeFixture()
-    writeFile(root, 'src/renderer/src/ui/tokens.css', ':root { --accent: blue; }\n')
-    writeFile(root, 'src/renderer/src/ui/base.css', 'body { margin: 0; }\n')
     writeFile(root, 'src/renderer/src/components/Local.module.css', '.root { color: red; }\n')
     expect(runArchitectureCheck(root).ok).toBe(true)
 
+    writeFile(root, 'src/renderer/src/ui/layers.css', '@layer legacy, redesigned;\n')
     writeFile(root, 'src/renderer/src/ui/brand-new.css', '.new-global { color: red; }\n')
     const result = runArchitectureCheck(root)
     expect(result.ok).toBe(false)
+    expect(result.violations).toContainEqual(
+      expect.objectContaining({
+        rule: 'no-new-global-css',
+        file: 'src/renderer/src/ui/layers.css'
+      })
+    )
     expect(result.violations).toContainEqual(
       expect.objectContaining({
         rule: 'no-new-global-css',
@@ -343,12 +250,8 @@ describe('architecture guard', () => {
     )
   })
 
-  it('passes in the terminal state without layers.css when only tokens, base and CSS Modules remain', () => {
-    const root = mkdtempSync(join(tmpdir(), 'studynext-arch-'))
-    roots.push(root)
-    writeFile(root, 'src/renderer/src/main.tsx', "import './ui/base.css'\n")
-    writeFile(root, 'src/renderer/src/ui/tokens.css', ':root { --accent: blue; }\n')
-    writeFile(root, 'src/renderer/src/ui/base.css', 'body { margin: 0; }\n')
+  it('passes when only tokens, base and CSS Modules remain', () => {
+    const root = makeFixture()
     writeFile(root, 'src/renderer/src/components/Foo.module.css', '.root { color: red; }\n')
 
     const result = runArchitectureCheck(root)

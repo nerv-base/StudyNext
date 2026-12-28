@@ -1,0 +1,269 @@
+/* Markdown 预览：完整 .md-* 规则（原 notebook.css）+ craft-delight 覆盖。 */
+
+.md-view {
+  color: var(--ds-text);
+  font-size: 13px;
+  line-height: 1.72;
+  min-width: 0;
+  width: 100%;
+  max-width: min(72ch, 100%);
+  word-break: break-word;
+}
+
+.md-empty {
+  color: var(--ds-text-muted);
+  font-size: 12.5px;
+  margin: 0;
+}
+
+.md-view h1,
+.md-view h2,
+.md-view h3,
+.md-view h4 {
+  color: var(--ds-text);
+  font-weight: 640;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  margin: 18px 0 8px;
+}
+
+.md-view h1:first-child,
+.md-view h2:first-child,
+.md-view h3:first-child,
+.md-view h4:first-child {
+  margin-top: 0;
+}
+
+.md-view h1 {
+  font-size: 17px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ds-border-subtle);
+}
+
+.md-view h2 {
+  font-size: 14.5px;
+}
+
+.md-view h3 {
+  font-size: 13.5px;
+}
+
+.md-view h4 {
+  font-size: 13px;
+}
+
+.md-view p {
+  margin: 0 0 10px;
+}
+
+.md-view p:last-child {
+  margin-bottom: 0;
+}
+
+.md-inline-code {
+  font-family: var(--ds-font-mono);
+  font-size: 12px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--craft-border);
+  background: var(--craft-surface-soft);
+  color: var(--ds-text);
+}
+
+.md-code-block {
+  max-width: 100%;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--craft-border);
+  border-radius: 9px;
+  background: var(--craft-surface-soft);
+  overflow-x: auto;
+  font-family: var(--ds-font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.md-blockquote {
+  margin: 10px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--craft-border);
+  border-radius: 9px;
+  background: var(--craft-surface-soft);
+  color: var(--ds-text-secondary);
+}
+
+.md-blockquote p {
+  margin: 0 0 4px;
+}
+
+.md-blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.md-hr {
+  border: 0;
+  border-top: 1px solid var(--ds-border);
+  margin: 14px 0;
+}
+
+/* 全局 reset（styles.css `ol, ul { list-style: none }`）会吃掉 Markdown 预览的列表符号，
+   这里按标签显式恢复；任务清单（md-task-list）必须继续无符号。 */
+.md-list {
+  margin: 6px 0 10px;
+}
+
+ul.md-list {
+  list-style: disc;
+  padding-left: 20px;
+}
+
+ol.md-list {
+  list-style: decimal;
+  padding-left: 22px;
+}
+
+.md-list li {
+  margin: 4px 0;
+}
+
+ul.md-task-list,
+ol.md-task-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.md-task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 2px 0;
+}
+
+.md-task-item.checked .md-task-label {
+  color: var(--ds-text-muted);
+  text-decoration: line-through;
+}
+
+.md-task-toggle {
+  position: relative;
+  border: 0;
+  background: transparent;
+  padding: 2px 0 0;
+  color: var(--ds-accent);
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* 14px 图标不变，用伪元素把清单勾选热区扩到 20×20。 */
+.md-task-toggle::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  transform: translate(-50%, -50%);
+}
+
+.md-task-toggle:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.md-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--ds-accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.md-external-alert {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-sm);
+  background: color-mix(in srgb, var(--ds-warning) 12%, var(--ds-surface));
+  color: var(--ds-text);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.md-external-alert svg {
+  color: var(--ds-warning);
+  flex-shrink: 0;
+}
+
+.md-external-alert span {
+  flex: 1;
+  min-width: 0;
+}
+
+.md-external-alert-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ds-text-secondary);
+  cursor: pointer;
+}
+
+.md-external-alert-close:hover {
+  background: var(--ds-surface-hover);
+}
+
+.md-table-wrap {
+  display: block;
+  max-width: 100%;
+  margin: 10px 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-sm);
+}
+
+.md-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.md-table th,
+.md-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--ds-border-subtle);
+  text-align: left;
+  word-break: normal;
+}
+
+.md-table th {
+  font-weight: 600;
+  background: var(--ds-surface-muted);
+  color: var(--ds-text-secondary);
+  white-space: nowrap;
+}
+
+.md-table .md-inline-code {
+  white-space: nowrap;
+}
+
+.md-table tbody tr:last-child td {
+  border-bottom: 0;
+}

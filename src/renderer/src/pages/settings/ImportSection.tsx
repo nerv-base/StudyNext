@@ -6,15 +6,19 @@ import { createModuleCx } from '../../lib/css-modules'
 import { errorMessage } from '../../lib/format'
 import { getStudyNextApi } from '@renderer/api/client'
 import controlStyles from './SettingsControls.module.css'
+import controlDisplayStyles from './SettingsControlsDisplay.module.css'
 import layoutStyles from './SettingsLayout.module.css'
+import layoutTailStyles from './SettingsLayoutTail.module.css'
+import extrasStyles from './SettingsExtras.module.css'
 
 import {
   READ_ONLY_WORKSPACE_HINT,
   type WorkspaceCapabilities
 } from '../../lib/workspace-capabilities'
 
-const layoutCx = createModuleCx(layoutStyles)
-const controlsCx = createModuleCx(controlStyles)
+const layoutCx = createModuleCx(layoutStyles, layoutTailStyles)
+const controlsCx = createModuleCx(controlStyles, controlDisplayStyles)
+const extrasCx = createModuleCx(extrasStyles)
 
 export interface ImportSectionProps {
   capabilities?: WorkspaceCapabilities
@@ -113,9 +117,9 @@ export function ImportSection({
       <div className={`settings-rows ${layoutCx('settings-rows')}`}>
         <div className={`import-zone ${controlsCx('import-zone')}`}>
           <Import />
-          <div className="import-copy">
-            <div className="import-title">导入任务文件</div>
-            <div className="import-desc">
+          <div className={extrasCx('import-copy')}>
+            <div className={extrasCx('import-title')}>导入任务文件</div>
+            <div className={extrasCx('import-desc')}>
               CSV 字段：标题、截止时间、课程、备注、优先级、类型、提醒。ICS 会读取 VEVENT
               的截止时间与描述。 文件只在本机解析，不会上传。
             </div>
@@ -142,6 +146,7 @@ export function ImportSection({
         {importResult ? (
           <div
             className={`import-result ${importResult.state === 'failure' ? 'failure' : importResult.state === 'partial' ? '' : 'success'}`}
+            data-testid="import-result"
           >
             <div>{importResult.message}</div>
             <div style={{ marginTop: 4 }}>
@@ -149,15 +154,17 @@ export function ImportSection({
               {importResult.skipped}
             </div>
             {importResult.warnings.length > 0 ? (
-              <div className="import-warning">{importResult.warnings.slice(0, 5).join('；')}</div>
+              <div className={extrasCx('import-warning')}>
+                {importResult.warnings.slice(0, 5).join('；')}
+              </div>
             ) : null}
           </div>
         ) : null}
         <div className={`import-zone ${controlsCx('import-zone')}`}>
           <FolderOpen />
-          <div className="import-copy">
-            <div className="import-title">导入学习快照（JSON）</div>
-            <div className="import-desc">
+          <div className={extrasCx('import-copy')}>
+            <div className={extrasCx('import-title')}>导入学习快照（JSON）</div>
+            <div className={extrasCx('import-desc')}>
               合并课程、章节、学习点和截止任务；以外部 ID 去重。数据只在本机解析，不会访问学习通。
             </div>
           </div>
@@ -183,6 +190,7 @@ export function ImportSection({
         {snapshotResult ? (
           <div
             className={`import-result ${snapshotResult.state === 'failure' ? 'failure' : snapshotResult.state === 'partial' ? '' : 'success'}`}
+            data-testid="import-result"
           >
             <div>{snapshotResult.message}</div>
             <div style={{ marginTop: 4 }}>
@@ -197,7 +205,9 @@ export function ImportSection({
               </div>
             ) : null}
             {snapshotResult.warnings.length > 0 ? (
-              <div className="import-warning">{snapshotResult.warnings.slice(0, 5).join('；')}</div>
+              <div className={extrasCx('import-warning')}>
+                {snapshotResult.warnings.slice(0, 5).join('；')}
+              </div>
             ) : null}
           </div>
         ) : null}

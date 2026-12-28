@@ -1,5 +1,7 @@
 import { AlertTriangle } from 'lucide-react'
+import { createModuleCx } from '../lib/css-modules'
 import { Modal } from './Modal'
+import styles from './ConfirmDialog.module.css'
 
 interface ConfirmDialogProps {
   title: string
@@ -11,6 +13,8 @@ interface ConfirmDialogProps {
   onCancel: () => void
   onConfirm: () => void
 }
+
+const cx = createModuleCx(styles)
 
 export function ConfirmDialog({
   title,
@@ -43,9 +47,9 @@ export function ConfirmDialog({
         </>
       }
     >
-      <p className="confirm-copy">{message}</p>
+      <p className={cx('confirm-copy')}>{message}</p>
       {warning ? (
-        <div className="confirm-warning">
+        <div className={cx('confirm-warning')}>
           <AlertTriangle size={13} style={{ verticalAlign: '-2px', marginRight: 6 }} />
           {warning}
         </div>

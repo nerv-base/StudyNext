@@ -85,7 +85,7 @@ async function connectPage(port: number) {
   const context = browser.contexts()[0]
   if (!context) throw new Error('CDP browser has no default context')
   const page = context.pages()[0] ?? (await context.waitForEvent('page'))
-  await expect(page.locator('.studio-topbar')).toBeVisible({ timeout: 20_000 })
+  await expect(page.locator('[data-testid="studio-topbar"]')).toBeVisible({ timeout: 20_000 })
   return page
 }
 
@@ -132,7 +132,7 @@ test('生产退出路径真正重启到未登录工作区', async () => {
       { partition: PORTAL_PARTITION, name: COOKIE_NAME, uid: ACCOUNT_UID }
     )
     const page = await setup.firstWindow()
-    await expect(page.locator('.studio-topbar')).toBeVisible()
+    await expect(page.locator('[data-testid="studio-topbar"]')).toBeVisible()
     await expect(
       page.evaluate(() => window.studynext.chaoxing.completeWebLogin())
     ).resolves.toMatchObject({

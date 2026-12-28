@@ -320,7 +320,10 @@ export function Tasks({
             onReset={filters.resetAllFilters}
           />
 
-          <div className={`card ${cx('task-page-list', 'b2-task-list')}`}>
+          <div
+            className={`card ${cx('task-page-list', 'b2-task-list')}`}
+            data-testid="task-page-list"
+          >
             {filtered.length === 0 ? (
               <EmptyState
                 icon={<CalendarDays size={18} />}

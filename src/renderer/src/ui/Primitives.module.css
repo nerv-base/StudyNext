@@ -1,0 +1,383 @@
+.ds-button {
+  font-family: var(--ds-font-ui);
+  line-height: 1;
+  white-space: nowrap;
+  height: var(--ds-control-md);
+  padding: 0 11px;
+  border-radius: 7px;
+  border: 1px solid var(--ds-border-strong);
+  background: var(--ds-surface);
+  color: var(--ds-text);
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition:
+    background-color var(--ds-duration-fast) var(--ds-ease-standard),
+    border-color var(--ds-duration-fast) var(--ds-ease-standard),
+    color var(--ds-duration-fast) var(--ds-ease-standard),
+    box-shadow var(--ds-duration-fast) var(--ds-ease-standard),
+    transform var(--ds-duration-instant) var(--ds-ease-standard);
+}
+
+.ds-button:hover {
+  background: var(--ds-surface-hover);
+  border-color: var(--ds-text-faint);
+}
+
+.ds-button:hover:not(:disabled) {
+  background: var(--ds-surface-hover);
+  border-color: color-mix(in srgb, var(--ds-text-faint) 42%, var(--ds-border-strong));
+}
+
+.ds-button:active {
+  transform: translateY(0.5px);
+}
+
+.ds-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.ds-button:focus-visible {
+  outline: 0;
+  box-shadow: var(--ds-focus-ring);
+}
+
+.ds-button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.ds-button--primary {
+  background: var(--ds-accent-solid);
+  border-color: var(--ds-accent-solid);
+  color: var(--ds-accent-on-solid, #ffffff);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+.ds-button--primary:hover {
+  border-color: var(--ds-accent-hover);
+  background: var(--ds-accent-hover);
+}
+
+.ds-button--primary:hover:not(:disabled) {
+  background: var(--ds-accent-hover);
+  border-color: var(--ds-accent-hover);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 2px 5px rgba(0, 0, 0, 0.22);
+}
+
+.ds-button--ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ds-text-secondary);
+}
+
+.ds-button--ghost:hover {
+  border-color: transparent;
+  background: var(--ds-surface-hover);
+  color: var(--ds-text);
+}
+
+.ds-button--sm {
+  height: var(--ds-control-sm);
+  padding: 0 9px;
+  font-size: 12px;
+}
+
+.ds-button--primary,
+.ds-button--secondary {
+  transition:
+    background-color var(--ds-duration-fast) var(--ds-ease-standard),
+    border-color var(--ds-duration-fast) var(--ds-ease-standard),
+    color var(--ds-duration-fast) var(--ds-ease-standard),
+    transform var(--craft-press-duration) ease;
+}
+
+.ds-button--primary:active:not(:disabled),
+.ds-button--secondary:active:not(:disabled) {
+  transform: scale(var(--craft-press-scale));
+  transition-duration: var(--craft-press-duration);
+}
+
+.ds-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  min-height: 20px;
+  border: 1px solid transparent;
+  font-family: var(--ds-font-ui);
+  letter-spacing: 0.01em;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: 999px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.ds-badge.ds-badge--neutral {
+  border-color: var(--ds-border);
+  background: var(--ds-surface-muted);
+  color: var(--ds-text-muted);
+}
+
+.ds-badge.ds-badge--info {
+  border-color: color-mix(in srgb, var(--ds-info) 24%, transparent);
+  background: var(--ds-info-soft);
+  color: var(--ds-info);
+}
+
+.ds-badge.ds-badge--accent {
+  border-color: color-mix(in srgb, var(--ds-accent) 22%, transparent);
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent);
+}
+
+.ds-badge.ds-badge--success {
+  border-color: color-mix(in srgb, var(--ds-success) 22%, transparent);
+  background: var(--ds-success-soft);
+  color: var(--ds-success);
+}
+
+.ds-badge.ds-badge--warning {
+  border-color: color-mix(in srgb, var(--ds-warning) 24%, transparent);
+  background: var(--ds-warning-soft);
+  color: var(--ds-warning);
+}
+
+.ds-badge.ds-badge--danger {
+  border-color: color-mix(in srgb, var(--ds-danger) 22%, transparent);
+  background: var(--ds-danger-soft);
+  color: var(--ds-danger);
+}
+
+.ds-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.ds-page-header-copy {
+  min-width: 0;
+}
+
+.ds-page-header-copy .ds-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--ds-text-xs);
+  font-weight: var(--ds-weight-semibold);
+  letter-spacing: 0.1em;
+}
+
+.ds-page-header-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+}
+
+.ds-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ds-accent);
+  margin-bottom: 4px;
+}
+
+.ds-page-title {
+  margin: 0;
+  font-size: var(--ds-text-display);
+  font-weight: 680;
+  line-height: var(--ds-leading-tight);
+  letter-spacing: -0.028em;
+  color: var(--ds-text);
+}
+
+.ds-page-subtitle {
+  max-width: 720px;
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ds-text-secondary);
+}
+
+.ds-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 18px;
+  text-align: center;
+  color: var(--ds-text-faint);
+}
+
+.ds-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 10px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface-muted);
+  color: var(--ds-text-muted);
+}
+
+.ds-empty-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.ds-empty-title {
+  color: var(--ds-text);
+  font-size: var(--ds-text-base);
+  font-weight: var(--ds-weight-semibold);
+}
+
+.ds-empty-text {
+  max-width: 360px;
+  margin-top: 5px;
+  font-size: var(--ds-text-sm);
+  line-height: var(--ds-leading-relaxed);
+}
+
+.ds-empty-action {
+  margin-top: var(--ds-space-3);
+}
+
+.ds-empty-state.compact {
+  padding: 22px 16px;
+}
+
+.task-check-mark path {
+  stroke: currentColor;
+  stroke-width: 1.95;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 220ms var(--ds-ease-spring);
+}
+
+.ddl-ring {
+  width: 13px;
+  height: 13px;
+  flex: 0 0 13px;
+  transform: rotate(-90deg);
+}
+
+.ddl-ring.is-cool {
+  color: var(--ds-accent);
+}
+
+.ddl-ring.is-warm {
+  color: var(--craft-amber-ink);
+}
+
+.ddl-ring.is-hot {
+  color: var(--ds-danger);
+}
+
+.ddl-ring-track {
+  stroke: currentColor;
+  stroke-width: 2;
+  opacity: 0.2;
+}
+
+.ddl-ring-arc {
+  stroke: currentColor;
+  stroke-width: 2.15;
+  stroke-linecap: round;
+  stroke-dasharray: var(--ring-fill, 50) 100;
+  transition: stroke-dasharray var(--craft-motion);
+}
+
+.session-live-ring {
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  transform: rotate(-90deg);
+}
+
+.session-live-ring-track {
+  fill: none;
+  stroke: color-mix(in srgb, currentColor 24%, transparent);
+  stroke-width: 2;
+}
+
+.session-live-ring-fill {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--craft-motion);
+}
+
+.today-ribbon-state {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 620;
+  white-space: nowrap;
+}
+
+.today-ribbon-state.next {
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent);
+  border: 1px solid var(--ds-accent-border);
+}
+
+.today-ribbon-state.done {
+  background: var(--ds-surface-muted);
+  color: var(--ds-text-faint);
+}
+
+.today-ribbon-state.later {
+  background: var(--ds-surface-muted);
+  color: var(--ds-text-secondary);
+  border: 1px solid var(--ds-border);
+}
+
+.today-ribbon-state.live {
+  color: var(--craft-green-ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px 2px 5px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ds-success) 13%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .session-live-ring-fill,
+  .ddl-ring-arc {
+    animation: none;
+    transition: none;
+  }
+
+  .ds-button--primary,
+  .ds-button--secondary {
+    transition: none;
+  }
+
+  .ds-button--primary:active:not(:disabled),
+  .ds-button--secondary:active:not(:disabled) {
+    transform: none;
+  }
+}

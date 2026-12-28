@@ -7,14 +7,18 @@ import type { ToastKind } from '../../components/ToastStack'
 import { createModuleCx } from '../../lib/css-modules'
 import { errorMessage, formatOptionalDateTime } from '../../lib/format'
 import controlStyles from './SettingsControls.module.css'
+import controlDisplayStyles from './SettingsControlsDisplay.module.css'
 import layoutStyles from './SettingsLayout.module.css'
+import layoutTailStyles from './SettingsLayoutTail.module.css'
 import styles from './DataAboutSection.module.css'
+import extrasStyles from './SettingsExtras.module.css'
 import type { SettingsUpdater } from './helpers'
 import { getStudyNextApi } from '@renderer/api/client'
 
 const cx = createModuleCx(styles)
-const layoutCx = createModuleCx(layoutStyles)
-const controlsCx = createModuleCx(controlStyles)
+const layoutCx = createModuleCx(layoutStyles, layoutTailStyles)
+const controlsCx = createModuleCx(controlStyles, controlDisplayStyles)
+const extrasCx = createModuleCx(extrasStyles)
 
 export interface RemindersSectionProps {
   settings: AppSettings
@@ -97,7 +101,7 @@ export function RemindersSection({
             <div className={`setting-desc ${layoutCx('setting-desc')}`}>
               可多选。自定义提醒在编辑任务时按分钟添加。
             </div>
-            <div className="reminder-options" style={{ marginTop: 9 }}>
+            <div className={extrasCx('reminder-options')} style={{ marginTop: 9 }}>
               {REMINDER_PRESETS.map((preset) => (
                 <button
                   key={preset.minutes}
@@ -193,7 +197,11 @@ export function RemindersSection({
               计划任务注册成功只代表 Windows 已接受任务，不代表通知已经实际送达。
             </div>
           </div>
-          <div className="setting-actions" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div
+            className={extrasCx('setting-actions')}
+            data-testid="setting-actions"
+            style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}
+          >
             <button
               type="button"
               className="btn small"

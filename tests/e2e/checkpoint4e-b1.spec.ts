@@ -41,12 +41,12 @@ async function launch(): Promise<void> {
   })
   page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
 }
 
 async function openCourses(): Promise<void> {
-  await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
+  await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
 }
 
 function seed(): void {
@@ -87,7 +87,7 @@ test.afterAll(async () => {
 test('同名课程在课程目录中按教学班区分且无嵌套交互元素', async () => {
   await openCourses()
 
-  const items = page.locator('.course-rail-item').filter({ hasText: '数据结构' })
+  const items = page.locator('[data-testid="course-rail-item"]').filter({ hasText: '数据结构' })
   await expect(items).toHaveCount(2)
   await expect(items.filter({ hasText: '2024级1班' })).toHaveCount(1)
   await expect(items.filter({ hasText: '2024级2班' })).toHaveCount(1)
@@ -101,40 +101,40 @@ test('同名课程在课程目录中按教学班区分且无嵌套交互元素',
 
 test('收藏按钮支持键盘操作，不触发多余弹窗', async () => {
   await openCourses()
-  await page.locator(`.course-rail-item[data-course-id="${courseA}"]`).click()
-  const favorite = page.locator('.course-fav-toggle')
+  await page.locator(`[data-testid="course-rail-item"][data-course-id="${courseA}"]`).click()
+  const favorite = page.locator('[data-testid="course-fav-toggle"]')
 
   const before = await favorite.getAttribute('aria-pressed')
   await favorite.focus()
   await page.keyboard.press('Enter')
   await expect(favorite).toHaveAttribute('aria-pressed', before === 'true' ? 'false' : 'true')
-  await expect(page.locator('.modal')).toHaveCount(0)
+  await expect(page.locator('[data-testid="modal-dialog"]')).toHaveCount(0)
 
   await page.keyboard.press('Space')
   await expect(favorite).toHaveAttribute('aria-pressed', before ?? 'false')
-  await expect(page.locator('.modal')).toHaveCount(0)
+  await expect(page.locator('[data-testid="modal-dialog"]')).toHaveCount(0)
 })
 
 test('课程目录支持键盘切换并保留课件上下文', async () => {
   await openCourses()
-  const item = page.locator(`.course-rail-item[data-course-id="${courseA}"]`)
+  const item = page.locator(`[data-testid="course-rail-item"][data-course-id="${courseA}"]`)
   await item.focus()
   await page.keyboard.press('Enter')
-  await expect(page.locator('.course-hero-title')).toHaveText('数据结构')
-  await expect(page.locator('.course-hero-meta')).toContainText('2024级1班')
+  await expect(page.locator('[data-testid="course-hero-title"]')).toHaveText('数据结构')
+  await expect(page.locator('[data-testid="course-hero-meta"]')).toContainText('2024级1班')
 
   await page.getByRole('tab', { name: /课件资料/ }).click()
-  await expect(page.locator('.course-materials-pane')).toBeVisible()
-  await expect(page.locator('.course-hero-meta')).toContainText('2024级1班')
+  await expect(page.locator('[data-testid="course-materials-pane"]')).toBeVisible()
+  await expect(page.locator('[data-testid="course-hero-meta"]')).toContainText('2024级1班')
 })
 
 test('官方入口按可靠 URL 启用或禁用', async () => {
   await openCourses()
 
-  await page.locator(`.course-rail-item[data-course-id="${courseA}"]`).click()
+  await page.locator(`[data-testid="course-rail-item"][data-course-id="${courseA}"]`).click()
   const officialBtn = page.getByRole('button', { name: '进入学习通课堂' })
   await expect(officialBtn).toBeDisabled()
 
-  await page.locator(`.course-rail-item[data-course-id="${courseB}"]`).click()
+  await page.locator(`[data-testid="course-rail-item"][data-course-id="${courseB}"]`).click()
   await expect(officialBtn).toBeEnabled()
 })

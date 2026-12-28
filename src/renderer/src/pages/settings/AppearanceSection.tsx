@@ -4,11 +4,15 @@ import type { AppSettings, ThemeMode } from '@shared/types'
 import { UI_ZOOM_MAX, UI_ZOOM_MIN, UI_ZOOM_PRESETS, UI_ZOOM_STEP } from '@shared/constants'
 import { createModuleCx } from '../../lib/css-modules'
 import controlStyles from './SettingsControls.module.css'
+import controlDisplayStyles from './SettingsControlsDisplay.module.css'
 import layoutStyles from './SettingsLayout.module.css'
+import layoutTailStyles from './SettingsLayoutTail.module.css'
+import extrasStyles from './SettingsExtras.module.css'
 import type { SettingsUpdater } from './helpers'
 
-const layoutCx = createModuleCx(layoutStyles)
-const controlsCx = createModuleCx(controlStyles)
+const layoutCx = createModuleCx(layoutStyles, layoutTailStyles)
+const controlsCx = createModuleCx(controlStyles, controlDisplayStyles)
+const extrasCx = createModuleCx(extrasStyles)
 
 export interface AppearanceSectionProps {
   settings: AppSettings
@@ -18,15 +22,15 @@ export interface AppearanceSectionProps {
 /** 纯 CSS 迷你桌面窗口：三个微圆点标题栏 + 侧边栏 + 两张堆叠卡片。 */
 function ThemeMiniWindow({ variant }: { variant: 'light' | 'dark' }): JSX.Element {
   return (
-    <span className={`theme-mini-window is-${variant}`}>
-      <span className="theme-mini-bar">
+    <span className={extrasCx('theme-mini-window', `is-${variant}`)}>
+      <span className={extrasCx('theme-mini-bar')}>
         <i />
         <i />
         <i />
       </span>
-      <span className="theme-mini-body">
-        <span className="theme-mini-side" />
-        <span className="theme-mini-cards">
+      <span className={extrasCx('theme-mini-body')}>
+        <span className={extrasCx('theme-mini-side')} />
+        <span className={extrasCx('theme-mini-cards')}>
           <i />
           <i />
         </span>
@@ -39,18 +43,18 @@ function ThemeMiniWindow({ variant }: { variant: 'light' | 'dark' }): JSX.Elemen
 function ThemeMiniPreview({ mode }: { mode: ThemeMode }): JSX.Element {
   if (mode === 'system') {
     return (
-      <span className="theme-mini-preview is-system" aria-hidden="true">
-        <span className="theme-mini-layer">
+      <span className={extrasCx('theme-mini-preview', 'is-system')} aria-hidden="true">
+        <span className={extrasCx('theme-mini-layer')}>
           <ThemeMiniWindow variant="light" />
         </span>
-        <span className="theme-mini-layer">
+        <span className={extrasCx('theme-mini-layer')}>
           <ThemeMiniWindow variant="dark" />
         </span>
       </span>
     )
   }
   return (
-    <span className={`theme-mini-preview is-${mode}`} aria-hidden="true">
+    <span className={extrasCx('theme-mini-preview', `is-${mode}`)} aria-hidden="true">
       <ThemeMiniWindow variant={mode === 'dark' ? 'dark' : 'light'} />
     </span>
   )
@@ -97,7 +101,7 @@ export function AppearanceSection({ settings, update }: AppearanceSectionProps):
                 onClick={() => void update({ theme: value })}
               >
                 <ThemeMiniPreview mode={value} />
-                <span className="theme-option-label">
+                <span className={extrasCx('theme-option-label')}>
                   <Icon size={13} aria-hidden="true" />
                   <span>{label}</span>
                 </span>

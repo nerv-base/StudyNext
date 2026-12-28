@@ -1,0 +1,325 @@
+/* 课程工作台页签、Hero 表盘与继续学习横幅。 */
+
+.course-tabs {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  max-width: 100%;
+  padding: 3px;
+  margin-bottom: 18px;
+  border: 1px solid var(--craft-border);
+  border-radius: var(--craft-radius-track);
+  background: var(--craft-pill-track);
+  box-shadow: none;
+}
+
+.course-tabs-slider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: var(--craft-radius-thumb, 7px);
+  border: 1px solid transparent;
+  background: var(--craft-pill-thumb);
+  box-shadow: var(--craft-pill-thumb-shadow);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.course-tabs-slider.is-ready {
+  opacity: 1;
+}
+
+.course-tabs-slider.is-animated {
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 120ms ease;
+}
+
+.course-tab {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: var(--craft-radius-thumb);
+  background: transparent;
+  color: var(--ds-text-secondary);
+  font-size: 12.5px;
+  font-weight: 540;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--craft-motion-fast),
+    background-color var(--craft-motion-fast),
+    border-color var(--craft-motion-fast),
+    box-shadow var(--craft-motion-fast),
+    transform var(--craft-press-duration) ease;
+}
+
+.course-tab:hover:not(.active) {
+  background: color-mix(in srgb, var(--craft-surface) 58%, transparent);
+  color: var(--ds-text);
+}
+
+.course-tab.active {
+  border-color: var(--craft-border);
+  background: var(--craft-pill-thumb);
+  color: var(--ds-text);
+  font-weight: 620;
+  box-shadow: var(--craft-pill-thumb-shadow);
+}
+
+.course-tab::after {
+  content: none;
+}
+
+.course-tab:focus-visible {
+  outline: 0;
+  box-shadow: var(--ds-focus-ring);
+}
+
+.course-tab.active svg {
+  color: var(--craft-course-tone, var(--ds-accent));
+}
+
+.course-tab.active .course-tab-count {
+  color: color-mix(in oklab, var(--craft-course-tone, var(--ds-accent)) 50%, var(--ds-text));
+}
+
+.course-tab:active:not(:disabled) {
+  transform: scale(var(--craft-press-scale));
+  transition-duration: var(--craft-press-duration);
+}
+
+.course-tabs.has-slider .course-tab.active {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.course-tab-count {
+  font-family: var(--ds-font-mono);
+  font-size: 11px;
+  color: var(--ds-text-faint);
+}
+
+.course-hero-dial {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.course-hero-dial-ring {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+
+.course-hero-dial-ring svg {
+  display: block;
+}
+
+.course-hero-dial-track {
+  stroke: color-mix(in srgb, var(--ds-text) 11%, transparent);
+}
+
+.course-hero-dial-arc {
+  stroke: var(--craft-course-tone, var(--ds-accent));
+  transition: stroke-dashoffset 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.course-hero-dial.tone-materials .course-hero-dial-track,
+.course-hero-dial.tone-activities .course-hero-dial-track,
+.course-hero-dial.tone-idle .course-hero-dial-track {
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+}
+
+.course-hero-dial-value {
+  position: absolute;
+  font-family: var(--ds-font-mono);
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ds-text);
+}
+
+.course-hero-dial-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.course-hero-dial-label {
+  font-size: 12px;
+  font-weight: 560;
+  color: var(--ds-text-secondary);
+  white-space: nowrap;
+}
+
+.course-hero-dial-sub {
+  font-size: 12px;
+  color: var(--ds-text-muted);
+  white-space: nowrap;
+}
+
+.course-hero-dial.is-compact .course-hero-dial-ring {
+  width: 64px;
+  height: 64px;
+}
+
+.course-hero-dial.is-compact .course-hero-dial-ring svg {
+  width: 64px;
+  height: 64px;
+}
+
+.course-hero-dial.is-compact .course-hero-dial-value {
+  font-size: 13px;
+}
+
+.course-hero-dial.is-compact .course-hero-dial-copy {
+  display: none;
+}
+
+.course-resume-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 13px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--ds-border);
+  background: color-mix(in srgb, var(--course-color, var(--ds-accent)) 5%, var(--ds-surface));
+}
+
+.course-resume-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.course-resume-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.course-resume-tag {
+  flex-shrink: 0;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--ds-accent-border);
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.course-resume-tag.done {
+  border-color: var(--ds-success-border);
+  background: var(--ds-success-soft);
+  color: var(--ds-success);
+}
+
+.course-resume-tag.neutral {
+  border-color: var(--ds-border-strong);
+  background: var(--ds-surface-muted);
+  color: var(--ds-text-secondary);
+}
+
+.course-resume-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ds-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.course-resume-sub {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 11.5px;
+  color: var(--ds-text-faint);
+}
+
+.course-resume-task-link {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--ds-warning);
+  font-size: 11.5px;
+  font-weight: 550;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.course-resume-task-link:hover {
+  text-decoration: underline;
+}
+
+.course-resume-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1024px) {
+  .course-hero-dial-copy {
+    display: none;
+  }
+}
+
+@media (max-width: 901px) {
+  .course-resume-banner {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 900px) {
+  .course-hero-dial {
+    order: 3;
+  }
+
+  .course-hero-dial-copy {
+    display: flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .course-tabs-slider,
+  .course-tab,
+  .course-hero-dial-arc {
+    transition: none;
+  }
+
+  .course-tab:active:not(:disabled) {
+    transform: none;
+  }
+}

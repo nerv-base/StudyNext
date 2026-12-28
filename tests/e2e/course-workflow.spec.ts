@@ -96,8 +96,8 @@ async function readResumeStorage(): Promise<
 }
 
 async function closePortalOverlay(): Promise<void> {
-  await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
+  await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
 }
 
 function seedWorkflowFixture(): void {
@@ -826,13 +826,13 @@ test.beforeAll(async () => {
     env
   })
   page = await app.firstWindow()
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
   dbPath = join(DATA_DIR, 'workspaces', 'local.sqlite')
   await waitForFile(dbPath)
   seedWorkflowFixture()
   await installPortalUrlSpy()
   await page.reload()
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
 })
 
 test.afterAll(async () => {
@@ -844,17 +844,17 @@ test('N-005 / N-005-R：学习目的地一致性（Portal URL 与持久化记录
   await clearCapturedPortalUrls()
   await page.evaluate((key) => window.localStorage.removeItem(key), RESUME_STORAGE_KEY)
   await page.reload()
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
 
-  await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
+  await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
 
   // Select active course
-  await page.locator('.course-rail-item[data-course-id="cw-course-active"]').click()
-  await expect(page.locator('.course-hero-title')).toHaveText('编译原理实战')
+  await page.locator('[data-testid="course-rail-item"][data-course-id="cw-course-active"]').click()
+  await expect(page.locator('[data-testid="course-hero-title"]')).toHaveText('编译原理实战')
 
   // 1. Resume banner points to ch2 + exact unfinished allowlisted section 2.2
-  const resumeBanner = page.locator('.course-resume-banner')
+  const resumeBanner = page.locator('[data-testid="course-resume-banner"]')
   await expect(resumeBanner).toBeVisible()
   await expect(resumeBanner).toContainText('下一未完成')
   await expect(resumeBanner).toContainText('语法分析与 LL(1)')
@@ -876,14 +876,17 @@ test('N-005 / N-005-R：学习目的地一致性（Portal URL 与持久化记录
 
   // Clicking "定位章节" expands & highlights ch2; section buttons appear ONLY on unlocked allowlisted sections (2.1, 2.2)
   await resumeBanner.getByRole('button', { name: /定位章节/ }).click()
-  const ch2Card = page.locator('.chapter-card[data-chapter-id="cw-ch-2"]')
-  await expect(ch2Card).toHaveClass(/focused/)
-  await expect(ch2Card.locator('.chapter-toggle')).toHaveAttribute('aria-expanded', 'true')
-  await expect(ch2Card.locator('.studio-section-open')).toHaveCount(2)
+  const ch2Card = page.locator('[data-testid="chapter-card"][data-chapter-id="cw-ch-2"]')
+  await expect(ch2Card).toHaveAttribute('data-focused', 'true')
+  await expect(ch2Card.locator('[data-testid="chapter-toggle"]')).toHaveAttribute(
+    'aria-expanded',
+    'true'
+  )
+  await expect(ch2Card.locator('[class*="studio-section-open"]')).toHaveCount(2)
 
   // Clicking section 2.1's button opens exact sec/2-1 URL and records section 2.1
   await clearCapturedPortalUrls()
-  await ch2Card.locator('.studio-section-open').first().click()
+  await ch2Card.locator('[class*="studio-section-open"]').first().click()
   await expect.poll(getCapturedPortalUrls).toEqual(['https://mooc1.chaoxing.com/sec/2-1'])
   const storageAfterSection = await readResumeStorage()
   expect(storageAfterSection['cw-course-active']).toMatchObject({
@@ -896,31 +899,41 @@ test('N-005 / N-005-R：学习目的地一致性（Portal URL 与持久化记录
 
   // 2. Chapter status filter "未完成 2" hides completed ch1 and keeps ch2 & ch3
   await page.getByRole('button', { name: '未完成 2' }).click()
-  await expect(page.locator('.chapter-card')).toHaveCount(2)
-  await expect(page.locator('.chapter-card[data-chapter-id="cw-ch-1"]')).toHaveCount(0)
+  await expect(page.locator('[data-testid="chapter-card"]')).toHaveCount(2)
+  await expect(page.locator('[data-testid="chapter-card"][data-chapter-id="cw-ch-1"]')).toHaveCount(
+    0
+  )
   await page.getByRole('button', { name: '全部', exact: true }).click()
-  await expect(page.locator('.chapter-card')).toHaveCount(3)
+  await expect(page.locator('[data-testid="chapter-card"]')).toHaveCount(3)
 
   // 3. Expanding ch3 records chapter-level resume -> banner switches to ch3; switching to done course shows rail quick-resume
-  await page.locator('.chapter-card[data-chapter-id="cw-ch-3"] .chapter-toggle').click()
+  await page
+    .locator(
+      '[data-testid="chapter-card"][data-chapter-id="cw-ch-3"] [data-testid="chapter-toggle"]'
+    )
+    .click()
   await expect(resumeBanner).toContainText('继续上次学习')
   await expect(resumeBanner).toContainText('语义分析与中间代码')
 
-  await page.locator('.course-rail-item[data-course-id="cw-course-done"]').click()
-  await expect(page.locator('.course-hero-title')).toHaveText('已结课通识')
-  await expect(page.locator('.course-resume-banner')).toContainText('已同步章节完成')
+  await page.locator('[data-testid="course-rail-item"][data-course-id="cw-course-done"]').click()
+  await expect(page.locator('[data-testid="course-hero-title"]')).toHaveText('已结课通识')
+  await expect(page.locator('[data-testid="course-resume-banner"]')).toContainText('已同步章节完成')
 
-  const railResumeBtn = page.locator('.course-rail-resume')
+  const railResumeBtn = page.locator('[data-testid="course-rail-resume"]')
   await expect(railResumeBtn).toBeVisible()
   await expect(railResumeBtn).toContainText('编译原理实战')
   await railResumeBtn.click()
-  await expect(page.locator('.course-hero-title')).toHaveText('编译原理实战')
-  await expect(page.locator('.chapter-card[data-chapter-id="cw-ch-3"]')).toHaveClass(/focused/)
+  await expect(page.locator('[data-testid="course-hero-title"]')).toHaveText('编译原理实战')
+  await expect(
+    page.locator('[data-testid="chapter-card"][data-chapter-id="cw-ch-3"]')
+  ).toHaveAttribute('data-focused', 'true')
 
   // 4. Explicit chapter-level fallback when unfinished section lacks allowlisted URL
   await clearCapturedPortalUrls()
-  await page.locator('.course-rail-item[data-course-id="cw-course-fallback"]').click()
-  await expect(page.locator('.course-hero-title')).toHaveText('章节降级课程')
+  await page
+    .locator('[data-testid="course-rail-item"][data-course-id="cw-course-fallback"]')
+    .click()
+  await expect(page.locator('[data-testid="course-hero-title"]')).toHaveText('章节降级课程')
   await expect(resumeBanner).toContainText('降级第一章')
   // Must NOT claim section 1.2 (blocked) or 1.1 (completed) or 1.3 (locked)
   await expect(resumeBanner).not.toContainText('1.2')
@@ -939,8 +952,10 @@ test('N-005 / N-005-R：学习目的地一致性（Portal URL 与持久化记录
 
   // 5. Explicit course-level fallback when both unfinished section and chapter lack allowlisted URL
   await clearCapturedPortalUrls()
-  await page.locator('.course-rail-item[data-course-id="cw-course-course-fallback"]').click()
-  await expect(page.locator('.course-hero-title')).toHaveText('课程降级课程')
+  await page
+    .locator('[data-testid="course-rail-item"][data-course-id="cw-course-course-fallback"]')
+    .click()
+  await expect(page.locator('[data-testid="course-hero-title"]')).toHaveText('课程降级课程')
   await expect(resumeBanner).toContainText('当前章节暂无直达链接，将打开所属课程页')
   await expect(resumeBanner).not.toContainText('1.1')
   await resumeBanner.getByRole('button', { name: /打开课程页继续/ }).click()
@@ -957,34 +972,46 @@ test('N-005 / N-005-R：学习目的地一致性（Portal URL 与持久化记录
 
 test('N-005-R：零任务点目录小节、锁定待完成章节与过期学习记录校验', async () => {
   await clearCapturedPortalUrls()
-  await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
+  await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
 
   // 1. Zero-task outline section (completed: false, pendingCount: 0) is NOT incomplete and NOT all_done
-  await page.locator('.course-rail-item[data-course-id="cw-course-notasks"]').click()
-  await expect(page.locator('.course-progress-summary')).toContainText('暂无任务点')
-  await expect(page.locator('.chapter-card').first()).toContainText('无任务点')
-  await expect(page.locator('.course-resume-banner')).toContainText('章节目录')
-  await expect(page.locator('.course-resume-banner')).not.toContainText('已同步章节完成')
-  await expect(page.locator('.course-resume-banner')).not.toContainText('下一未完成')
+  await page.locator('[data-testid="course-rail-item"][data-course-id="cw-course-notasks"]').click()
+  await expect(page.locator('[class*="course-progress-summary"]')).toContainText('暂无任务点')
+  await expect(page.locator('[data-testid="chapter-card"]').first()).toContainText('无任务点')
+  await expect(page.locator('[data-testid="course-resume-banner"]')).toContainText('章节目录')
+  await expect(page.locator('[data-testid="course-resume-banner"]')).not.toContainText(
+    '已同步章节完成'
+  )
+  await expect(page.locator('[data-testid="course-resume-banner"]')).not.toContainText('下一未完成')
   await page.getByRole('button', { name: '未完成 0' }).click()
-  await expect(page.locator('.course-chapters-pane')).toContainText('当前没有已识别的未完成章节')
-  await expect(page.locator('.course-chapters-pane')).not.toContainText(
+  await expect(page.locator('[data-testid="course-chapters-pane"]')).toContainText(
+    '当前没有已识别的未完成章节'
+  )
+  await expect(page.locator('[data-testid="course-chapters-pane"]')).not.toContainText(
     '已同步的章节学习任务都已完成'
   )
   await page.getByRole('button', { name: '全部', exact: true }).click()
 
   // 待处理 filter excludes zero-task outline course & completed course, keeps active course
-  const attentionBtn = page.locator('.course-rail-filters').getByRole('button', { name: '待处理' })
+  const attentionBtn = page
+    .locator('[data-testid="course-rail-filters"]')
+    .getByRole('button', { name: '待处理' })
   await attentionBtn.click()
-  await expect(page.locator('.course-rail-item[data-course-id="cw-course-notasks"]')).toHaveCount(0)
-  await expect(page.locator('.course-rail-item[data-course-id="cw-course-done"]')).toHaveCount(0)
-  await expect(page.locator('.course-rail-item[data-course-id="cw-course-active"]')).toHaveCount(1)
+  await expect(
+    page.locator('[data-testid="course-rail-item"][data-course-id="cw-course-notasks"]')
+  ).toHaveCount(0)
+  await expect(
+    page.locator('[data-testid="course-rail-item"][data-course-id="cw-course-done"]')
+  ).toHaveCount(0)
+  await expect(
+    page.locator('[data-testid="course-rail-item"][data-course-id="cw-course-active"]')
+  ).toHaveCount(1)
   await attentionBtn.click()
 
   // 2. Completed chapter + locked chapter with pending tasks -> locked_only (NEVER all_done, NEVER opens locked section!)
-  await page.locator('.course-rail-item[data-course-id="cw-course-locked"]').click()
-  const lockedBanner = page.locator('.course-resume-banner')
+  await page.locator('[data-testid="course-rail-item"][data-course-id="cw-course-locked"]').click()
+  const lockedBanner = page.locator('[data-testid="course-resume-banner"]')
   await expect(lockedBanner).toContainText('章节未解锁')
   await expect(lockedBanner).toContainText('仍有 1 章未解锁（含 3 项待开放任务）')
   await expect(lockedBanner).not.toContainText('已同步章节完成')
@@ -1003,11 +1030,13 @@ test('N-005-R：零任务点目录小节、锁定待完成章节与过期学习�
   await closePortalOverlay()
 
   // "未完成 0" empty state honestly reports locked chapters rather than claiming all done
-  await page.locator('.course-rail-item[data-course-id="cw-course-locked"]').click()
+  await page.locator('[data-testid="course-rail-item"][data-course-id="cw-course-locked"]').click()
   await page.getByRole('button', { name: '未完成 0' }).click()
-  await expect(page.locator('.course-chapters-pane')).toContainText('当前没有可继续的未完成章节')
-  await expect(page.locator('.course-chapters-pane')).toContainText('未解锁章节')
-  await expect(page.locator('.course-chapters-pane')).not.toContainText(
+  await expect(page.locator('[data-testid="course-chapters-pane"]')).toContainText(
+    '当前没有可继续的未完成章节'
+  )
+  await expect(page.locator('[data-testid="course-chapters-pane"]')).toContainText('未解锁章节')
+  await expect(page.locator('[data-testid="course-chapters-pane"]')).not.toContainText(
     '已同步的章节学习任务都已完成'
   )
 
@@ -1041,11 +1070,11 @@ test('N-005-R：零任务点目录小节、锁定待完成章节与过期学习�
     )
   }, RESUME_STORAGE_KEY)
   await page.reload()
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
-  await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-  await page.locator('.course-rail-item[data-course-id="cw-course-done"]').click()
-  await expect(page.locator('.course-rail-resume')).toBeVisible()
-  await expect(page.locator('.course-rail-resume')).toContainText('编译原理实战')
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
+  await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+  await page.locator('[data-testid="course-rail-item"][data-course-id="cw-course-done"]').click()
+  await expect(page.locator('[data-testid="course-rail-resume"]')).toBeVisible()
+  await expect(page.locator('[data-testid="course-rail-resume"]')).toContainText('编译原理实战')
 
   // 4. All records stale -> rail quick-resume entry is completely hidden
   await page.evaluate((key) => {
@@ -1070,31 +1099,35 @@ test('N-005-R：零任务点目录小节、锁定待完成章节与过期学习�
     )
   }, RESUME_STORAGE_KEY)
   await page.reload()
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
-  await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-  await page.locator('.course-rail-item[data-course-id="cw-course-done"]').click()
-  await expect(page.locator('.course-rail-resume')).toHaveCount(0)
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
+  await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+  await page.locator('[data-testid="course-rail-item"][data-course-id="cw-course-done"]').click()
+  await expect(page.locator('[data-testid="course-rail-resume"]')).toHaveCount(0)
 })
 
 test('N-005-R2：锁定学习点排除、后续可学习章优先与 pendingCount=0 关联待办小节直达', async () => {
   await clearCapturedPortalUrls()
   await page.evaluate((key) => window.localStorage.removeItem(key), RESUME_STORAGE_KEY)
   await page.reload()
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
 
-  await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
+  await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
 
   // 1. Course with Ch1 (done + locked todo), Ch2 (pendingCount=0 + associated todo + URL), Ch3 (outline unknown)
-  await page.locator('.course-rail-item[data-course-id="cw-course-sync-mixed"]').click()
-  await expect(page.locator('.course-hero-title')).toHaveText('高等代数同步课')
+  await page
+    .locator('[data-testid="course-rail-item"][data-course-id="cw-course-sync-mixed"]')
+    .click()
+  await expect(page.locator('[data-testid="course-hero-title"]')).toHaveText('高等代数同步课')
 
   // getCourseProgress() preserves real progress including locked todo (1 / 3 = 33%)
-  await expect(page.locator('.course-progress-summary')).toContainText('33%')
-  await expect(page.locator('.course-progress-summary')).toContainText('已完成 1 / 3 个任务点')
+  await expect(page.locator('[class*="course-progress-summary"]')).toContainText('33%')
+  await expect(page.locator('[class*="course-progress-summary"]')).toContainText(
+    '已完成 1 / 3 个任务点'
+  )
 
   // Resume banner skips locked Ch1 and directly targets Ch2 + Section 2.1 (even though pendingCount === 0!)
-  const banner = page.locator('.course-resume-banner')
+  const banner = page.locator('[data-testid="course-resume-banner"]')
   await expect(banner).toContainText('下一未完成')
   await expect(banner).toContainText('行列式计算')
   await expect(banner).toContainText('2.1 二阶与三阶行列式')
@@ -1104,10 +1137,16 @@ test('N-005-R2：锁定学习点排除、后续可学习章优先与 pendingCoun
 
   // "未完成 1" filter shows ONLY playable Ch2 (hides locked Ch1 and outline Ch3)
   await page.getByRole('button', { name: '未完成 1' }).click()
-  await expect(page.locator('.chapter-card')).toHaveCount(1)
-  await expect(page.locator('.chapter-card[data-chapter-id="cw-sync-ch-2"]')).toHaveCount(1)
-  await expect(page.locator('.chapter-card[data-chapter-id="cw-sync-ch-1"]')).toHaveCount(0)
-  await expect(page.locator('.chapter-card[data-chapter-id="cw-sync-ch-3"]')).toHaveCount(0)
+  await expect(page.locator('[data-testid="chapter-card"]')).toHaveCount(1)
+  await expect(
+    page.locator('[data-testid="chapter-card"][data-chapter-id="cw-sync-ch-2"]')
+  ).toHaveCount(1)
+  await expect(
+    page.locator('[data-testid="chapter-card"][data-chapter-id="cw-sync-ch-1"]')
+  ).toHaveCount(0)
+  await expect(
+    page.locator('[data-testid="chapter-card"][data-chapter-id="cw-sync-ch-3"]')
+  ).toHaveCount(0)
 
   // Clicking "去学习通继续" opens exact Section 2.1 URL and persists matching section record
   await banner.getByRole('button', { name: /去学习通继续/ }).click()
@@ -1125,19 +1164,27 @@ test('N-005-R2：锁定学习点排除、后续可学习章优先与 pendingCoun
 
   // Chapter card "去学习" on Ch2 also uses the unified destination -> exact Section 2.1 URL
   await clearCapturedPortalUrls()
-  await page.locator('.chapter-card[data-chapter-id="cw-sync-ch-2"] .chapter-open').click()
+  await page
+    .locator(
+      '[data-testid="chapter-card"][data-chapter-id="cw-sync-ch-2"] [data-testid="chapter-open"]'
+    )
+    .click()
   await expect
     .poll(getCapturedPortalUrls)
     .toEqual(['https://mooc1.chaoxing.com/mycourse/studentstudy?chapterId=90021'])
   await closePortalOverlay()
 
   // 2. Course with completed + unknown outline + locked (done + locked todo) coexisting
-  await page.locator('.course-rail-item[data-course-id="cw-course-sync-locked-coexist"]').click()
-  await expect(page.locator('.course-hero-title')).toHaveText('三态共存锁定课')
+  await page
+    .locator('[data-testid="course-rail-item"][data-course-id="cw-course-sync-locked-coexist"]')
+    .click()
+  await expect(page.locator('[data-testid="course-hero-title"]')).toHaveText('三态共存锁定课')
 
   // Real progress preserved (2 / 3 = 67%), never fabricated as 100%
-  await expect(page.locator('.course-progress-summary')).toContainText('67%')
-  await expect(page.locator('.course-progress-summary')).toContainText('已完成 2 / 3 个任务点')
+  await expect(page.locator('[class*="course-progress-summary"]')).toContainText('67%')
+  await expect(page.locator('[class*="course-progress-summary"]')).toContainText(
+    '已完成 2 / 3 个任务点'
+  )
 
   // Banner reports locked_only (NEVER all_done, NEVER next_unfinished, NEVER locked section 3.2)
   await expect(banner).toContainText('章节未解锁')
@@ -1159,18 +1206,24 @@ test('N-005-R2：锁定学习点排除、后续可学习章优先与 pendingCoun
   await closePortalOverlay()
 
   // "未完成 0" empty state honestly notes locked chapters remain
-  await page.locator('.course-rail-item[data-course-id="cw-course-sync-locked-coexist"]').click()
+  await page
+    .locator('[data-testid="course-rail-item"][data-course-id="cw-course-sync-locked-coexist"]')
+    .click()
   await page.getByRole('button', { name: '未完成 0' }).click()
-  await expect(page.locator('.course-chapters-pane')).toContainText('当前没有可继续的未完成章节')
-  await expect(page.locator('.course-chapters-pane')).toContainText('未解锁章节')
+  await expect(page.locator('[data-testid="course-chapters-pane"]')).toContainText(
+    '当前没有可继续的未完成章节'
+  )
+  await expect(page.locator('[data-testid="course-chapters-pane"]')).toContainText('未解锁章节')
 
   // Left rail "待处理" filter keeps playable synced course and excludes locked-only coexist course
-  const attentionBtn = page.locator('.course-rail-filters').getByRole('button', { name: '待处理' })
+  const attentionBtn = page
+    .locator('[data-testid="course-rail-filters"]')
+    .getByRole('button', { name: '待处理' })
   await attentionBtn.click()
   await expect(
-    page.locator('.course-rail-item[data-course-id="cw-course-sync-mixed"]')
+    page.locator('[data-testid="course-rail-item"][data-course-id="cw-course-sync-mixed"]')
   ).toHaveCount(1)
   await expect(
-    page.locator('.course-rail-item[data-course-id="cw-course-sync-locked-coexist"]')
+    page.locator('[data-testid="course-rail-item"][data-course-id="cw-course-sync-locked-coexist"]')
   ).toHaveCount(0)
 })

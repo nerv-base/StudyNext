@@ -28,7 +28,7 @@ async function launch(): Promise<void> {
   })
   page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
 }
 
 async function openTasks(): Promise<void> {
@@ -44,7 +44,7 @@ test.beforeAll(async () => {
 })
 
 test.afterEach(async () => {
-  const close = page.locator('.modal-close')
+  const close = page.locator('[data-testid="modal-close"]')
   if ((await close.count()) > 0) {
     await close
       .first()
@@ -62,7 +62,7 @@ test.afterAll(async () => {
 test('本地任务可以通过 checkbox 标记完成', async () => {
   await openTasks()
   await page.getByRole('button', { name: '新建任务' }).click()
-  const modal = page.locator('.modal')
+  const modal = page.locator('[data-testid="modal-dialog"]')
   await expect(modal).toBeVisible()
   await modal.locator('input.input').first().fill('4B 本地任务')
   await modal.getByRole('button', { name: '创建任务' }).click()
@@ -77,13 +77,13 @@ test('本地任务可以通过 checkbox 标记完成', async () => {
 test('未保存的新任务取消时要求确认', async () => {
   await openTasks()
   await page.getByRole('button', { name: '新建任务' }).click()
-  const modal = page.locator('.modal')
+  const modal = page.locator('[data-testid="modal-dialog"]')
   await expect(modal).toBeVisible()
   await modal.locator('input.input').first().fill('4B 未保存任务')
   await modal.getByRole('button', { name: '取消' }).click()
   await expect(page.getByText('放弃未保存的修改？')).toBeVisible()
   await page.getByRole('button', { name: '放弃修改' }).click()
-  await expect(page.locator('.modal')).toHaveCount(0)
+  await expect(page.locator('[data-testid="modal-dialog"]')).toHaveCount(0)
 })
 
 test('任务中心提供已提交和已批阅筛选', async () => {

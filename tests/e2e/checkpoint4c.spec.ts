@@ -43,7 +43,7 @@ async function launch(): Promise<void> {
   })
   page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
 }
 
 test.beforeAll(async () => {
@@ -91,28 +91,30 @@ test.afterAll(async () => {
 })
 
 test('有章节但没有任务点的课程仍然展示章节和资源，不进入整页空态', async () => {
-  await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
+  await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
 
-  await page.locator(`.course-rail-item[data-course-id="${fixture.courseA.id}"]`).click()
-  await expect(page.locator('.course-hero-title')).toHaveText(fixture.courseA.name)
-  await expect(page.locator('.chapter-card')).toHaveCount(fixture.courseA.chapters)
-  await expect(page.locator('.course-progress-summary')).toContainText('暂无任务点')
-  await expect(page.locator('.chapter-card').first()).toContainText('无任务点')
-  await expect(page.locator('.ds-empty-title')).toHaveCount(0)
+  await page
+    .locator(`[data-testid="course-rail-item"][data-course-id="${fixture.courseA.id}"]`)
+    .click()
+  await expect(page.locator('[data-testid="course-hero-title"]')).toHaveText(fixture.courseA.name)
+  await expect(page.locator('[data-testid="chapter-card"]')).toHaveCount(fixture.courseA.chapters)
+  await expect(page.locator('[class*="course-progress-summary"]')).toContainText('暂无任务点')
+  await expect(page.locator('[data-testid="chapter-card"]').first()).toContainText('无任务点')
+  await expect(page.locator('[data-testid="empty-state-title"]')).toHaveCount(0)
 })
 
 test('多学期课程可以按学期筛选，不把不同学期混在一起', async () => {
-  await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
+  await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
 
   const select = page.locator('select[aria-label="筛选课程学期"]')
   await expect(select).toBeVisible()
   await select.selectOption('E2E 学期 A')
   await expect(
-    page.locator('.course-rail-item').filter({ hasText: fixture.courseA.name })
+    page.locator('[data-testid="course-rail-item"]').filter({ hasText: fixture.courseA.name })
   ).toBeVisible()
   await expect(
-    page.locator('.course-rail-item').filter({ hasText: fixture.courseB.name })
+    page.locator('[data-testid="course-rail-item"]').filter({ hasText: fixture.courseB.name })
   ).toHaveCount(0)
 })

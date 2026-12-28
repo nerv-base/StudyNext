@@ -9,7 +9,10 @@ import {
 import type { ToastKind } from '../../components/ToastStack'
 import { createModuleCx } from '../../lib/css-modules'
 import controlStyles from './SettingsControls.module.css'
+import controlDisplayStyles from './SettingsControlsDisplay.module.css'
 import layoutStyles from './SettingsLayout.module.css'
+import layoutTailStyles from './SettingsLayoutTail.module.css'
+import extrasStyles from './SettingsExtras.module.css'
 import {
   persistScheduleAdjustments,
   SCHEDULE_WEEKDAY_LABELS,
@@ -17,8 +20,9 @@ import {
   type SettingsUpdater
 } from './helpers'
 
-const layoutCx = createModuleCx(layoutStyles)
-const controlsCx = createModuleCx(controlStyles)
+const layoutCx = createModuleCx(layoutStyles, layoutTailStyles)
+const controlsCx = createModuleCx(controlStyles, controlDisplayStyles)
+const extrasCx = createModuleCx(extrasStyles)
 
 export interface BehaviorSectionProps {
   settings: AppSettings
@@ -197,7 +201,7 @@ export function BehaviorSection({
         <div
           className={`setting-block schedule-adjust-block ${controlsCx('setting-block')} ${controlsCx('schedule-adjust-block')}`}
         >
-          <div className="schedule-adjust-head">
+          <div className={extrasCx('schedule-adjust-head')}>
             <div className={`setting-copy ${layoutCx('setting-copy')}`}>
               <div className={`setting-label ${layoutCx('setting-label')}`}>课表调休与放假覆盖</div>
               <div className={`setting-desc ${layoutCx('setting-desc')}`}>
@@ -264,7 +268,7 @@ export function BehaviorSection({
               onChange={(event) => setAdjustmentDate(event.target.value)}
             />
             <select
-              className="select schedule-adjust-select"
+              className={`select ${extrasCx('schedule-adjust-select')}`}
               aria-label="规则类型"
               disabled={adjustmentDisabled}
               value={adjustmentKind}
@@ -278,7 +282,7 @@ export function BehaviorSection({
             {adjustmentKind === 'swap' ? (
               <>
                 <select
-                  className="select schedule-adjust-select"
+                  className={`select ${extrasCx('schedule-adjust-select')}`}
                   aria-label="按星期几课表"
                   disabled={adjustmentDisabled}
                   value={adjustmentWeekday}

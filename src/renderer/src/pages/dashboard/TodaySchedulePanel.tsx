@@ -29,8 +29,14 @@ import { buildWeekPeriods, sessionMatchesPeriod } from '@shared/week-timetable'
 import { formatWeekParityBadge, type ScheduleAdjustment } from '@shared/schedule-rules'
 import { SessionStatePill } from '../../ui/primitives'
 import { SourcePill } from '../../components/SourceBadges'
+import { createModuleCx } from '../../lib/css-modules'
+import scheduleStyles from './TodaySchedule.module.css'
+import deadlineStyles from './TodayDayDeadlines.module.css'
 import { useCourseDisplayTools } from './course-display'
 import { formatClockLabel } from './OpalHeroArtwork'
+
+const scheduleCx = createModuleCx(scheduleStyles)
+const deadlineCx = createModuleCx(deadlineStyles)
 
 const WEEKDAY_MINI = ['日', '一', '二', '三', '四', '五', '六']
 /** 截止 / 考试圆点的固定语义色（与完整月视图保持一致）。 */
@@ -233,9 +239,9 @@ export function TodaySchedulePanel({
   }
 
   return (
-    <section className="opal-schedule-col" aria-label="首页课表预览">
-      <div className="opal-schedule-head">
-        <div className="opal-schedule-title">
+    <section className={scheduleCx('opal-schedule-col')} aria-label="首页课表预览">
+      <div className={scheduleCx('opal-schedule-head')}>
+        <div className={scheduleCx('opal-schedule-title')}>
           <h2>
             {scheduleView === 'today'
               ? dayHeading.title
@@ -243,7 +249,7 @@ export function TodaySchedulePanel({
                 ? '本周课表'
                 : '本月日程'}
           </h2>
-          <span className="opal-count-pill">
+          <span className={deadlineCx('opal-count-pill')}>
             {scheduleView === 'today'
               ? selectedStripSessions.length
               : scheduleView === 'week'
@@ -252,17 +258,21 @@ export function TodaySchedulePanel({
             节
           </span>
           {scheduleView === 'today' && selectedStripAllDeadlines.length > 0 ? (
-            <span className="opal-count-pill is-ddl">
+            <span className={deadlineCx('opal-count-pill', 'is-ddl')}>
               · {selectedStripAllDeadlines.length} 项截止
             </span>
           ) : null}
         </div>
-        <div className="opal-schedule-seg" role="tablist" aria-label="首页课表预览模式">
+        <div
+          className={scheduleCx('opal-schedule-seg')}
+          role="tablist"
+          aria-label="首页课表预览模式"
+        >
           <button
             type="button"
             role="tab"
             aria-selected={scheduleView === 'today'}
-            className={scheduleView === 'today' ? 'is-active' : undefined}
+            className={scheduleView === 'today' ? scheduleCx('is-active') : undefined}
             onClick={() => setScheduleView('today')}
           >
             今日
@@ -271,7 +281,7 @@ export function TodaySchedulePanel({
             type="button"
             role="tab"
             aria-selected={scheduleView === 'week'}
-            className={scheduleView === 'week' ? 'is-active' : undefined}
+            className={scheduleView === 'week' ? scheduleCx('is-active') : undefined}
             onClick={() => setScheduleView('week')}
           >
             本周
@@ -280,7 +290,7 @@ export function TodaySchedulePanel({
             type="button"
             role="tab"
             aria-selected={scheduleView === 'month'}
-            className={scheduleView === 'month' ? 'is-active' : undefined}
+            className={scheduleView === 'month' ? scheduleCx('is-active') : undefined}
             onClick={() => setScheduleView('month')}
           >
             月视图
@@ -290,7 +300,7 @@ export function TodaySchedulePanel({
 
       {scheduleView === 'today' ? (
         <>
-          <div className="opal-week-strip" role="group" aria-label="本周七天">
+          <div className={scheduleCx('opal-week-strip')} role="group" aria-label="本周七天">
             {stripDays.map((day) => {
               const sessions = stripSessionsByKey.get(day.dateKey) ?? []
               const colors = Array.from(new Set(sessions.map((entry) => entry.course.color))).slice(
@@ -304,20 +314,22 @@ export function TodaySchedulePanel({
                 <button
                   key={day.dateKey}
                   type="button"
-                  className={`opal-week-day${isSelected ? ' is-selected' : ''}${
-                    isToday ? ' is-today' : ''
-                  }`}
+                  className={scheduleCx(
+                    'opal-week-day',
+                    isSelected && 'is-selected',
+                    isToday && 'is-today'
+                  )}
                   aria-pressed={isSelected}
                   onClick={() => setSelectedStripDateKey(day.dateKey)}
                   title={`${day.date.getMonth() + 1}月${day.date.getDate()}日 · ${sessions.length} 节课`}
                 >
-                  <span className="opal-week-day-top">
-                    <span className="opal-week-day-char">
+                  <span className={scheduleCx('opal-week-day-top')}>
+                    <span className={scheduleCx('opal-week-day-char')}>
                       {WEEKDAY_MINI[day.date.getDay()] ?? ''}
                     </span>
-                    <span className="opal-week-day-num">{day.date.getDate()}</span>
+                    <span className={scheduleCx('opal-week-day-num')}>{day.date.getDate()}</span>
                   </span>
-                  <span className="opal-week-day-dots" aria-hidden="true">
+                  <span className={scheduleCx('opal-week-day-dots')} aria-hidden="true">
                     {colors.map((color) => (
                       <i key={color} style={{ background: color }} />
                     ))}
@@ -329,50 +341,52 @@ export function TodaySchedulePanel({
           </div>
 
           <section
-            className="today-classes-ribbon opal-timeline-ribbon"
+            className={scheduleCx('today-classes-ribbon', 'opal-timeline-ribbon')}
+            data-testid="today-classes-ribbon"
             aria-label={dayHeading.ariaLabel}
           >
-            <div className="opal-timeline">
-              <span className="opal-timeline-axis" aria-hidden="true" />
+            <div className={scheduleCx('opal-timeline')}>
+              <span className={scheduleCx('opal-timeline-axis')} aria-hidden="true" />
               {selectedStripSessions.length === 0 ? (
-                <div className="opal-timeline-empty">当天无排课</div>
+                <div className={scheduleCx('opal-timeline-empty')}>当天无排课</div>
               ) : null}
               {selectedStripSessions.map(
                 ({ course, session, state, timeHint, pendingTaskCount }) => {
                   const identity = courseDisplay(course)
                   const parityBadge = formatWeekParityBadge(session.weeks)
                   return (
-                    <div key={session.id} className={`opal-timeline-row is-${state}`}>
-                      <div className="opal-timeline-time">
+                    <div
+                      key={session.id}
+                      className={scheduleCx('opal-timeline-row', `is-${state}`)}
+                    >
+                      <div className={scheduleCx('opal-timeline-time')}>
                         <strong>{session.startTime}</strong>
                         <span>{session.endTime}</span>
                       </div>
                       <span
-                        className="opal-timeline-node"
+                        className={scheduleCx('opal-timeline-node')}
                         style={{ background: course.color }}
                         aria-hidden="true"
                       />
                       <button
                         type="button"
-                        className={[
+                        className={scheduleCx(
                           'today-ribbon-card',
                           `is-${state}`,
-                          state === 'live' ? 'is-ongoing' : '',
-                          state === 'next' || state === 'later' ? 'is-upcoming' : '',
-                          state === 'done' ? 'is-ended' : ''
-                        ]
-                          .filter(Boolean)
-                          .join(' ')}
+                          state === 'live' && 'is-ongoing',
+                          (state === 'next' || state === 'later') && 'is-upcoming',
+                          state === 'done' && 'is-ended'
+                        )}
                         style={{ '--course-color': course.color } as CSSProperties}
                         onClick={() => onOpenCourse(course)}
                         title={identity.fullLabel}
                       >
-                        <span className="today-ribbon-card-top">
-                          <span className="today-ribbon-time">
+                        <span className={scheduleCx('today-ribbon-card-top')}>
+                          <span className={scheduleCx('today-ribbon-time')}>
                             {session.startTime}–{session.endTime}
                           </span>
                           {parityBadge ? (
-                            <span className="week-parity-badge">{parityBadge}</span>
+                            <span className={scheduleCx('week-parity-badge')}>{parityBadge}</span>
                           ) : null}
                           <SessionStatePill
                             session={session}
@@ -381,9 +395,9 @@ export function TodaySchedulePanel({
                             nowMinutes={nowMinutes}
                           />
                         </span>
-                        <span className="today-ribbon-name">
+                        <span className={scheduleCx('today-ribbon-name')}>
                           <span
-                            className="today-course-dot"
+                            className={scheduleCx('today-course-dot')}
                             style={{ background: course.color }}
                             aria-hidden="true"
                           />
@@ -391,15 +405,25 @@ export function TodaySchedulePanel({
                           <SourcePill source={course.source} />
                         </span>
                         {identity.classTag ? (
-                          <span className="today-class-tag">{identity.classTag}</span>
+                          <span
+                            className={scheduleCx('today-class-tag')}
+                            data-testid="today-class-tag"
+                          >
+                            {identity.classTag}
+                          </span>
                         ) : null}
-                        <span className="today-ribbon-foot">
-                          <span className="today-ribbon-place">
+                        <span className={scheduleCx('today-ribbon-foot')}>
+                          <span className={scheduleCx('today-ribbon-place')}>
                             <MapPin size={11} aria-hidden="true" />
                             <span>{session.location || '地点待确认'}</span>
                           </span>
                           {pendingTaskCount > 0 ? (
-                            <span className="today-ribbon-pending">{pendingTaskCount} 项待交</span>
+                            <span
+                              className={scheduleCx('today-ribbon-pending')}
+                              data-testid="today-ribbon-pending"
+                            >
+                              {pendingTaskCount} 项待交
+                            </span>
                           ) : null}
                         </span>
                       </button>
@@ -412,24 +436,24 @@ export function TodaySchedulePanel({
 
           {selectedStripAllDeadlines.length > 0 ? (
             <section
-              className="opal-day-deadlines"
+              className={deadlineCx('opal-day-deadlines')}
               aria-label={effectiveStripDateKey === todayDateKey ? '今日待交截止' : '当日待交截止'}
             >
-              <div className="opal-day-deadlines-head">
+              <div className={deadlineCx('opal-day-deadlines-head')}>
                 <Clock3 size={14} aria-hidden="true" />
                 <h3>{effectiveStripDateKey === todayDateKey ? '今日待交截止' : '当日待交截止'}</h3>
-                <span className="opal-day-deadlines-count">
+                <span className={deadlineCx('opal-day-deadlines-count')}>
                   {selectedStripAllDeadlines.length} 项
                 </span>
                 <button
                   type="button"
-                  className="opal-day-deadlines-link"
+                  className={deadlineCx('opal-day-deadlines-link')}
                   onClick={() => onNavigate('tasks')}
                 >
                   前往作业
                 </button>
               </div>
-              <div className="opal-day-deadlines-list">
+              <div className={deadlineCx('opal-day-deadlines-list')}>
                 {selectedStripAllDeadlines.slice(0, 3).map((task) => {
                   const course = task.courseId ? courseById.get(task.courseId) : null
                   const due = new Date(task.dueAt)
@@ -437,29 +461,32 @@ export function TodaySchedulePanel({
                   return (
                     <button
                       type="button"
-                      className="opal-day-deadline-row"
+                      className={deadlineCx('opal-day-deadline-row')}
                       key={task.id}
                       onClick={() => onOpenTask(task)}
                     >
                       <span
-                        className="opal-day-deadline-dot"
+                        className={deadlineCx('opal-day-deadline-dot')}
                         style={{ background: course?.color ?? OPAL_TASK_DOT }}
                         aria-hidden="true"
                       />
-                      <span className="opal-day-deadline-main">
-                        <span className="opal-day-deadline-title">{task.title}</span>
-                        <span className="opal-day-deadline-course">
+                      <span className={deadlineCx('opal-day-deadline-main')}>
+                        <span className={deadlineCx('opal-day-deadline-title')}>{task.title}</span>
+                        <span className={deadlineCx('opal-day-deadline-course')}>
                           {course ? courseLabel(course) : '本地任务'}
                         </span>
                       </span>
-                      <span className="opal-day-deadline-time">
+                      <span className={deadlineCx('opal-day-deadline-time')}>
                         <strong>
                           {Number.isFinite(due.getTime()) ? formatClockLabel(due) : '--:--'}
                         </strong>
                         <span>截止</span>
                       </span>
                       {midnightHint ? (
-                        <span className="opal-day-deadline-boundary" title={midnightHint.fullHint}>
+                        <span
+                          className={deadlineCx('opal-day-deadline-boundary')}
+                          title={midnightHint.fullHint}
+                        >
                           {midnightHint.shortHint}
                         </span>
                       ) : null}
@@ -469,7 +496,7 @@ export function TodaySchedulePanel({
                 {selectedStripAllDeadlines.length > 3 ? (
                   <button
                     type="button"
-                    className="opal-day-deadlines-more"
+                    className={deadlineCx('opal-day-deadlines-more')}
                     onClick={() => onNavigate('tasks')}
                   >
                     查看全部 {selectedStripAllDeadlines.length} 项截止 →
@@ -482,23 +509,23 @@ export function TodaySchedulePanel({
       ) : null}
 
       {scheduleView === 'week' ? (
-        <div className="opal-compact-week">
+        <div className={scheduleCx('opal-compact-week')}>
           {compactWeek.columns.length === 0 || compactWeek.periods.length === 0 ? (
-            <div className="opal-compact-empty">本周暂无排课</div>
+            <div className={scheduleCx('opal-compact-empty')}>本周暂无排课</div>
           ) : (
             <div
-              className="opal-compact-week-grid"
+              className={scheduleCx('opal-compact-week-grid')}
               style={
                 {
                   '--opal-week-cols': String(compactWeek.columns.length)
                 } as CSSProperties
               }
             >
-              <span className="opal-cw-corner" aria-hidden="true" />
+              <span className={scheduleCx('opal-cw-corner')} aria-hidden="true" />
               {compactWeek.columns.map((day) => (
                 <span
                   key={`head-${day.dateKey}`}
-                  className={`opal-cw-day${day.dateKey === todayDateKey ? ' is-today' : ''}`}
+                  className={scheduleCx('opal-cw-day', day.dateKey === todayDateKey && 'is-today')}
                 >
                   <span>{WEEKDAY_MINI[day.date.getDay()] ?? ''}</span>
                   <strong>{day.date.getDate()}</strong>
@@ -506,7 +533,7 @@ export function TodaySchedulePanel({
               ))}
               {compactWeek.periods.map((period) => (
                 <Fragment key={period.key}>
-                  <span className="opal-cw-period">
+                  <span className={scheduleCx('opal-cw-period')}>
                     <strong>{period.label}</strong>
                     <span>{period.start}</span>
                   </span>
@@ -517,7 +544,10 @@ export function TodaySchedulePanel({
                     return (
                       <span
                         key={`${period.key}-${day.dateKey}`}
-                        className={`opal-cw-cell${day.dateKey === todayDateKey ? ' is-today' : ''}`}
+                        className={scheduleCx(
+                          'opal-cw-cell',
+                          day.dateKey === todayDateKey && 'is-today'
+                        )}
                       >
                         {matches.map((entry) => {
                           const identity = courseDisplay(entry.course)
@@ -525,13 +555,15 @@ export function TodaySchedulePanel({
                             <button
                               key={entry.session.id}
                               type="button"
-                              className="opal-cw-block"
+                              className={scheduleCx('opal-cw-block')}
                               style={{ '--course-color': entry.course.color } as CSSProperties}
                               onClick={() => onOpenCourse(entry.course)}
                               title={`${identity.fullLabel} · ${entry.session.startTime}–${entry.session.endTime} · ${entry.session.location || '地点待确认'}`}
                             >
-                              <span className="opal-cw-block-title">{identity.title}</span>
-                              <span className="opal-cw-block-meta">
+                              <span className={scheduleCx('opal-cw-block-title')}>
+                                {identity.title}
+                              </span>
+                              <span className={scheduleCx('opal-cw-block-meta')}>
                                 {entry.session.location || '地点待确认'}
                               </span>
                             </button>
@@ -544,13 +576,13 @@ export function TodaySchedulePanel({
               ))}
             </div>
           )}
-          <div className="opal-compact-week-foot">
-            <span className="opal-compact-foot-note">
+          <div className={scheduleCx('opal-compact-week-foot')}>
+            <span className={scheduleCx('opal-compact-foot-note')}>
               {currentWeek ? `第 ${currentWeek} 周` : '本周'} · {weekRangeLabel}
             </span>
             <button
               type="button"
-              className="opal-compact-foot-link"
+              className={scheduleCx('opal-compact-foot-link')}
               onClick={() => requestCalendarView('timetable')}
             >
               展开完整周课表 <span aria-hidden="true">↓</span>
@@ -560,12 +592,12 @@ export function TodaySchedulePanel({
       ) : null}
 
       {scheduleView === 'month' ? (
-        <div className="opal-compact-month">
-          <div className="opal-mini-month-head">
-            <strong className="opal-mini-month-title">
+        <div className={scheduleCx('opal-compact-month')}>
+          <div className={deadlineCx('opal-mini-month-head')}>
+            <strong className={deadlineCx('opal-mini-month-title')}>
               {monthCursor.getFullYear()} 年 {monthCursor.getMonth() + 1} 月
             </strong>
-            <div className="opal-mini-month-nav">
+            <div className={deadlineCx('opal-mini-month-nav')}>
               <button
                 type="button"
                 aria-label="上一月"
@@ -587,9 +619,9 @@ export function TodaySchedulePanel({
               </button>
             </div>
           </div>
-          <div className="opal-mini-month-grid">
+          <div className={deadlineCx('opal-mini-month-grid')}>
             {monthWeekdayLabels.map((label, index) => (
-              <span key={`${index}-${label}`} className="opal-mini-weekday">
+              <span key={`${index}-${label}`} className={deadlineCx('opal-mini-weekday')}>
                 {label}
               </span>
             ))}
@@ -606,15 +638,18 @@ export function TodaySchedulePanel({
                 <button
                   key={key}
                   type="button"
-                  className={`opal-mini-day${
-                    isSameMonth(date, monthCursor) ? '' : ' is-other'
-                  }${key === todayDateKey ? ' is-today' : ''}${isSelected ? ' is-selected' : ''}`}
+                  className={deadlineCx(
+                    'opal-mini-day',
+                    !isSameMonth(date, monthCursor) && 'is-other',
+                    key === todayDateKey && 'is-today',
+                    isSelected && 'is-selected'
+                  )}
                   aria-pressed={isSelected}
                   onClick={() => setSelectedMonthDateKey(key)}
                   title={`${date.getMonth() + 1}月${date.getDate()}日`}
                 >
-                  <span className="opal-mini-day-num">{date.getDate()}</span>
-                  <span className="opal-mini-day-dots" aria-hidden="true">
+                  <span className={deadlineCx('opal-mini-day-num')}>{date.getDate()}</span>
+                  <span className={deadlineCx('opal-mini-day-dots')} aria-hidden="true">
                     {colors.map((color) => (
                       <i key={color} style={{ background: color }} />
                     ))}
@@ -625,22 +660,22 @@ export function TodaySchedulePanel({
               )
             })}
           </div>
-          <div className="opal-mini-month-summary">
-            <span className="opal-mini-summary-text">
+          <div className={deadlineCx('opal-mini-month-summary')}>
+            <span className={deadlineCx('opal-mini-summary-text')}>
               {selectedMonthInfo
                 ? `${selectedMonthInfo.date.getMonth() + 1}月${selectedMonthInfo.date.getDate()}日 · ${selectedMonthInfo.sessions.length} 节课 · ${selectedMonthInfo.tasks.length} 项截止`
                 : '请选择日期'}
             </span>
-            <div className="opal-mini-summary-chips">
+            <div className={deadlineCx('opal-mini-summary-chips')}>
               {(selectedMonthInfo?.sessions ?? []).slice(0, 2).map((entry) => (
                 <button
                   key={`chip-session-${entry.session.id}`}
                   type="button"
-                  className="opal-mini-chip"
+                  className={deadlineCx('opal-mini-chip')}
                   onClick={() => onOpenCourse(entry.course)}
                 >
                   <span
-                    className="today-course-dot"
+                    className={deadlineCx('today-course-dot')}
                     style={{ background: entry.course.color }}
                     aria-hidden="true"
                   />
@@ -651,19 +686,19 @@ export function TodaySchedulePanel({
                 <button
                   key={`chip-task-${task.id}`}
                   type="button"
-                  className="opal-mini-chip is-task"
+                  className={deadlineCx('opal-mini-chip', 'is-task')}
                   onClick={() => onOpenTask(task)}
                 >
-                  <span className="today-course-dot" aria-hidden="true" />
+                  <span className={deadlineCx('today-course-dot')} aria-hidden="true" />
                   <span>{task.title}</span>
                 </button>
               ))}
             </div>
-            <div className="opal-mini-summary-actions">
+            <div className={deadlineCx('opal-mini-summary-actions')}>
               {stripDays.some((day) => day.dateKey === effectiveMonthDateKey) ? (
                 <button
                   type="button"
-                  className="opal-compact-foot-link"
+                  className={scheduleCx('opal-compact-foot-link')}
                   onClick={() => {
                     setSelectedStripDateKey(effectiveMonthDateKey)
                     setScheduleView('today')
@@ -674,7 +709,7 @@ export function TodaySchedulePanel({
               ) : null}
               <button
                 type="button"
-                className="opal-compact-foot-link"
+                className={scheduleCx('opal-compact-foot-link')}
                 onClick={() => requestCalendarView('month')}
               >
                 展开完整月视图 <span aria-hidden="true">↓</span>

@@ -9,6 +9,7 @@
     'Inter', 'HarmonyOS Sans SC', 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI Variable',
     'Segoe UI', system-ui, -apple-system, sans-serif;
   --ds-font-display: var(--ds-font-ui);
+  --ds-font-sans: var(--ds-font-ui);
   --ds-font-mono: 'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
 
   /* Precision desktop typography scale (11px functional floor) */
@@ -26,6 +27,7 @@
   --ds-leading-tight: 1.24;
   --ds-leading-snug: 1.38;
   --ds-leading-normal: 1.5;
+  --ds-leading-relaxed: 1.65;
 
   /* Spacing rhythm */
   --ds-space-1: 4px;
@@ -57,6 +59,8 @@
   --ds-surface-muted: #f5f4f0;
   --ds-surface-hover: #eeede7;
   --ds-surface-active: #e6e5de;
+  --ds-surface-elevated: var(--ds-surface);
+  --ds-surface-subtle: var(--ds-surface-muted);
 
   --ds-border: rgba(20, 24, 33, 0.085);
   --ds-border-strong: rgba(20, 24, 33, 0.16);
@@ -98,6 +102,7 @@
   --ds-shadow-card: 0 1px 2px rgba(17, 21, 31, 0.04), 0 4px 14px -6px rgba(17, 21, 31, 0.06);
   --ds-shadow-popover: 0 14px 34px -8px rgba(17, 21, 31, 0.14), 0 2px 6px rgba(17, 21, 31, 0.06);
   --ds-shadow-dialog: 0 26px 64px -16px rgba(17, 21, 31, 0.24), 0 0 0 1px rgba(17, 21, 31, 0.08);
+  --ds-shadow-xl: 0 24px 64px -12px rgba(15, 23, 42, 0.22), 0 4px 12px rgba(15, 23, 42, 0.08);
   --ds-elevation-1: var(--ds-shadow-card);
   --ds-elevation-2: var(--ds-shadow-popover);
   --ds-elevation-3: var(--ds-shadow-dialog);
@@ -176,6 +181,7 @@ html[data-theme='dark'] {
   --ds-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.36), 0 8px 20px -10px rgba(0, 0, 0, 0.45);
   --ds-shadow-popover: 0 18px 42px -10px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
   --ds-shadow-dialog: 0 32px 72px -16px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --ds-shadow-xl: 0 28px 72px -14px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
   --ds-elevation-1: var(--ds-shadow-card);
   --ds-elevation-2: var(--ds-shadow-popover);
   --ds-elevation-3: var(--ds-shadow-dialog);
@@ -219,6 +225,12 @@ html[data-theme='dark'] {
   --radius-md: var(--ds-radius-md);
   --radius-sm: var(--ds-radius-sm);
   --titlebar-height: 38px;
+  --sidebar-width: 212px;
+  --bg-subtle: var(--ds-bg-subtle);
+  --border-subtle: var(--ds-border-subtle);
+  --surface-soft: var(--ds-surface-soft);
+  --text-muted: var(--ds-text-muted);
+  --text-subtle: var(--ds-text-muted);
 }
 
 html[data-theme='dark'] {
@@ -235,6 +247,7 @@ html[data-theme='dark'] {
   --craft-surface-hover: #f4f6fa;
   --craft-border: rgba(15, 23, 42, 0.068);
   --craft-border-strong: rgba(15, 23, 42, 0.12);
+  --craft-border-subtle: rgba(15, 23, 42, 0.045);
   --craft-divider: rgba(15, 23, 42, 0.058);
   --craft-rim: inset 0 1px 0 rgba(255, 255, 255, 0.9);
   --craft-card-shadow:
@@ -262,6 +275,7 @@ html[data-theme='dark'] {
   --craft-surface-hover: #1a2130;
   --craft-border: rgba(235, 242, 255, 0.075);
   --craft-border-strong: rgba(235, 242, 255, 0.14);
+  --craft-border-subtle: rgba(235, 242, 255, 0.04);
   --craft-divider: rgba(235, 242, 255, 0.052);
   --craft-rim: inset 0 1px 0 rgba(255, 255, 255, 0.068);
   --craft-card-shadow:
@@ -341,4 +355,150 @@ html[data-theme='dark'] {
   --craft-ink-cobalt: #74a4ff;
 
   --craft-glow-hw: 13%;
+}
+
+/* Sidebar width breakpoints (from settings.css / styles.css) */
+@media (max-width: 1220px) {
+  :root {
+    --sidebar-width: 204px;
+  }
+}
+
+@media (max-width: 1120px) {
+  :root {
+    --sidebar-width: 196px;
+  }
+}
+
+@media (max-width: 960px) {
+  :root {
+    --sidebar-width: 184px;
+  }
+}
+
+/* Atelier motion + material tokens (from pages.css) */
+:root {
+  --atelier-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --atelier-route: 210ms cubic-bezier(0.22, 1, 0.36, 1);
+  --atelier-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  --atelier-theme-pop: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  --atelier-ring: 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-theme='light'] {
+  --atelier-hairline: rgba(15, 23, 42, 0.055);
+  --atelier-specular: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --atelier-lift: 0 1px 2px rgba(15, 23, 42, 0.05), 0 6px 18px -10px rgba(15, 23, 42, 0.12);
+  --atelier-perforation: rgba(15, 23, 42, 0.13);
+}
+
+html[data-theme='dark'] {
+  --atelier-hairline: rgba(235, 242, 255, 0.06);
+  --atelier-specular: inset 0 1px 0 rgba(255, 255, 255, 0.11);
+  --atelier-lift: 0 1px 2px rgba(0, 0, 0, 0.42), 0 10px 24px -14px rgba(0, 0, 0, 0.7);
+  --atelier-perforation: rgba(235, 242, 255, 0.16);
+}
+
+/* Morning Opal ? sapphire optical glass tokens (from morning-opal.css) */
+:root {
+  --opal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --opal-ease-fast: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --opal-motion: 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  --opal-motion-fast: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --opal-glass-fill: linear-gradient(180deg, #4278f2 0%, #2456c8 100%);
+  --opal-glass-fill-strong: linear-gradient(180deg, #467df5 0%, #2659ce 100%);
+  --opal-glass-ink: #ffffff;
+  --opal-halo-warm: #ffd9a8;
+  --opal-halo-cool: #a9cdff;
+  --opal-art-ink: #3f6fd8;
+
+  --opal-sheet-border: rgba(255, 255, 255, 0.92);
+  --opal-sheet-shadow:
+    inset 0 1px 0 #ffffff, 0 1px 3px rgba(37, 60, 105, 0.05),
+    0 14px 34px -8px rgba(37, 60, 105, 0.08), 0 28px 64px -20px rgba(37, 60, 105, 0.09);
+  --opal-hairline: rgba(48, 75, 120, 0.055);
+  --opal-hairline-strong: rgba(48, 75, 120, 0.09);
+  --opal-today-wash: linear-gradient(180deg, rgba(66, 120, 242, 0.075), rgba(124, 174, 255, 0.03));
+  --opal-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 4px 14px rgba(42, 66, 120, 0.06);
+  --opal-card-shadow-hover:
+    inset 0 1px 0 #ffffff, 0 6px 18px rgba(42, 66, 120, 0.09),
+    0 14px 30px -12px rgba(42, 66, 120, 0.14);
+  --opal-ink: #15213a;
+  --opal-ink-soft: #3d4c6b;
+  --opal-ink-muted: #4a5873;
+  --opal-chip-ink: #24498f;
+
+  --opal-page-1-a: #c8bcff;
+  --opal-page-1-b: #9b90f6;
+  --opal-page-1-c: #7d7cf0;
+  --opal-page-2-a: #9bc5ff;
+  --opal-page-2-b: #6ea6ff;
+  --opal-page-2-c: #5b86e8;
+  --opal-page-3-a: #fff6df;
+  --opal-page-3-b: #b9e5ff;
+  --opal-page-3-c: #7ac4ff;
+  --opal-page-4-a: #ffffff;
+  --opal-page-4-b: #ddf2ff;
+  --opal-page-4-c: #a8cfff;
+  --opal-hero-halo-a: #fffdf5;
+  --opal-hero-halo-b: #fff0d6;
+  --opal-hero-shadow: #4e66b8;
+  --opal-hero-rim: #ffffff;
+  --opal-hero-edge-a: #fff3d1;
+  --opal-hero-edge-b: #ffffff;
+  --opal-hero-edge-c: #627bcb;
+  --opal-hero-node-a: #366ae0;
+  --opal-hero-node-b: #6f67f0;
+  --opal-hero-node-fill: #ffffff;
+  --opal-hero-node-gold: #fff3d1;
+}
+
+html[data-theme='dark'] {
+  --opal-glass-fill: linear-gradient(180deg, #3d73eb 0%, #2453c4 100%);
+  --opal-glass-fill-strong: linear-gradient(180deg, #3d73eb 0%, #2453c4 100%);
+  --opal-glass-ink: #ffffff;
+  --opal-halo-warm: #7f9cf0;
+  --opal-halo-cool: #6aa8ff;
+  --opal-art-ink: #9cc2ff;
+
+  --opal-sheet-border: rgba(190, 214, 255, 0.11);
+  --opal-sheet-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 42px -12px rgba(0, 0, 0, 0.55),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+  --opal-hairline: rgba(190, 214, 255, 0.07);
+  --opal-hairline-strong: rgba(190, 214, 255, 0.1);
+  --opal-today-wash: linear-gradient(180deg, rgba(116, 164, 255, 0.09), rgba(116, 164, 255, 0.03));
+  --opal-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 18px rgba(0, 0, 0, 0.34);
+  --opal-card-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 8px 22px rgba(0, 0, 0, 0.44),
+    0 18px 34px -14px rgba(0, 0, 0, 0.5);
+  --opal-ink: #f1f5ff;
+  --opal-ink-soft: #c3cfe8;
+  --opal-ink-muted: #a9b6d1;
+  --opal-chip-ink: #cfe0ff;
+
+  --opal-page-1-a: #9a86ff;
+  --opal-page-1-b: #6f63e6;
+  --opal-page-1-c: #4b45bd;
+  --opal-page-2-a: #6b9dfa;
+  --opal-page-2-b: #3f76e4;
+  --opal-page-2-c: #2a56bb;
+  --opal-page-3-a: #a6d8ff;
+  --opal-page-3-b: #5fa9f2;
+  --opal-page-3-c: #3a79d2;
+  --opal-page-4-a: #d6e8ff;
+  --opal-page-4-b: #86b4f8;
+  --opal-page-4-c: #4c7ada;
+  --opal-hero-halo-a: #93abff;
+  --opal-hero-halo-b: #7161e4;
+  --opal-hero-shadow: #040813;
+  --opal-hero-rim: #e2ebff;
+  --opal-hero-edge-a: #fff0c8;
+  --opal-hero-edge-b: #cfe0ff;
+  --opal-hero-edge-c: #809cf2;
+  --opal-hero-node-a: #a6c8ff;
+  --opal-hero-node-b: #c0b0ff;
+  --opal-hero-node-fill: #111b32;
+  --opal-hero-node-gold: #ffe9b8;
 }

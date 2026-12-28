@@ -35,6 +35,7 @@ import {
 import { findTaskClassConflict, formatMidnightBoundaryHint } from '@shared/today-schedule'
 import { buildUpcomingWorkloadForecast, findRecentGradedEcho } from '@shared/today-delight'
 import type { ScheduleAdjustment } from '@shared/schedule-rules'
+import { createModuleCx } from '../../lib/css-modules'
 import { dismissScoreEchoId, readDismissedScoreEchoIds } from '../../lib/desk-state'
 import { ddlBurnDown } from '../../lib/format'
 import { READ_ONLY_WORKSPACE_HINT } from '../../lib/workspace-capabilities'
@@ -43,6 +44,10 @@ import { isUnclaimedEscape } from '../../components/modal-focus'
 import { SourcePill } from '../../components/SourceBadges'
 import { useCourseDisplayTools } from './course-display'
 import { syncBannerTone } from './OpalHeroArtwork'
+import workStyles from './TodayWork.module.css'
+import cardsStyles from './TodayWorkCards.module.css'
+
+const cx = createModuleCx(workStyles, cardsStyles)
 
 interface TodayWorkColumnProps {
   workspaceId: string
@@ -225,15 +230,23 @@ export function TodayWorkColumn({
   )
 
   return (
-    <section className="today-column today-work-col" aria-label="待交作业与等待批阅">
-      <div className="studio-section-head">
-        <div className="studio-section-title">
+    <section
+      className={cx('today-column', 'today-work-col')}
+      data-testid="today-work-col"
+      aria-label="待交作业与等待批阅"
+    >
+      <div className={cx('studio-section-head')}>
+        <div className={cx('studio-section-title')}>
           <h2>待交作业</h2>
-          {openCount > 0 ? <span className="studio-count-pill">{openCount}</span> : null}
+          {openCount > 0 ? (
+            <span className={cx('studio-count-pill')} data-testid="today-work-count-pill">
+              {openCount}
+            </span>
+          ) : null}
           {overdueCount > 0 ? (
             <button
               type="button"
-              className="studio-count-pill overdue studio-count-pill-btn"
+              className={cx('studio-count-pill', 'overdue', 'studio-count-pill-btn')}
               title="查看已逾期的待交作业"
               onClick={onOpenOverdueTasks}
             >
@@ -241,11 +254,11 @@ export function TodayWorkColumn({
             </button>
           ) : null}
         </div>
-        <div className="today-work-head-actions">
+        <div className={cx('today-work-head-actions')}>
           {workloadForecast.triggerLabel ? (
             <button
               type="button"
-              className={`today-whisper-trigger is-forecast${forecastOpen ? ' is-open' : ''}`}
+              className={cx('today-whisper-trigger', 'is-forecast', forecastOpen && 'is-open')}
               onClick={() => {
                 setForecastOpen((open) => !open)
                 setScoreEchoOpen(false)
@@ -254,14 +267,14 @@ export function TodayWorkColumn({
               aria-expanded={forecastOpen}
               title="展开未来 7 天作业截止与考试安排"
             >
-              <span className="today-whisper-dot" aria-hidden="true" />
+              <span className={cx('today-whisper-dot')} aria-hidden="true" />
               <span>{workloadForecast.triggerLabel}</span>
             </button>
           ) : null}
           {gradedEcho ? (
             <button
               type="button"
-              className={`today-whisper-trigger is-score${scoreEchoOpen ? ' is-open' : ''}`}
+              className={cx('today-whisper-trigger', 'is-score', scoreEchoOpen && 'is-open')}
               onClick={() => {
                 setScoreEchoOpen((open) => !open)
                 setForecastOpen(false)
@@ -269,7 +282,7 @@ export function TodayWorkColumn({
               aria-expanded={scoreEchoOpen}
               title="查看近期出分与老师批语"
             >
-              <span className="today-whisper-dot" aria-hidden="true" />
+              <span className={cx('today-whisper-dot')} aria-hidden="true" />
               <span>{gradedEcho.pillLabel}</span>
             </button>
           ) : null}
@@ -281,15 +294,15 @@ export function TodayWorkColumn({
 
       {forecastOpen && workloadForecast.triggerLabel ? (
         <div
-          className="today-forecast-drawer"
+          className={cx('today-forecast-drawer')}
           role="region"
           aria-label="未来 7 天作业截止与考试安排"
         >
-          <div className="today-forecast-head">
-            <span className="today-forecast-title">未来 7 天截止与考试</span>
+          <div className={cx('today-forecast-head')}>
+            <span className={cx('today-forecast-title')}>未来 7 天截止与考试</span>
             <button
               type="button"
-              className="today-forecast-close"
+              className={cx('today-forecast-close')}
               onClick={closeForecast}
               aria-label="关闭预测"
               title="关闭预测（Esc）"
@@ -298,32 +311,36 @@ export function TodayWorkColumn({
               <span>关闭</span>
             </button>
           </div>
-          <div className="today-forecast-days">
+          <div className={cx('today-forecast-days')}>
             {workloadForecast.days.map((day) => {
               const isSelected = activeForecastDay?.dateKey === day.dateKey
               return (
                 <button
                   key={day.dateKey}
                   type="button"
-                  className={`today-forecast-day is-${day.level}${isSelected ? ' is-selected' : ''}`}
+                  className={cx(
+                    'today-forecast-day',
+                    `is-${day.level}`,
+                    isSelected && 'is-selected'
+                  )}
                   aria-pressed={isSelected}
                   onClick={() => setSelectedForecastKey(day.dateKey)}
                 >
-                  <span className="today-forecast-dots" aria-hidden="true">
+                  <span className={cx('today-forecast-dots')} aria-hidden="true">
                     {day.totalCount === 0 ? (
-                      <span className="today-forecast-dot is-empty" />
+                      <span className={cx('today-forecast-dot', 'is-empty')} />
                     ) : (
                       Array.from({ length: Math.min(4, day.totalCount) }, (_, idx) => (
-                        <span key={idx} className="today-forecast-dot" />
+                        <span key={idx} className={cx('today-forecast-dot')} />
                       ))
                     )}
                   </span>
-                  <span className="today-forecast-label">{day.weekdayLabel}</span>
+                  <span className={cx('today-forecast-label')}>{day.weekdayLabel}</span>
                 </button>
               )
             })}
           </div>
-          <div className="today-forecast-detail">
+          <div className={cx('today-forecast-detail')}>
             {activeForecastDay && activeForecastDay.items.length > 0 ? (
               <>
                 <strong>
@@ -335,7 +352,7 @@ export function TodayWorkColumn({
                     <li key={`${item.kind}:${item.id}`}>
                       <button
                         type="button"
-                        className={`today-forecast-item is-${item.kind}`}
+                        className={cx('today-forecast-item', `is-${item.kind}`)}
                         onClick={() => {
                           closeForecast()
                           if (item.kind === 'exam') {
@@ -348,12 +365,12 @@ export function TodayWorkColumn({
                           }
                         }}
                       >
-                        <span className="today-forecast-item-kind">
+                        <span className={cx('today-forecast-item-kind')}>
                           {item.kind === 'exam' ? '考试' : '作业'}
                         </span>
-                        <span className="today-forecast-item-time">{item.timeLabel}</span>
-                        <span className="today-forecast-item-title">{item.title}</span>
-                        <span className="today-forecast-item-hint">
+                        <span className={cx('today-forecast-item-time')}>{item.timeLabel}</span>
+                        <span className={cx('today-forecast-item-title')}>{item.title}</span>
+                        <span className={cx('today-forecast-item-hint')}>
                           {item.kind === 'exam' ? '考试开始' : '作业截止'}
                         </span>
                       </button>
@@ -369,31 +386,31 @@ export function TodayWorkColumn({
       ) : null}
 
       {scoreEchoOpen && gradedEcho ? (
-        <div className="today-score-echo-slip" role="region" aria-label="近期出分与批语">
-          <div className="today-score-echo-main">
-            <div className="today-score-echo-head">
-              <span className="today-score-echo-kicker">
+        <div className={cx('today-score-echo-slip')} role="region" aria-label="近期出分与批语">
+          <div className={cx('today-score-echo-main')}>
+            <div className={cx('today-score-echo-head')}>
+              <span className={cx('today-score-echo-kicker')}>
                 {gradedEcho.isHighScore ? '稳稳高分' : '批阅回响'}
               </span>
-              <strong className="today-score-echo-title">
+              <strong className={cx('today-score-echo-title')}>
                 {gradedEcho.courseName ? `${gradedEcho.courseName} · ` : ''}
                 {gradedEcho.task.title}
               </strong>
               {gradedEcho.scoreText ? (
-                <span className="today-score-echo-grade">{gradedEcho.scoreText}</span>
+                <span className={cx('today-score-echo-grade')}>{gradedEcho.scoreText}</span>
               ) : null}
             </div>
             {gradedEcho.feedback ? (
-              <p className="today-score-echo-quote">老师批语：“{gradedEcho.feedback}”</p>
+              <p className={cx('today-score-echo-quote')}>老师批语：“{gradedEcho.feedback}”</p>
             ) : null}
           </div>
-          <div className="today-score-echo-actions">
+          <div className={cx('today-score-echo-actions')}>
             <button type="button" className="text-link" onClick={() => onOpenTask(gradedEcho.task)}>
               查看详情
             </button>
             <button
               type="button"
-              className="today-score-echo-dismiss"
+              className={cx('today-score-echo-dismiss')}
               onClick={() => {
                 setDismissedEchoIds(dismissScoreEchoId(workspaceId, gradedEcho.signature))
                 setScoreEchoOpen(false)
@@ -407,27 +424,36 @@ export function TodayWorkColumn({
         </div>
       ) : null}
 
-      <div className="today-work-list">
+      <div className={cx('today-work-list')}>
         {sereneClearHint ? (
           <div
-            className={`today-clear-state today-clear-serene${openTasks.length > 0 ? ' is-inline' : ''}`}
+            className={cx(
+              'today-clear-state',
+              'today-clear-serene',
+              openTasks.length > 0 && 'is-inline'
+            )}
             role="status"
           >
-            <svg className="today-clear-crest" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-              <circle className="today-clear-ring-outer" cx="24" cy="24" r="21" />
-              <circle className="today-clear-ring" cx="24" cy="24" r="17" />
-              <path className="today-clear-tick" d="M16 24.5 21.5 30 32.5 18.5" />
+            <svg
+              className={cx('today-clear-crest')}
+              viewBox="0 0 48 48"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle className={cx('today-clear-ring-outer')} cx="24" cy="24" r="21" />
+              <circle className={cx('today-clear-ring')} cx="24" cy="24" r="17" />
+              <path className={cx('today-clear-tick')} d="M16 24.5 21.5 30 32.5 18.5" />
             </svg>
-            <div className="today-clear-copy">
-              <div className="today-clear-headline">
-                <p className="today-clear-title">今日 DDL 已清空</p>
-                <span className="today-clear-hint">{sereneClearHint}</span>
+            <div className={cx('today-clear-copy')}>
+              <div className={cx('today-clear-headline')}>
+                <p className={cx('today-clear-title')}>今日 DDL 已清空</p>
+                <span className={cx('today-clear-hint')}>{sereneClearHint}</span>
               </div>
-              <p className="today-clear-whisper">{activeClearMessage}</p>
+              <p className={cx('today-clear-whisper')}>{activeClearMessage}</p>
             </div>
             <button
               type="button"
-              className="today-clear-cycle-btn"
+              className={cx('today-clear-cycle-btn')}
               onClick={() => setClearQuoteIndex((index) => index + 1)}
             >
               换一句
@@ -435,7 +461,7 @@ export function TodayWorkColumn({
           </div>
         ) : null}
         {openTasks.length === 0 && !sereneClearHint ? (
-          <div className={`today-clear-state tone-${syncBannerTone(dataCondition)}`}>
+          <div className={cx('today-clear-state', `tone-${syncBannerTone(dataCondition)}`)}>
             <EmptyState
               compact
               icon={todoEmptyIcon}
@@ -460,17 +486,20 @@ export function TodayWorkColumn({
             const showPortalAction = isPlatformTask(task) || portalAction.target !== null
             const portalClass =
               portalAction.kind === 'answer'
-                ? 'today-go-btn'
-                : portalAction.disabled
-                  ? 'today-go-btn subtle is-disabled'
-                  : 'today-go-btn subtle'
+                ? cx('today-go-btn')
+                : cx('today-go-btn', 'subtle', portalAction.disabled && 'is-disabled')
             return (
               <div
-                className={`today-task-row${bucket === 'overdue' ? ' is-overdue' : isUrgentToday ? ' is-urgent' : ''}`}
+                className={cx(
+                  'today-task-row',
+                  bucket === 'overdue' && 'is-overdue',
+                  isUrgentToday && 'is-urgent'
+                )}
+                data-testid="today-task-row"
                 key={task.id}
               >
                 <span
-                  className="today-task-well"
+                  className={cx('today-task-well')}
                   style={
                     {
                       '--task-course-color': course?.color ?? 'var(--ds-accent)'
@@ -480,7 +509,7 @@ export function TodayWorkColumn({
                   {statusView.canToggleLocal ? (
                     <button
                       type="button"
-                      className={`task-check${task.id === justCompletedId ? ' is-celebrating' : ''}`}
+                      className={cx('task-check', task.id === justCompletedId && 'is-celebrating')}
                       aria-label="标记为完成"
                       aria-pressed={false}
                       disabled={readOnly}
@@ -489,26 +518,33 @@ export function TodayWorkColumn({
                     >
                       <TaskCheckMark />
                       {task.id === justCompletedId ? (
-                        <span className="task-check-burst" aria-hidden="true" />
+                        <span className={cx('task-check-burst')} aria-hidden="true" />
                       ) : null}
                     </button>
                   ) : (
                     <span
-                      className="task-check is-static"
+                      className={cx('task-check', 'is-static')}
                       title="学习通作业状态由平台同步"
                       aria-label="学习通作业"
                     >
-                      <span className="today-platform-dot" aria-hidden="true" />
+                      <span className={cx('today-platform-dot')} aria-hidden="true" />
                     </span>
                   )}
                 </span>
 
-                <button type="button" className="today-task-main" onClick={() => onOpenTask(task)}>
-                  <span className="today-task-title">{task.title}</span>
-                  <span className="today-task-meta">
+                <button
+                  type="button"
+                  className={cx('today-task-main')}
+                  data-testid="today-task-main"
+                  onClick={() => onOpenTask(task)}
+                >
+                  <span className={cx('today-task-title')} data-testid="today-task-title">
+                    {task.title}
+                  </span>
+                  <span className={cx('today-task-meta')}>
                     {course ? (
                       <span
-                        className="today-course-dot"
+                        className={cx('today-course-dot')}
                         style={{ background: course.color }}
                         aria-hidden="true"
                       />
@@ -520,7 +556,7 @@ export function TodayWorkColumn({
                   </span>
                 </button>
 
-                <div className="today-task-tail">
+                <div className={cx('today-task-tail')}>
                   {draftSummary ? (
                     onOpenSubmissionWorkbench ? (
                       <button
@@ -550,7 +586,7 @@ export function TodayWorkColumn({
                   ) : null}
                   {classConflict ? (
                     <span
-                      className="ddl-class-conflict-pill"
+                      className={cx('ddl-class-conflict-pill')}
                       title={
                         classConflict.kind === 'during_class'
                           ? `截止时间与「${classConflict.courseName}」（${classConflict.startTime}–${classConflict.endTime}）上课重合，建议提前提交`
@@ -568,14 +604,17 @@ export function TodayWorkColumn({
                     {formatRemainingCompact(task.dueAt, now)}
                   </span>
                   {midnightHint ? (
-                    <span className="opal-day-deadline-boundary" title={midnightHint.fullHint}>
+                    <span
+                      className={cx('opal-day-deadline-boundary')}
+                      title={midnightHint.fullHint}
+                    >
                       {midnightHint.shortHint}
                     </span>
                   ) : null}
                   {!readOnly && onArchiveTask && canArchiveOverdueTask(task, now) ? (
                     <button
                       type="button"
-                      className="today-archive-btn"
+                      className={cx('today-archive-btn')}
                       onClick={() => onArchiveTask(task, true)}
                       title="已截止无法作答？移出待交并归档（保留“未提交”原貌，随时可恢复）"
                       aria-label="已截止无法作答，移出待交并归档"

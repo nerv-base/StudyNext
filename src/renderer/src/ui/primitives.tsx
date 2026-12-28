@@ -1,11 +1,15 @@
 import type { ButtonHTMLAttributes, CSSProperties, HTMLAttributes, ReactNode } from 'react'
 import type { CourseSession } from '@shared/types'
 import type { SessionLiveState } from '@shared/today-schedule'
+import { createModuleCx } from '../lib/css-modules'
 import { sessionProgressRatio, type DdlBurnDown } from '../lib/format'
+import styles from './Primitives.module.css'
 
 function classes(...values: Array<string | false | null | undefined>): string {
   return values.filter(Boolean).join(' ')
 }
+
+const cx = createModuleCx(styles)
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost'
 export type ButtonSize = 'sm' | 'md'
@@ -28,9 +32,7 @@ export function Button({
       type={type}
       className={classes(
         'btn',
-        'ds-button',
-        `ds-button--${variant}`,
-        `ds-button--${size}`,
+        cx('ds-button', `ds-button--${variant}`, `ds-button--${size}`),
         className
       )}
     />
@@ -44,7 +46,7 @@ interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 export function Badge({ tone = 'neutral', className, ...props }: BadgeProps) {
-  return <span {...props} className={classes('ds-badge', `ds-badge--${tone}`, className)} />
+  return <span {...props} className={classes(cx('ds-badge', `ds-badge--${tone}`), className)} />
 }
 
 interface PageHeaderProps {
@@ -65,18 +67,22 @@ export function PageHeader({
   className
 }: PageHeaderProps) {
   return (
-    <header className={classes('page-header', 'ds-page-header', className)}>
-      <div className="page-header-copy ds-page-header-copy">
+    <header className={classes('page-header', cx('ds-page-header'), className)}>
+      <div className={classes('page-header-copy', cx('ds-page-header-copy'))}>
         {eyebrow ? (
-          <div className="eyebrow ds-eyebrow">
+          <div className={classes('eyebrow', cx('ds-eyebrow'))}>
             {icon}
             {eyebrow}
           </div>
         ) : null}
-        <h1 className="page-title ds-page-title">{title}</h1>
-        {subtitle ? <p className="page-subtitle ds-page-subtitle">{subtitle}</p> : null}
+        <h1 className={classes('page-title', cx('ds-page-title'))}>{title}</h1>
+        {subtitle ? (
+          <p className={classes('page-subtitle', cx('ds-page-subtitle'))}>{subtitle}</p>
+        ) : null}
       </div>
-      {actions ? <div className="header-actions ds-page-header-actions">{actions}</div> : null}
+      {actions ? (
+        <div className={classes('header-actions', cx('ds-page-header-actions'))}>{actions}</div>
+      ) : null}
     </header>
   )
 }
@@ -92,7 +98,7 @@ interface EmptyStateProps {
 
 export function TaskCheckMark() {
   return (
-    <svg className="task-check-mark" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <svg className={cx('task-check-mark')} viewBox="0 0 16 16" fill="none" aria-hidden="true">
       <path d="M3.4 8.4 6.5 11.4 12.7 4.8" pathLength={1} />
     </svg>
   )
@@ -109,10 +115,15 @@ export function DdlBurnLine({ burn }: { burn: DdlBurnDown | null }) {
   if (!burn || burn.tone === 'cool') return null
   const clamped = Math.max(0.06, Math.min(1, burn.ratio))
   return (
-    <svg className={`ddl-ring is-${burn.tone}`} viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <circle className="ddl-ring-track" cx="8" cy="8" r="5.5" />
+    <svg
+      className={cx('ddl-ring', `is-${burn.tone}`)}
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+    >
+      <circle className={cx('ddl-ring-track')} cx="8" cy="8" r="5.5" />
       <circle
-        className="ddl-ring-arc"
+        className={cx('ddl-ring-arc')}
         cx="8"
         cy="8"
         r="5.5"
@@ -157,22 +168,22 @@ export function SessionStatePill({
     : 0
   return (
     <span
-      className={classes('today-ribbon-state', state, className)}
+      className={classes(cx('today-ribbon-state', state), className)}
       aria-label={isLive ? timeHint : undefined}
       title={isLive ? timeHint : undefined}
     >
       {isLive ? (
         <svg
-          className="session-live-ring"
+          className={cx('session-live-ring')}
           width="14"
           height="14"
           viewBox="0 0 16 16"
           fill="none"
           aria-hidden="true"
         >
-          <circle className="session-live-ring-track" cx="8" cy="8" r={SESSION_RING_RADIUS} />
+          <circle className={cx('session-live-ring-track')} cx="8" cy="8" r={SESSION_RING_RADIUS} />
           <circle
-            className="session-live-ring-fill"
+            className={cx('session-live-ring-fill')}
             cx="8"
             cy="8"
             r={SESSION_RING_RADIUS}
@@ -195,11 +206,15 @@ export function EmptyState({
   className
 }: EmptyStateProps) {
   return (
-    <div className={classes('empty-state', 'ds-empty-state', compact && 'compact', className)}>
-      {icon ? <div className="ds-empty-icon">{icon}</div> : null}
-      <div className="empty-title ds-empty-title">{title}</div>
-      {description ? <p className="empty-text ds-empty-text">{description}</p> : null}
-      {action ? <div className="ds-empty-action">{action}</div> : null}
+    <div className={classes('empty-state', cx('ds-empty-state', compact && 'compact'), className)}>
+      {icon ? <div className={cx('ds-empty-icon')}>{icon}</div> : null}
+      <div className={classes('empty-title', cx('ds-empty-title'))} data-testid="empty-state-title">
+        {title}
+      </div>
+      {description ? (
+        <p className={classes('empty-text', cx('ds-empty-text'))}>{description}</p>
+      ) : null}
+      {action ? <div className={cx('ds-empty-action')}>{action}</div> : null}
     </div>
   )
 }

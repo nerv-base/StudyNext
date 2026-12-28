@@ -1,10 +1,14 @@
 import { type JSX } from 'react'
 import { BellRing, CalendarClock, Clock3, ExternalLink, NotebookPen, Plus } from 'lucide-react'
+import { createModuleCx } from '../../lib/css-modules'
 import { errorMessage, formatDateTime, relativeTime } from '../../lib/format'
+import workStyles from './CourseWorkTabs.module.css'
 import { Badge, Button, EmptyState } from '../../ui/primitives'
 import { CourseScorePanel } from '../../components/CourseScorePanel'
 import type { CourseUpdatesTabProps } from './types'
 import { getStudyNextApi } from '@renderer/api/client'
+
+const cx = createModuleCx(workStyles)
 
 export function CourseUpdatesTab({
   course,
@@ -25,7 +29,7 @@ export function CourseUpdatesTab({
   notify
 }: CourseUpdatesTabProps): JSX.Element {
   return (
-    <div className="course-updates-pane">
+    <div className={cx('course-updates-pane')} data-testid="course-updates-pane">
       {course.source === 'chaoxing' || course.source === 'unipus' ? (
         <div style={{ marginBottom: 14 }}>
           <CourseScorePanel
@@ -50,7 +54,7 @@ export function CourseUpdatesTab({
           }
           action={
             (exams.length > 0 && onViewAllExams) || (notices.length > 0 && onViewAllNotices) ? (
-              <div className="course-empty-actions">
+              <div className={cx('course-empty-actions')}>
                 {exams.length > 0 && onViewAllExams ? (
                   <Button variant="secondary" size="sm" onClick={onViewAllExams}>
                     <CalendarClock size={13} /> 查看全部考试（{exams.length}）
@@ -68,9 +72,9 @@ export function CourseUpdatesTab({
       ) : (
         <>
           {courseExams.length > 0 ? (
-            <div className="studio-subblock">
-              <div className="studio-subhead-row">
-                <h3 className="studio-subhead">
+            <div className={cx('studio-subblock')}>
+              <div className={cx('studio-subhead-row')}>
+                <h3 className={cx('studio-subhead')}>
                   <CalendarClock size={13} /> 考试安排
                 </h3>
                 {onViewAllExams ? (
@@ -79,23 +83,25 @@ export function CourseUpdatesTab({
                   </button>
                 ) : null}
               </div>
-              <div className="studio-flat-list">
+              <div className={cx('studio-flat-list')}>
                 {courseExams.map((exam) => (
-                  <div key={exam.id} className="studio-work-row">
-                    <div className="studio-work-main">
-                      <span className="studio-work-title">{exam.title}</span>
-                      <span className="studio-work-sub">
+                  <div key={exam.id} className={cx('studio-work-row')}>
+                    <div className={cx('studio-work-main')}>
+                      <span className={cx('studio-work-title')}>{exam.title}</span>
+                      <span className={cx('studio-work-sub')}>
                         {exam.startAt ? formatDateTime(exam.startAt) : '时间待确认'}
                         {exam.endAt ? ` — ${formatDateTime(exam.endAt)}` : ''}
                       </span>
                     </div>
-                    <div className="studio-work-tail">
-                      {exam.score ? <span className="studio-score-pill">{exam.score}</span> : null}
+                    <div className={cx('studio-work-tail')}>
+                      {exam.score ? (
+                        <span className={cx('studio-score-pill')}>{exam.score}</span>
+                      ) : null}
                       {exam.examStatus ? <Badge tone="neutral">{exam.examStatus}</Badge> : null}
                       {onOpenExamReviewNote ? (
                         <button
                           type="button"
-                          className="studio-action-pill"
+                          className={cx('studio-action-pill')}
                           onClick={() => onOpenExamReviewNote(exam, course)}
                         >
                           <NotebookPen size={11} /> 备考笔记
@@ -104,7 +110,7 @@ export function CourseUpdatesTab({
                       {exam.sourceUrl ? (
                         <button
                           type="button"
-                          className="studio-action-pill"
+                          className={cx('studio-action-pill')}
                           onClick={() =>
                             void getStudyNextApi()
                               .app.openExternal(exam.sourceUrl!)
@@ -122,9 +128,9 @@ export function CourseUpdatesTab({
           ) : null}
 
           {courseNotices.length > 0 ? (
-            <div className="studio-subblock">
-              <div className="studio-subhead-row">
-                <h3 className="studio-subhead">
+            <div className={cx('studio-subblock')}>
+              <div className={cx('studio-subhead-row')}>
+                <h3 className={cx('studio-subhead')}>
                   <BellRing size={13} /> 课程通知
                 </h3>
                 {onViewAllNotices ? (
@@ -133,21 +139,23 @@ export function CourseUpdatesTab({
                   </button>
                 ) : null}
               </div>
-              <div className="studio-flat-list">
+              <div className={cx('studio-flat-list')}>
                 {courseNotices.map((notice) => (
-                  <div key={notice.id} className="studio-work-row">
-                    <div className="studio-work-main">
-                      <span className="studio-work-title">{notice.title}</span>
-                      {notice.body ? <span className="studio-work-sub">{notice.body}</span> : null}
+                  <div key={notice.id} className={cx('studio-work-row')}>
+                    <div className={cx('studio-work-main')}>
+                      <span className={cx('studio-work-title')}>{notice.title}</span>
+                      {notice.body ? (
+                        <span className={cx('studio-work-sub')}>{notice.body}</span>
+                      ) : null}
                     </div>
-                    <div className="studio-work-tail">
-                      <span className="studio-due-pill">
+                    <div className={cx('studio-work-tail')}>
+                      <span className={cx('studio-due-pill')}>
                         <Clock3 size={10} /> {relativeTime(notice.publishedAt)}
                       </span>
                       {onCreateTaskFromNotice ? (
                         <button
                           type="button"
-                          className="studio-action-pill"
+                          className={cx('studio-action-pill')}
                           onClick={() => onCreateTaskFromNotice(notice, course)}
                         >
                           <Plus size={11} /> 转为任务
@@ -156,7 +164,7 @@ export function CourseUpdatesTab({
                       {onSaveNoticeAsNote ? (
                         <button
                           type="button"
-                          className="studio-action-pill"
+                          className={cx('studio-action-pill')}
                           onClick={() => onSaveNoticeAsNote(notice, course)}
                         >
                           <NotebookPen size={11} /> 存为笔记
@@ -165,7 +173,7 @@ export function CourseUpdatesTab({
                       {notice.url ? (
                         <button
                           type="button"
-                          className="studio-action-pill"
+                          className={cx('studio-action-pill')}
                           onClick={() =>
                             void getStudyNextApi()
                               .app.openExternal(notice.url!)

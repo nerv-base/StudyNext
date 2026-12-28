@@ -27,10 +27,11 @@ import { formatDateTime, formatMinutes } from '../../lib/format'
 import { createModuleCx } from '../../lib/css-modules'
 import { Button, EmptyState } from '../../ui/primitives'
 import unipusStyles from '../../components/Unipus.module.css'
+import chapterListStyles from './CourseChaptersList.module.css'
 import chapterStyles from './CourseChaptersTab.module.css'
 import type { CourseChaptersTabProps } from './types'
 
-const cx = createModuleCx(chapterStyles, unipusStyles)
+const cx = createModuleCx(chapterStyles, chapterListStyles, unipusStyles)
 
 /**
  * U校园 单元在被动采集到真实小节目录之前（`sections` / `studyPoints` 均为空），
@@ -133,27 +134,27 @@ export function CourseChaptersTab({
   const platformName = isUnipusCourse ? 'U校园' : '学习通'
 
   return (
-    <div className="course-chapters-pane">
+    <div className={cx('course-chapters-pane')} data-testid="course-chapters-pane">
       {chapters.length > 0 || (progress?.total ?? 0) > 0 ? (
-        <div className="course-pane-bar">
-          <div className="course-progress-summary">
-            <span className="course-progress-pct">
+        <div className={cx('course-pane-bar')}>
+          <div className={cx('course-progress-summary')}>
+            <span className={cx('course-progress-pct')}>
               {progress?.percent !== null && progress?.percent !== undefined
                 ? `${progress.percent}%`
                 : progress?.state === 'no_tasks'
                   ? '暂无任务点'
                   : '—'}
             </span>
-            <div className="course-progress-bar">
+            <div className={cx('course-progress-bar')}>
               <div
-                className="course-progress-fill"
+                className={cx('course-progress-fill')}
                 style={{
                   width: `${progress?.percent ?? 0}%`,
                   background: course.color
                 }}
               />
             </div>
-            <span className="course-progress-caption">
+            <span className={cx('course-progress-caption')}>
               {progress && progress.total > 0
                 ? `已完成 ${progress.done} / ${progress.total} 个任务点${
                     unfinishedChapterCount > 0
@@ -178,11 +179,11 @@ export function CourseChaptersTab({
             </span>
           </div>
           {chapters.length > 0 ? (
-            <div className="course-pane-tools">
-              <div className="course-filter-pills" role="group" aria-label="筛选章节状态">
+            <div className={cx('course-pane-tools')}>
+              <div className={cx('course-filter-pills')} role="group" aria-label="筛选章节状态">
                 <button
                   type="button"
-                  className={chapterFilter === 'all' ? 'rail-pill active' : 'rail-pill'}
+                  className={cx('rail-pill', chapterFilter === 'all' && 'active')}
                   aria-pressed={chapterFilter === 'all'}
                   onClick={() => onChapterFilterChange('all')}
                 >
@@ -190,14 +191,14 @@ export function CourseChaptersTab({
                 </button>
                 <button
                   type="button"
-                  className={chapterFilter === 'incomplete' ? 'rail-pill active' : 'rail-pill'}
+                  className={cx('rail-pill', chapterFilter === 'incomplete' && 'active')}
                   aria-pressed={chapterFilter === 'incomplete'}
                   onClick={() => onChapterFilterChange('incomplete')}
                 >
                   未完成 {unfinishedChapterCount}
                 </button>
               </div>
-              <label className="mini-search">
+              <label className={cx('mini-search')}>
                 <Search size={12} />
                 <input
                   value={chapterQuery}
@@ -208,7 +209,7 @@ export function CourseChaptersTab({
                 {chapterQuery ? (
                   <button
                     type="button"
-                    className="course-rail-clear"
+                    className={cx('course-rail-clear')}
                     aria-label="清除章节搜索"
                     onClick={() => onChapterQueryChange('')}
                   >
@@ -226,13 +227,13 @@ export function CourseChaptersTab({
 
       {chapters.length === 0 ? (
         <>
-          <div className="course-chapters-notice is-quiet" role="status">
-            <span className="course-chapters-notice-icon" aria-hidden="true">
+          <div className={cx('course-chapters-notice', 'is-quiet')} role="status">
+            <span className={cx('course-chapters-notice-icon')} aria-hidden="true">
               <BookMarked size={14} />
             </span>
-            <div className="course-chapters-notice-copy">
-              <span className="course-chapters-notice-title">该课程暂无同步章节</span>
-              <span className="course-chapters-notice-text">
+            <div className={cx('course-chapters-notice-copy')}>
+              <span className={cx('course-chapters-notice-title')}>该课程暂无同步章节</span>
+              <span className={cx('course-chapters-notice-text')}>
                 {isUnipusCourse
                   ? '同步后 U校园 数字教材的单元、必修/选修要求与学习期限会集中显示在这里。'
                   : '章节目录尚未同步到本机；下方的课程总览已汇总本课已有的作业、课件、笔记与排课。'}
@@ -287,12 +288,13 @@ export function CourseChaptersTab({
           }
         />
       ) : (
-        <div className="course-chapters-layout">
-          <div className="course-chapters-main">
-            <div className="studio-chapter-list">
+        <div className={cx('course-chapters-layout')}>
+          <div className={cx('course-chapters-main')}>
+            <div className={cx('studio-chapter-list')}>
               {filteredChapters.map((chapter, idx) => {
                 const expanded =
                   chapterQuery.trim().length > 0 || expandedChapterIds.has(chapter.id)
+                const focused = focusedChapterId === chapter.id
                 const chPoints = pointsByChapter.get(chapter.id) ?? []
                 const donePoints = chPoints.filter((pt) => pt.status === 'done').length
                 const chPercent =
@@ -357,33 +359,30 @@ export function CourseChaptersTab({
                   <div
                     key={chapter.id}
                     data-chapter-id={chapter.id}
-                    className={[
+                    data-testid="chapter-card"
+                    data-focused={focused ? 'true' : 'false'}
+                    className={cx(
                       'chapter-card',
                       'studio-chapter',
-                      expanded ? 'expanded' : '',
-                      focusedChapterId === chapter.id ? 'focused' : ''
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
+                      expanded && 'expanded',
+                      focused && 'focused'
+                    )}
                   >
-                    <div className="studio-chapter-head">
+                    <div className={cx('studio-chapter-head')}>
                       <button
                         type="button"
-                        className="chapter-toggle studio-chapter-toggle"
+                        className={cx('chapter-toggle', 'studio-chapter-toggle')}
+                        data-testid="chapter-toggle"
                         onClick={() => onToggleChapter(chapter.id)}
                         aria-expanded={expanded}
                       >
-                        <span
-                          className={
-                            expanded ? 'studio-chapter-chev is-open' : 'studio-chapter-chev'
-                          }
-                        >
+                        <span className={cx('studio-chapter-chev', expanded && 'is-open')}>
                           <ChevronRight size={14} />
                         </span>
-                        <span className="studio-chapter-idx">
+                        <span className={cx('studio-chapter-idx')}>
                           {String(chapterNumber).padStart(2, '0')}
                         </span>
-                        <span className="studio-chapter-title">{chapter.title}</span>
+                        <span className={cx('studio-chapter-title')}>{chapter.title}</span>
                         {chapter.learningStrategy?.caption ? (
                           <span className={cx('studio-chapter-caption')}>
                             {chapter.learningStrategy.caption}
@@ -405,13 +404,19 @@ export function CourseChaptersTab({
                           </span>
                         ) : null}
                       </button>
-                      <div className="studio-chapter-right">
+                      <div className={cx('studio-chapter-right')} data-testid="chapter-right">
                         {chPoints.length > 0 ? (
-                          <span className="studio-chapter-meta-chip">
+                          <span
+                            className={cx('studio-chapter-meta-chip')}
+                            data-testid="chapter-meta-chip"
+                          >
                             {donePoints}/{chPoints.length}
                           </span>
                         ) : !isUnipusCourse && chSummary && chSummary.sectionTotal > 0 ? (
-                          <span className="studio-chapter-meta-chip">
+                          <span
+                            className={cx('studio-chapter-meta-chip')}
+                            data-testid="chapter-meta-chip"
+                          >
                             {chSummary.sectionDone}/{chSummary.sectionTotal} 节
                           </span>
                         ) : null}
@@ -431,33 +436,39 @@ export function CourseChaptersTab({
                         ) : (
                           <>
                             {requiredTaskCount ? (
-                              <span className="studio-chapter-meta-chip">
+                              <span
+                                className={cx('studio-chapter-meta-chip')}
+                                data-testid="chapter-meta-chip"
+                              >
                                 必修 {requiredTaskCount} 项
                               </span>
                             ) : null}
                             {electiveTaskCount ? (
-                              <span className="studio-chapter-meta-chip">
+                              <span
+                                className={cx('studio-chapter-meta-chip')}
+                                data-testid="chapter-meta-chip"
+                              >
                                 选修 {electiveTaskCount} 项
                               </span>
                             ) : null}
                           </>
                         )}
-                        <div className="progress-track studio-chapter-track">
+                        <div className={cx('progress-track', 'studio-chapter-track')}>
                           <div
-                            className="progress-fill"
+                            className={cx('progress-fill')}
                             style={{
                               width: `${chPercent ?? 0}%`,
                               background: course.color
                             }}
                           />
                         </div>
-                        <span className="studio-chapter-pct">
+                        <span className={cx('studio-chapter-pct')}>
                           {chPercent !== null ? `${chPercent}%` : isUnipusCourse ? '—' : '无任务点'}
                         </span>
                         {onOpenChapterNote ? (
                           <button
                             type="button"
-                            className="studio-action-pill"
+                            className={cx('studio-action-pill')}
                             title={
                               (noteCountByChapterId.get(chapter.id) ?? 0) > 0
                                 ? `打开本章节关联笔记（${noteCountByChapterId.get(chapter.id)} 篇）`
@@ -473,11 +484,12 @@ export function CourseChaptersTab({
                         ) : null}
                         <button
                           type="button"
-                          className={
-                            chapterUrl
-                              ? 'chapter-open studio-action-pill'
-                              : 'chapter-open studio-action-pill is-disabled'
-                          }
+                          className={cx(
+                            'chapter-open',
+                            'studio-action-pill',
+                            !chapterUrl && 'is-disabled'
+                          )}
+                          data-testid="chapter-open"
                           disabled={!chapterUrl}
                           aria-disabled={!chapterUrl}
                           title={
@@ -499,7 +511,7 @@ export function CourseChaptersTab({
                     </div>
 
                     {expanded && hasChildren ? (
-                      <div className="chapter-body studio-chapter-body">
+                      <div className={cx('chapter-body', 'studio-chapter-body')}>
                         {chapter.sections.map((section, sIdx) => {
                           const sectionUrl = !section.locked
                             ? isUnipusCourse
@@ -512,17 +524,14 @@ export function CourseChaptersTab({
                           return (
                             <div
                               key={`${chapter.id}-sec-${section.number || sIdx}`}
-                              className="studio-section-row"
+                              className={cx('studio-section-row')}
                             >
-                              <div className="studio-section-main">
+                              <div className={cx('studio-section-main')}>
                                 <span
-                                  className={
-                                    section.completed
-                                      ? 'studio-sec-icon done'
-                                      : section.locked
-                                        ? 'studio-sec-icon locked'
-                                        : 'studio-sec-icon'
-                                  }
+                                  className={cx(
+                                    'studio-sec-icon',
+                                    section.completed ? 'done' : section.locked ? 'locked' : null
+                                  )}
                                   title={
                                     section.completed
                                       ? '已完成'
@@ -540,23 +549,23 @@ export function CourseChaptersTab({
                                   )}
                                 </span>
                                 {section.number ? (
-                                  <span className="studio-sec-num">{section.number}</span>
+                                  <span className={cx('studio-sec-num')}>{section.number}</span>
                                 ) : null}
-                                <span className="studio-sec-title">{section.title}</span>
+                                <span className={cx('studio-sec-title')}>{section.title}</span>
                                 {section.kind && section.kind !== 'other' ? (
-                                  <span className="studio-point-meta">
+                                  <span className={cx('studio-point-meta')}>
                                     {STUDY_POINT_LABEL[section.kind]}
                                   </span>
                                 ) : null}
                                 {section.pendingCount > 0 ? (
-                                  <span className="studio-sec-pending">
+                                  <span className={cx('studio-sec-pending')}>
                                     待完成 {section.pendingCount}
                                   </span>
                                 ) : null}
                                 {sectionUrl ? (
                                   <button
                                     type="button"
-                                    className="studio-section-open"
+                                    className={cx('studio-section-open')}
                                     title={`在${platformName}官方页面打开该小节`}
                                     onClick={() =>
                                       void onOpenDestination(course, chapter, {
@@ -571,12 +580,12 @@ export function CourseChaptersTab({
                                 ) : null}
                               </div>
                               {section.resources.length > 0 ? (
-                                <div className="studio-sec-resources">
+                                <div className={cx('studio-sec-resources')}>
                                   {section.resources.map((res, rIdx) => (
                                     <button
                                       key={`${res.objectId ?? res.name}-${rIdx}`}
                                       type="button"
-                                      className="studio-resource-chip"
+                                      className={cx('studio-resource-chip')}
                                       onClick={() => {
                                         onRecordStudyActivity(course.id, chapter.id, section)
                                         void onOpenResource(res, section.sourceUrl)
@@ -601,23 +610,25 @@ export function CourseChaptersTab({
                             <button
                               key={point.id}
                               type="button"
-                              className={
-                                point.status === 'done'
-                                  ? 'study-point studio-point-row done'
-                                  : 'study-point studio-point-row'
-                              }
+                              data-testid="study-point"
+                              data-done={point.status === 'done' ? 'true' : 'false'}
+                              className={cx(
+                                'study-point',
+                                'studio-point-row',
+                                point.status === 'done' && 'done'
+                              )}
                               disabled={pendingPointId === point.id}
                               onClick={() => void onTogglePoint(point)}
                             >
-                              <span className="studio-sec-icon">
+                              <span className={cx('studio-sec-icon')}>
                                 {point.status === 'done' ? (
                                   <CheckCircle2 size={14} />
                                 ) : (
                                   <Circle size={14} />
                                 )}
                               </span>
-                              <span className="studio-sec-title">{point.title}</span>
-                              <span className="studio-point-meta">
+                              <span className={cx('studio-sec-title')}>{point.title}</span>
+                              <span className={cx('studio-point-meta')}>
                                 {STUDY_POINT_LABEL[point.kind]}
                                 {point.durationMinutes
                                   ? ` · ${formatMinutes(point.durationMinutes)}`
@@ -629,7 +640,7 @@ export function CourseChaptersTab({
                     ) : null}
 
                     {expanded && unipusChapterHint ? (
-                      <div className={`studio-chapter-body ${cx('unipus-chapter-hint-body')}`}>
+                      <div className={cx('studio-chapter-body', 'unipus-chapter-hint-body')}>
                         <p className={cx('unipus-chapter-hint-text')}>{unipusChapterHint}</p>
                         {chapterUrl ? (
                           <button
@@ -651,7 +662,7 @@ export function CourseChaptersTab({
               })}
             </div>
           </div>
-          {pulseSlot ? <aside className="course-chapters-aside">{pulseSlot}</aside> : null}
+          {pulseSlot ? <aside className={cx('course-chapters-aside')}>{pulseSlot}</aside> : null}
         </div>
       )}
     </div>

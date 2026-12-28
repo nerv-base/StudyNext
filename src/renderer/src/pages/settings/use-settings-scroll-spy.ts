@@ -35,7 +35,7 @@ export function useSettingsScrollSpy({
 
   const getContainer = useCallback((): HTMLElement | null => {
     const first = document.getElementById(sectionIds[0] ?? '')
-    return first?.closest<HTMLElement>('.main-scroll') ?? null
+    return first?.closest<HTMLElement>('[data-testid=main-scroll]') ?? null
   }, [sectionIds])
 
   const getActivationOffset = useCallback((): number => {

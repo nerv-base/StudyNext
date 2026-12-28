@@ -1,0 +1,492 @@
+/* 首页右栏：预测抽屉、出分回响与今日清零态的局部样式（显式编码最终级联值）。 */
+.today-whisper-trigger,
+.today-forecast-close {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--ds-text-muted);
+  cursor: pointer;
+  transition:
+    color var(--craft-motion-fast),
+    background-color var(--craft-motion-fast),
+    border-color var(--craft-motion-fast);
+}
+.today-whisper-trigger {
+  gap: 6px;
+  padding: 3px 9px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+.today-whisper-trigger:hover {
+  color: var(--ds-text);
+  background: color-mix(in srgb, var(--ds-text) 4%, transparent);
+}
+.today-whisper-trigger.is-open {
+  color: var(--ds-text);
+  background: color-mix(in srgb, var(--ds-text) 5%, transparent);
+  border-color: color-mix(in srgb, var(--ds-border) 90%, transparent);
+}
+.today-forecast-close {
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 1;
+}
+.today-forecast-close:hover {
+  color: var(--ds-text);
+  background: color-mix(in srgb, var(--ds-text) 5%, transparent);
+}
+.today-whisper-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ds-text-muted) 55%, transparent);
+}
+.today-whisper-trigger.is-forecast .today-whisper-dot {
+  background: color-mix(in srgb, var(--ds-warning) 74%, transparent);
+}
+.today-whisper-trigger.is-score .today-whisper-dot {
+  background: color-mix(in srgb, var(--ds-success) 74%, transparent);
+}
+.today-forecast-drawer,
+.today-score-echo-slip {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--ds-border) 80%, transparent);
+  background: var(--ds-surface);
+  box-shadow: var(--ds-shadow-card);
+  animation: today-drawer-in var(--craft-motion);
+}
+.today-forecast-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.today-forecast-title {
+  font-size: 12px;
+  font-weight: 620;
+  color: var(--ds-text-secondary);
+}
+.today-forecast-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+.today-forecast-day,
+.today-forecast-item {
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    background-color var(--craft-motion-fast),
+    border-color var(--craft-motion-fast);
+}
+.today-forecast-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 0;
+  border-radius: 9px;
+}
+.today-forecast-day:hover {
+  background: color-mix(in srgb, var(--ds-text) 4%, transparent);
+}
+.today-forecast-day.is-selected {
+  background: color-mix(in srgb, var(--ds-accent) 8%, transparent);
+  border-color: var(--ds-accent-border);
+}
+.today-forecast-dots {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 7px;
+}
+.today-forecast-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--ds-text-muted) 50%, transparent);
+  transition:
+    transform var(--craft-motion-fast),
+    background-color var(--craft-motion-fast),
+    border-color var(--craft-motion-fast);
+}
+.today-forecast-dot.is-empty {
+  border-color: color-mix(in srgb, var(--ds-text-muted) 32%, transparent);
+}
+.today-forecast-day.is-busy .today-forecast-dot {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--ds-text) 45%, transparent);
+}
+.today-forecast-day.is-crowded .today-forecast-dot {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--ds-warning) 82%, transparent);
+}
+.today-forecast-day.is-selected .today-forecast-dot {
+  transform: scale(1.22);
+}
+.today-forecast-label {
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--ds-text-muted);
+}
+.today-forecast-day.is-crowded .today-forecast-label {
+  color: var(--ds-text);
+  font-weight: 620;
+}
+.today-forecast-day.is-selected .today-forecast-label {
+  color: var(--ds-accent);
+  font-weight: 620;
+}
+.today-forecast-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--ds-border) 62%, transparent);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ds-text-secondary);
+}
+.today-forecast-detail strong {
+  font-size: 12.5px;
+  font-weight: 620;
+  color: var(--ds-text);
+}
+.today-forecast-detail span {
+  min-height: calc(1.55em * 2);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.today-forecast-detail ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 4px 0 0;
+}
+.today-forecast-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 8px;
+  color: var(--ds-text);
+  line-height: 1.45;
+  text-align: left;
+}
+.today-forecast-item:hover {
+  background: color-mix(in srgb, var(--ds-text) 4%, transparent);
+  border-color: color-mix(in srgb, var(--ds-border) 90%, transparent);
+}
+.today-forecast-close:focus-visible,
+.today-forecast-day:focus-visible,
+.today-forecast-item:focus-visible {
+  outline: 0;
+  box-shadow: var(--ds-focus-ring);
+}
+.today-forecast-close:focus-visible,
+.today-forecast-item:focus-visible {
+  border-color: var(--ds-accent-border);
+}
+.today-forecast-item-kind {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--ds-accent-border);
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent);
+  font-size: 11px;
+  font-weight: 620;
+  line-height: 1.4;
+}
+.today-forecast-item.is-exam .today-forecast-item-kind {
+  border-color: var(--ds-danger-border);
+  background: var(--ds-danger-soft);
+  color: var(--ds-danger);
+}
+.today-forecast-item-time {
+  flex: none;
+  font-family: var(--ds-font-mono);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ds-text-muted);
+}
+.today-forecast-item-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.today-forecast-item-hint {
+  flex: none;
+  font-size: 11px;
+  color: var(--ds-text-faint);
+}
+.today-score-echo-slip {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  border-left: 2px solid color-mix(in srgb, var(--ds-success) 62%, transparent);
+}
+.today-score-echo-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.today-score-echo-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 9px;
+}
+.today-score-echo-kicker {
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
+  color: var(--craft-green-ink);
+}
+.today-score-echo-title {
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ds-text);
+  overflow-wrap: anywhere;
+}
+.today-score-echo-grade {
+  flex: none;
+  font-family: var(--ds-font-mono);
+  font-size: 14px;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ds-text);
+}
+.today-score-echo-quote {
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--ds-text-secondary);
+  overflow-wrap: anywhere;
+}
+.today-score-echo-actions {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+}
+.today-score-echo-dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  color: var(--ds-text-muted);
+  cursor: pointer;
+  transition:
+    color var(--craft-motion-fast),
+    background-color var(--craft-motion-fast);
+}
+.today-score-echo-dismiss:hover {
+  color: var(--ds-text);
+  background: color-mix(in srgb, var(--ds-text) 5%, transparent);
+}
+.today-clear-state {
+  padding: 22px 18px;
+  border-radius: var(--ds-radius-lg);
+  border: 1px solid var(--ds-border);
+  background: color-mix(in srgb, var(--ds-surface) 76%, var(--ds-canvas));
+}
+.today-clear-state.tone-danger {
+  border-color: var(--ds-danger-border);
+  background: color-mix(in srgb, var(--ds-danger) 5%, var(--ds-surface));
+}
+.today-clear-state.tone-warning {
+  border-color: var(--ds-warning-border);
+  background: color-mix(in srgb, var(--ds-warning) 5%, var(--ds-surface));
+}
+.today-clear-state [class~='ds-empty-icon'] {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  color: var(--ds-accent);
+}
+.today-clear-state.tone-danger [class~='ds-empty-icon'] {
+  background: var(--ds-danger-soft);
+  border-color: var(--ds-danger-border);
+  color: var(--ds-danger);
+}
+.today-clear-state.tone-warning [class~='ds-empty-icon'] {
+  background: var(--ds-warning-soft);
+  border-color: var(--ds-warning-border);
+  color: var(--ds-warning);
+}
+.today-clear-state [class~='ds-empty-title'] {
+  font-size: 14px;
+  font-weight: 630;
+}
+.today-clear-serene {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 36px 28px;
+  border: 1px solid var(--craft-border);
+  border-radius: 18px;
+  background: var(--craft-surface);
+  box-shadow: var(--craft-card-shadow);
+  text-align: center;
+}
+.today-clear-crest {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  color: var(--craft-green-ink);
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.today-clear-ring-outer {
+  opacity: 0.32;
+}
+.today-clear-ring {
+  opacity: 0.62;
+}
+.today-clear-tick {
+  stroke-dasharray: 26;
+  animation: today-clear-tick-draw 560ms 160ms var(--ds-ease-out) both;
+}
+.today-clear-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 440px;
+}
+.today-clear-headline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.today-clear-title {
+  font-size: 14px;
+  font-weight: 640;
+  letter-spacing: -0.01em;
+  color: var(--ds-text);
+}
+.today-clear-whisper {
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--ds-text-secondary);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.today-clear-hint {
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--ds-text-muted);
+  overflow-wrap: anywhere;
+}
+.today-clear-cycle-btn {
+  padding: 3px 8px;
+  border-radius: 6px;
+  color: var(--ds-text-muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: color-mix(in srgb, var(--ds-border-strong) 90%, transparent);
+  transition:
+    color var(--craft-motion-fast),
+    text-decoration-color var(--craft-motion-fast);
+}
+.today-clear-cycle-btn:hover {
+  color: var(--ds-text);
+  text-decoration-color: color-mix(in srgb, var(--ds-text-muted) 70%, transparent);
+}
+.today-clear-serene.is-inline {
+  flex-direction: row;
+  gap: 14px;
+  padding: 15px 18px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  text-align: left;
+}
+.today-clear-serene.is-inline .today-clear-crest {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+}
+.today-clear-serene.is-inline .today-clear-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
+  align-items: flex-start;
+  gap: 3px;
+}
+.today-clear-serene.is-inline .today-clear-headline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+}
+.today-clear-serene.is-inline .today-clear-title {
+  font-size: 13.5px;
+}
+.today-clear-serene.is-inline .today-clear-whisper {
+  font-size: 12.5px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.today-clear-serene.is-inline .today-clear-cycle-btn {
+  margin-left: auto;
+}
+@keyframes today-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes today-clear-tick-draw {
+  from {
+    stroke-dashoffset: 26;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .today-forecast-drawer,
+  .today-score-echo-slip,
+  .today-clear-tick {
+    animation: none;
+  }
+  .today-whisper-trigger,
+  .today-forecast-day,
+  .today-forecast-dot,
+  .today-forecast-item,
+  .today-forecast-close,
+  .today-score-echo-dismiss,
+  .today-clear-cycle-btn {
+    transition: none;
+  }
+}

@@ -5,7 +5,9 @@ import { CHAOXING_LOGIN_URL } from '@shared/constants'
 import type { PortalState } from '@shared/types'
 import type { ToastKind } from './ToastStack'
 import { registerModal } from './modal-focus'
+import { createModuleCx } from '../lib/css-modules'
 import { errorMessage } from '../lib/format'
+import styles from './LoginDialog.module.css'
 import { getStudyNextApi } from '@renderer/api/client'
 
 interface LoginDialogProps {
@@ -14,6 +16,8 @@ interface LoginDialogProps {
   busy: boolean
   notify: (kind: ToastKind, message: string) => void
 }
+
+const cx = createModuleCx(styles)
 
 export function LoginDialog({ onClose, onAuthenticated, busy, notify }: LoginDialogProps) {
   const api = getStudyNextApi()
@@ -98,9 +102,14 @@ export function LoginDialog({ onClose, onAuthenticated, busy, notify }: LoginDia
   const loadFailed = state?.state === 'error' || state?.state === 'blocked'
 
   return createPortal(
-    <div className="login-dialog-backdrop" role="dialog" aria-modal="true" aria-label="登录学习通">
+    <div
+      className={cx('login-dialog-backdrop')}
+      role="dialog"
+      aria-modal="true"
+      aria-label="登录学习通"
+    >
       <div className="login-dialog" ref={dialogRef} tabIndex={-1}>
-        <header className="login-dialog-head">
+        <header className={cx('login-dialog-head')}>
           <div>
             <div className="eyebrow">
               <ShieldCheck size={12} /> 隔离会话 · 官方登录页
@@ -118,9 +127,14 @@ export function LoginDialog({ onClose, onAuthenticated, busy, notify }: LoginDia
             <X size={16} />
           </button>
         </header>
-        <div className="login-dialog-status">
+        <div className={cx('login-dialog-status')}>
           <span
-            className={`status-dot ${loadFailed ? 'error' : state?.state === 'ready' ? 'ready' : ''}`}
+            className={[
+              'status-dot',
+              cx(loadFailed ? 'error' : state?.state === 'ready' ? 'ready' : '')
+            ]
+              .filter(Boolean)
+              .join(' ')}
           />
           <span>
             {busy
@@ -132,8 +146,8 @@ export function LoginDialog({ onClose, onAuthenticated, busy, notify }: LoginDia
                   : '正在打开学习通登录页…'}
           </span>
         </div>
-        <div className="login-dialog-stage" ref={stageRef} />
-        <footer className="login-dialog-foot">
+        <div className={cx('login-dialog-stage')} ref={stageRef} />
+        <footer className={cx('login-dialog-foot')}>
           <span>登录后将进入账号的独立工作区。</span>
           {state?.loginState === 'logged_in' ? (
             <button type="button" className="btn small" onClick={onAuthenticated} disabled={busy}>

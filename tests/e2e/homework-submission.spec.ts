@@ -436,7 +436,7 @@ async function launchApp(): Promise<{ app: ElectronApplication; page: Page }> {
   })
   const win = await instance.firstWindow()
   await win.waitForLoadState('domcontentloaded')
-  await expect(win.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(win.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
   await instance.evaluate(({ session }) => {
     session
       .fromPartition('persist:studynext-portal')
@@ -589,7 +589,7 @@ async function openTasksPage(): Promise<void> {
 async function openTaskDetail(taskTitle: string): Promise<void> {
   await openTasksPage()
   await page.locator('[data-testid="task-row-main"]', { hasText: taskTitle }).click()
-  await expect(page.locator('.modal')).toBeVisible()
+  await expect(page.locator('[data-testid="modal-dialog"]')).toBeVisible()
 }
 
 function readPortalEditorContent(editorId: string): Promise<string | null> {
@@ -666,7 +666,7 @@ test('单题作业：醒目入口 → 授权附件跨重开保留 → 一键上�
 
   // 1. 任务详情中的醒目入口卡片：重启后已从 SQLite 恢复并授权预置附件
   await openTaskDetail('E2E 单题主观作业')
-  const detail = page.locator('.modal')
+  const detail = page.locator('[data-testid="modal-dialog"]')
   const entryCard = detail.locator('[data-testid="hw-stage-entry-card"]')
   await expect(entryCard).toBeVisible()
   await expect(entryCard).toContainText('本地草稿与一键上传提交区')
@@ -756,8 +756,8 @@ test('单题作业：醒目入口 → 授权附件跨重开保留 → 一键上�
   await expect(page.locator('[data-testid="hw-saved-hint"]')).toHaveText('草稿已保存到本机')
 
   // 5. 关闭后重开确认草稿与附件都被保留
-  await page.locator('.modal-close').click()
-  await expect(page.locator('.modal')).toHaveCount(0)
+  await page.locator('[data-testid="modal-close"]').click()
+  await expect(page.locator('[data-testid="modal-dialog"]')).toHaveCount(0)
 
   await openTaskDetail('E2E 单题主观作业')
   const reopenedCard = page.locator('[data-testid="hw-stage-entry-card"]')
@@ -781,7 +781,7 @@ test('单题作业：醒目入口 → 授权附件跨重开保留 → 一键上�
   await expect(stagedBanner).toContainText('已填入「E2E 单题主观作业」提交区')
   await expect(stagedBanner).toContainText('并暂时保存')
   await expect(stagedBanner).toContainText('已填入')
-  await expect(page.locator('.portal-overlay')).toBeVisible()
+  await expect(page.locator('[data-testid="portal-overlay"]')).toBeVisible()
 
   // 6. 服务器端确认真实文件与 saveWork（云端暂存）请求
   const uploadRequests = requests.filter((item) =>
@@ -819,7 +819,9 @@ test('单题作业：醒目入口 → 授权附件跨重开保留 → 一键上�
   await page.waitForTimeout(2_500)
   expect(await readSubmitDetectCount()).toBe(0)
   await expect(stagedBanner).toBeVisible()
-  await expect(page.locator('.toast', { hasText: '已检测到作业提交结果' })).toHaveCount(0)
+  await expect(
+    page.locator('[data-testid="toast"]', { hasText: '已检测到作业提交结果' })
+  ).toHaveCount(0)
 
   // 9. 点击真实「提交」按钮（云端草稿窗口之外的真实 POST）必须被识别为最终提交
   const submitClicked = await app.evaluate(async ({ BrowserWindow }) => {
@@ -853,17 +855,17 @@ test('单题作业：醒目入口 → 授权附件跨重开保留 → 一键上�
     timeout: 20_000
   })
 
-  await page.locator('.portal-return-btn').click()
-  await expect(page.locator('.portal-overlay')).toHaveCount(0)
+  await page.locator('[data-testid="portal-return-btn"]').click()
+  await expect(page.locator('[data-testid="portal-overlay"]')).toHaveCount(0)
 })
 
 test('多题作业：老师模板 needs_review、分题展示、载入模板与确认暂存（可从关联笔记直送）', async () => {
   await ensureSubmitDetectProbe()
 
   // 1. 从课程学习笔记把正文直送到作业提交准备区
-  await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
-  await page.locator('.course-rail-item', { hasText: COURSE_NAME }).click()
+  await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
+  await page.locator('[data-testid="course-rail-item"]', { hasText: COURSE_NAME }).click()
   await page.getByRole('tab', { name: /学习笔记/ }).click()
   await expect(page.locator('[data-testid="nb-shell"]')).toBeVisible()
 
@@ -941,7 +943,9 @@ test('多题作业：老师模板 needs_review、分题展示、载入模板与�
   await expect(reviewBanner).toContainText('请逐题核对作答正文与待交文件')
   // 多题 + 老师模板：两个 reviewReason 必须同时展示
   await expect(reviewBanner).toContainText('目标答题框中已有内容（如老师模板或云端草稿）')
-  await expect(page.locator('.toast', { hasText: '检测到 2 道主观题' })).toBeVisible()
+  await expect(
+    page.locator('[data-testid="toast"]', { hasText: '检测到 2 道主观题' })
+  ).toBeVisible()
   await expect(page.getByRole('button', { name: '确认上传并暂存，去提交' })).toBeVisible()
 
   const tabs = page.locator('[data-testid="hw-question-tabs"] [data-testid="hw-question-tab"]')
@@ -1011,7 +1015,7 @@ test('多题作业：老师模板 needs_review、分题展示、载入模板与�
   await expect(stagedBanner).toBeVisible({ timeout: 45_000 })
   await expect(stagedBanner).toContainText('已填入「E2E 多题主观作业」提交区')
   await expect(stagedBanner).toContainText('已填入 2 道题正文')
-  await expect(page.locator('.portal-overlay')).toBeVisible()
+  await expect(page.locator('[data-testid="portal-overlay"]')).toBeVisible()
 
   const firstAnswer = await readPortalEditorContent('answer2001')
   expect(firstAnswer).not.toBeNull()
@@ -1051,6 +1055,6 @@ test('多题作业：老师模板 needs_review、分题展示、载入模板与�
   expect(draftState.lastStagedAt).not.toBeNull()
   expect(draftState.answerKeys).toEqual(['answer2001', 'answer2002'])
 
-  await page.locator('.portal-return-btn').click()
-  await expect(page.locator('.portal-overlay')).toHaveCount(0)
+  await page.locator('[data-testid="portal-return-btn"]').click()
+  await expect(page.locator('[data-testid="portal-overlay"]')).toHaveCount(0)
 })

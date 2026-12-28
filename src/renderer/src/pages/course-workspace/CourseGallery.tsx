@@ -14,8 +14,12 @@ import type {
 import { SourceFilterPills, SourcePill } from '../../components/SourceBadges'
 import { JwxtAcademicProgressStrip } from '../../components/JwxtAcademicProgressStrip'
 import { pickCourseCoverPattern, type CourseCoverPattern } from '../../lib/course-schedule-display'
+import { createModuleCx } from '../../lib/css-modules'
 import type { SourceFilter } from '../../lib/platform-filter'
+import styles from './CourseGallery.module.css'
 import { buildCourseSubtitleIndex, resolveCourseSubtitle } from './types'
+
+const cx = createModuleCx(styles)
 
 /**
  * 课程封面底纹：极简建筑 / 纸艺几何，单色 currentColor + 低透明度，
@@ -30,7 +34,7 @@ export function CourseCoverPatternArt({
 }): JSX.Element {
   return (
     <svg
-      className={className ?? 'course-cover-art'}
+      className={className ?? cx('course-cover-art')}
       viewBox="0 0 260 68"
       preserveAspectRatio="xMidYMid slice"
       fill="none"
@@ -180,17 +184,22 @@ export function CourseGallery({
   )
 
   return (
-    <div className="course-gallery">
-      <header className="course-gallery-head">
-        <div className="course-gallery-head-main">
-          <h1 className="course-gallery-title">本学期课程空间</h1>
-          <p className="course-gallery-sub">
+    <div className={cx('course-gallery')}>
+      <header className={cx('course-gallery-head')}>
+        <div className={cx('course-gallery-head-main')}>
+          <h1 className={cx('course-gallery-title')}>本学期课程空间</h1>
+          <p className={cx('course-gallery-sub')}>
             {semester === '全部学期' ? '全部学期' : semester} · 共 {courses.length} 门课
             {totalPending > 0 ? ` · ${totalPending} 项待交` : ' · 暂无待交作业'}
           </p>
         </div>
         {activeCourseId ? (
-          <button type="button" className="course-gallery-back" onClick={onBackToCourse}>
+          <button
+            type="button"
+            className={cx('course-gallery-back')}
+            data-testid="course-gallery-back"
+            onClick={onBackToCourse}
+          >
             <ArrowLeft size={13} aria-hidden="true" />
             <span>回到{activeCourseName ? `「${activeCourseName}」` : '当前课程'}</span>
           </button>
@@ -198,9 +207,9 @@ export function CourseGallery({
       </header>
 
       {showToolbar ? (
-        <div className="course-gallery-toolbar">
+        <div className={cx('course-gallery-toolbar')}>
           {onQueryChange ? (
-            <label className="course-gallery-search">
+            <label className={cx('course-gallery-search')}>
               <Search size={13} aria-hidden="true" />
               <input
                 value={query}
@@ -211,7 +220,7 @@ export function CourseGallery({
               {query ? (
                 <button
                   type="button"
-                  className="course-rail-clear"
+                  className={cx('course-rail-clear')}
                   aria-label="清除课程搜索"
                   onClick={() => onQueryChange('')}
                 >
@@ -222,7 +231,7 @@ export function CourseGallery({
           ) : null}
           {onSemesterChange && semesterOptions.length > 1 ? (
             <select
-              className="course-gallery-select"
+              className={cx('course-gallery-select')}
               aria-label="筛选画廊学期"
               value={semester}
               onChange={(event) => onSemesterChange(event.target.value)}
@@ -238,7 +247,7 @@ export function CourseGallery({
           {onToggleFavoritesOnly ? (
             <button
               type="button"
-              className={favoritesOnly ? 'rail-pill active' : 'rail-pill'}
+              className={cx('rail-pill', favoritesOnly && 'active')}
               aria-pressed={favoritesOnly}
               onClick={onToggleFavoritesOnly}
             >
@@ -249,7 +258,7 @@ export function CourseGallery({
           {onToggleAttentionOnly ? (
             <button
               type="button"
-              className={attentionOnly ? 'rail-pill active' : 'rail-pill'}
+              className={cx('rail-pill', attentionOnly && 'active')}
               aria-pressed={attentionOnly}
               onClick={onToggleAttentionOnly}
             >
@@ -258,14 +267,14 @@ export function CourseGallery({
           ) : null}
           {onSourceFilterChange ? (
             <SourceFilterPills
-              className="course-gallery-source-filter"
+              className={cx('course-gallery-source-filter')}
               items={identityCourses}
               value={sourceFilter}
               onChange={onSourceFilterChange}
             />
           ) : null}
           {hasActiveFilters && onClearFilters ? (
-            <button type="button" className="course-gallery-reset" onClick={onClearFilters}>
+            <button type="button" className={cx('course-gallery-reset')} onClick={onClearFilters}>
               清除筛选
             </button>
           ) : null}
@@ -275,17 +284,17 @@ export function CourseGallery({
       <JwxtAcademicProgressStrip items={academicProgress ?? []} />
 
       {courses.length === 0 ? (
-        <div className="course-gallery-empty">
+        <div className={cx('course-gallery-empty')}>
           <LayoutGrid size={20} aria-hidden="true" />
           <p>当前筛选条件下没有课程。</p>
           {hasActiveFilters && onClearFilters ? (
-            <button type="button" className="course-gallery-clear" onClick={onClearFilters}>
+            <button type="button" className={cx('course-gallery-clear')} onClick={onClearFilters}>
               清除全部筛选
             </button>
           ) : null}
         </div>
       ) : (
-        <div className="course-gallery-grid">
+        <div className={cx('course-gallery-grid')}>
           {courses.map((course) => {
             const stats = statsMap.get(course.id)
             const progress = stats?.progress ?? null
@@ -298,23 +307,23 @@ export function CourseGallery({
             return (
               <article
                 key={course.id}
-                className={isActive ? 'course-gallery-card is-active' : 'course-gallery-card'}
+                className={cx('course-gallery-card', isActive && 'is-active')}
                 style={{ '--course-accent': course.color || 'var(--ds-accent)' } as CSSProperties}
                 onMouseMove={handlePointerMove}
               >
-                <div className="course-gallery-cover" aria-hidden="true">
+                <div className={cx('course-gallery-cover')} aria-hidden="true">
                   <CourseCoverPatternArt pattern={pickCourseCoverPattern(course.id)} />
                 </div>
-                <span className="course-gallery-badges">
+                <span className={cx('course-gallery-badges')}>
                   <SourcePill
                     source={course.source}
-                    className="course-gallery-source"
+                    className={cx('course-gallery-source')}
                     variant="gallery"
                   />
                 </span>
                 <button
                   type="button"
-                  className={course.favorite ? 'course-gallery-fav active' : 'course-gallery-fav'}
+                  className={cx('course-gallery-fav', course.favorite && 'active')}
                   aria-label={course.favorite ? `取消收藏 ${course.name}` : `收藏 ${course.name}`}
                   aria-pressed={course.favorite}
                   disabled={readOnly}
@@ -324,45 +333,45 @@ export function CourseGallery({
                 </button>
                 <button
                   type="button"
-                  className="course-gallery-body"
+                  className={cx('course-gallery-body')}
                   onClick={() => onSelectCourse(course.id)}
                 >
-                  <span className="course-gallery-name">{course.name}</span>
-                  <span className="course-gallery-meta">
+                  <span className={cx('course-gallery-name')}>{course.name}</span>
+                  <span className={cx('course-gallery-meta')}>
                     {resolveCourseSubtitle(course, subtitleIndex)}
                   </span>
                   {course.credit != null || course.courseNature ? (
-                    <span className="course-gallery-credit">
+                    <span className={cx('course-gallery-credit')}>
                       {course.credit != null ? `${course.credit} 学分` : ''}
                       {course.credit != null && course.courseNature ? ' · ' : ''}
                       {course.courseNature ?? ''}
                     </span>
                   ) : null}
                   {progress !== null ? (
-                    <span className="course-gallery-progress">
-                      <span className="course-gallery-progress-track" aria-hidden="true">
+                    <span className={cx('course-gallery-progress')}>
+                      <span className={cx('course-gallery-progress-track')} aria-hidden="true">
                         <span
-                          className="course-gallery-progress-fill"
+                          className={cx('course-gallery-progress-fill')}
                           style={{ width: `${progress}%` }}
                         />
                       </span>
-                      <span className="course-gallery-progress-pct">{progress}%</span>
+                      <span className={cx('course-gallery-progress-pct')}>{progress}%</span>
                     </span>
                   ) : null}
-                  <span className="course-gallery-facts">
+                  <span className={cx('course-gallery-facts')}>
                     {pendingTasks > 0 ? (
-                      <span className="course-gallery-fact is-attention">
+                      <span className={cx('course-gallery-fact', 'is-attention')}>
                         {pendingTasks} 项待交
                       </span>
                     ) : null}
                     {materialCount > 0 ? (
-                      <span className="course-gallery-fact">{materialCount} 份资料</span>
+                      <span className={cx('course-gallery-fact')}>{materialCount} 份资料</span>
                     ) : null}
                     {activityCount > 0 ? (
-                      <span className="course-gallery-fact">{activityCount} 次活动</span>
+                      <span className={cx('course-gallery-fact')}>{activityCount} 次活动</span>
                     ) : null}
                     {hasNoContent ? (
-                      <span className="course-gallery-fact is-muted">暂无课程内容</span>
+                      <span className={cx('course-gallery-fact', 'is-muted')}>暂无课程内容</span>
                     ) : null}
                   </span>
                 </button>

@@ -2,7 +2,9 @@ import { useEffect, useId, useRef, useState, type JSX } from 'react'
 import { createPortal } from 'react-dom'
 import { AlertTriangle, BookOpen, Download, ExternalLink, FileText, Loader2, X } from 'lucide-react'
 import { openExternalLink } from '@shared/external-link'
+import { createModuleCx } from '../lib/css-modules'
 import { errorMessage } from '../lib/format'
+import styles from './PdfPreviewModal.module.css'
 import { Button } from '../ui/primitives'
 import { registerModal } from './modal-focus'
 import type { ToastKind } from './ToastStack'
@@ -30,6 +32,8 @@ function formatBytesCompact(sizeBytes: number): string {
   if (sizeBytes < 1024 * 1024) return `${(sizeBytes / 1024).toFixed(1)} KB`
   return `${(sizeBytes / (1024 * 1024)).toFixed(2)} MB`
 }
+
+const cx = createModuleCx(styles)
 
 export function PdfPreviewModal({ target, onClose, onNotify }: PdfPreviewModalProps): JSX.Element {
   const id = useId()
@@ -125,7 +129,7 @@ export function PdfPreviewModal({ target, onClose, onNotify }: PdfPreviewModalPr
 
   return createPortal(
     <div
-      className="modal-backdrop pdf-preview-backdrop"
+      className={`modal-backdrop ${cx('pdf-preview-backdrop')}`}
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose()
@@ -133,27 +137,27 @@ export function PdfPreviewModal({ target, onClose, onNotify }: PdfPreviewModalPr
     >
       <div
         ref={dialogRef}
-        className="pdf-preview-modal"
+        className={cx('pdf-preview-modal')}
         role="dialog"
         aria-modal="true"
         aria-label={`PDF 预览：${target.title}`}
         tabIndex={-1}
       >
-        <header className="pdf-preview-header">
-          <div className="pdf-preview-title-wrap">
-            <span className="pdf-preview-icon" aria-hidden="true">
+        <header className={cx('pdf-preview-header')}>
+          <div className={cx('pdf-preview-title-wrap')}>
+            <span className={cx('pdf-preview-icon')} aria-hidden="true">
               <FileText size={16} />
             </span>
-            <div className="pdf-preview-title-copy">
+            <div className={cx('pdf-preview-title-copy')}>
               <strong title={target.title}>{target.title}</strong>
-              <span className="pdf-preview-meta">
+              <span className={cx('pdf-preview-meta')}>
                 应用内只读 PDF 预览
                 {target.pageCount ? ` · 共 ${target.pageCount} 页` : ''}
                 {sizeBytes > 0 ? ` · ${formatBytesCompact(sizeBytes)}` : ''}
               </span>
             </div>
           </div>
-          <div className="pdf-preview-actions">
+          <div className={cx('pdf-preview-actions')}>
             {target.canDownload && target.onDownload ? (
               <Button variant="secondary" size="sm" onClick={target.onDownload}>
                 <Download size={13} /> 下载到本地
@@ -168,6 +172,7 @@ export function PdfPreviewModal({ target, onClose, onNotify }: PdfPreviewModalPr
               ref={closeButtonRef}
               type="button"
               className="modal-close"
+              data-testid="modal-close"
               aria-label="关闭预览"
               onClick={onClose}
             >
@@ -177,12 +182,12 @@ export function PdfPreviewModal({ target, onClose, onNotify }: PdfPreviewModalPr
         </header>
 
         {externalOpenError ? (
-          <div className="pdf-preview-external-error" role="alert">
+          <div className={cx('pdf-preview-external-error')} role="alert">
             <AlertTriangle size={14} aria-hidden="true" />
             <span>{externalOpenError}</span>
             <button
               type="button"
-              className="pdf-preview-external-error-close"
+              className={cx('pdf-preview-external-error-close')}
               aria-label="关闭提示"
               onClick={() => setExternalOpenError(null)}
             >
@@ -191,15 +196,15 @@ export function PdfPreviewModal({ target, onClose, onNotify }: PdfPreviewModalPr
           </div>
         ) : null}
 
-        <div className="pdf-preview-body">
+        <div className={cx('pdf-preview-body')}>
           {state === 'loading' ? (
-            <div className="pdf-preview-state" role="status" aria-live="polite">
+            <div className={cx('pdf-preview-state')} role="status" aria-live="polite">
               <Loader2 size={22} className="spin" aria-hidden="true" />
               <strong>正在安全加载 PDF 文档…</strong>
               <span>文件将在应用内只读渲染，不跳出外部浏览器。</span>
             </div>
           ) : state === 'error' || !blobUrl ? (
-            <div className="pdf-preview-state is-error" role="alert">
+            <div className={cx('pdf-preview-state', 'is-error')} role="alert">
               <AlertTriangle size={22} aria-hidden="true" />
               <strong>应用内预览未能加载</strong>
               <span>
@@ -208,7 +213,7 @@ export function PdfPreviewModal({ target, onClose, onNotify }: PdfPreviewModalPr
                     ? 'PDF 预览失败，可打开所属小节在官方页面查看或下载。'
                     : 'PDF 预览失败，请下载到本地或用系统浏览器打开。')}
               </span>
-              <div className="pdf-preview-error-actions">
+              <div className={cx('pdf-preview-error-actions')}>
                 {target.canDownload && target.onDownload ? (
                   <Button variant="primary" size="sm" onClick={target.onDownload}>
                     <Download size={13} /> 下载到本地
@@ -232,7 +237,7 @@ export function PdfPreviewModal({ target, onClose, onNotify }: PdfPreviewModalPr
             </div>
           ) : (
             <iframe
-              className="pdf-preview-frame"
+              className={cx('pdf-preview-frame')}
               src={blobUrl}
               title={`PDF 预览：${target.title}`}
             />

@@ -2,7 +2,10 @@ import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } fr
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { registerModal } from './modal-focus'
+import { createModuleCx } from '../lib/css-modules'
 import styles from './Modal.module.css'
+
+const cx = createModuleCx(styles)
 
 interface ModalProps {
   title: string
@@ -66,11 +69,8 @@ export function Modal({
 
   return createPortal(
     <div
-      className={
-        frameless
-          ? 'modal-backdrop c3-modal-backdrop ' + styles.framelessBackdrop
-          : 'modal-backdrop c3-modal-backdrop'
-      }
+      className={cx('modal-backdrop', 'c3-modal-backdrop', frameless && 'framelessBackdrop')}
+      data-testid="modal-backdrop"
       role="presentation"
       onMouseDown={(event) => {
         if (dismissible && event.target === event.currentTarget) onClose()
@@ -79,32 +79,33 @@ export function Modal({
       <section
         ref={sectionRef}
         className={[
-          wide ? 'modal wide c3-modal' : 'modal c3-modal',
-          frameless ? styles.framelessModal : null,
-          className ?? null
+          cx('modal', wide && 'wide', 'c3-modal', frameless && 'framelessModal'),
+          className
         ]
           .filter(Boolean)
           .join(' ')}
+        data-testid="modal-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={subtitle ? subtitleId : undefined}
         tabIndex={-1}
       >
-        <header className={frameless ? 'modal-header ' + styles.framelessHeader : 'modal-header'}>
+        <header className={cx('modal-header', frameless && 'framelessHeader')}>
           <div>
-            <h2 className="modal-title" id={titleId}>
+            <h2 className={cx('modal-title')} id={titleId}>
               {title}
             </h2>
             {subtitle ? (
-              <p className="modal-subtitle" id={subtitleId}>
+              <p className={cx('modal-subtitle')} id={subtitleId}>
                 {subtitle}
               </p>
             ) : null}
           </div>
           <button
             type="button"
-            className={frameless ? 'modal-close ' + styles.framelessClose : 'modal-close'}
+            className={cx('modal-close', frameless && 'framelessClose')}
+            data-testid="modal-close"
             onClick={onClose}
             disabled={!dismissible}
             aria-label="关闭"
@@ -113,14 +114,18 @@ export function Modal({
           </button>
         </header>
         <div
-          className={['modal-body', frameless ? styles.framelessBody : null, bodyClassName ?? null]
+          className={[cx('modal-body', frameless && 'framelessBody'), bodyClassName]
             .filter(Boolean)
             .join(' ')}
+          data-testid="modal-body"
         >
           {children}
         </div>
         {footer ? (
-          <footer className={['modal-footer', footerClassName ?? null].filter(Boolean).join(' ')}>
+          <footer
+            className={[cx('modal-footer'), footerClassName].filter(Boolean).join(' ')}
+            data-testid="modal-footer"
+          >
             {footer}
           </footer>
         ) : null}

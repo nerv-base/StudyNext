@@ -1,0 +1,76 @@
+.app-update-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 18px;
+  border-bottom: 1px solid var(--ds-accent-border);
+  background: color-mix(in srgb, var(--ds-accent) 8%, var(--ds-surface));
+  color: var(--ds-text);
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.app-update-banner-main,
+.app-update-actions,
+.app-update-progress {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-update-banner-main > svg {
+  color: var(--ds-accent);
+  flex-shrink: 0;
+}
+
+.app-update-progress {
+  color: var(--ds-text-secondary);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-update-progress progress {
+  width: 96px;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  accent-color: var(--ds-accent);
+}
+
+.app-update-progress progress::-webkit-progress-bar {
+  background: var(--ds-border-strong);
+}
+
+.app-update-progress progress::-webkit-progress-value {
+  background: var(--ds-accent);
+  border-radius: inherit;
+}
+
+.studio-icon-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ds-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+
+.studio-icon-btn:hover {
+  background: var(--ds-surface-hover);
+  border-color: var(--ds-border);
+  color: var(--ds-text);
+}
+
+.studio-icon-btn:focus-visible {
+  outline: 0;
+  box-shadow: var(--ds-focus-ring);
+}

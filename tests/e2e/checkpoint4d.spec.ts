@@ -26,11 +26,11 @@ async function waitForFile(path: string): Promise<void> {
 }
 
 async function openCourseMaterials(classLabel: string): Promise<void> {
-  await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
+  await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
   const closeDownloads = page.getByRole('button', { name: '返回课程' })
   if ((await closeDownloads.count()) > 0) await closeDownloads.click()
-  await page.locator('.course-rail-item').filter({ hasText: classLabel }).click()
+  await page.locator('[data-testid="course-rail-item"]').filter({ hasText: classLabel }).click()
   await page.getByRole('tab', { name: /课件资料/ }).click()
   await expect(page.locator('[data-testid="course-materials-pane"]')).toBeVisible()
 }
@@ -50,7 +50,7 @@ async function launch(): Promise<void> {
   })
   page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
 }
 
 function seed(): void {
@@ -197,10 +197,10 @@ test.afterAll(async () => {
 test('课程空间按课程与教学班隔离资料，同名资料不合并', async () => {
   await openCourseMaterials('2024级1班')
   await expect(
-    page.locator('.course-rail-item').filter({ hasText: '教学班 2024级1班' })
+    page.locator('[data-testid="course-rail-item"]').filter({ hasText: '教学班 2024级1班' })
   ).toHaveCount(1)
   await expect(
-    page.locator('.course-rail-item').filter({ hasText: '教学班 2024级2班' })
+    page.locator('[data-testid="course-rail-item"]').filter({ hasText: '教学班 2024级2班' })
   ).toHaveCount(1)
   await expect(page.locator('[data-testid="material-row"]')).toHaveCount(4)
   await expect(
@@ -233,7 +233,7 @@ test('资料行展示下载状态，中断任务在重启后恢复为可重试�
     .filter({ hasText: '下载失败或中断' })
   await expect(interruptedA).toHaveCount(1)
 
-  await page.locator('.rail-downloads-btn').click()
+  await page.locator('[data-testid="rail-downloads-btn"]').click()
   const queue = page.getByRole('region', { name: '下载队列' })
   await expect(queue).toBeVisible()
   await expect(queue.locator('[data-testid="download-queue-item"]')).toHaveCount(3)

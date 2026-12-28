@@ -37,13 +37,13 @@ async function launch(): Promise<void> {
   })
   page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
 }
 
 async function openSettings(): Promise<void> {
   await page.locator('button[aria-label="设置"]').click()
   await expect(page.getByRole('heading', { name: '偏好与数据' })).toBeVisible()
-  await page.locator('.main-scroll').evaluate((element) => {
+  await page.locator('[data-testid="main-scroll"]').evaluate((element) => {
     element.scrollTop = 0
   })
 }
@@ -55,7 +55,7 @@ async function expectActive(label: string): Promise<void> {
 }
 
 async function setTheme(mode: 'light' | 'dark'): Promise<void> {
-  await page.locator(`.theme-option.${mode}`).click()
+  await page.locator(`[data-testid="theme-option-${mode}"]`).click()
   await expect.poll(() => page.evaluate(() => document.documentElement.dataset.theme)).toBe(mode)
 }
 
@@ -97,7 +97,9 @@ async function waitForScrollSettled(): Promise<void> {
   let last = Number.NaN
   let stable = 0
   for (let i = 0; i < 60; i += 1) {
-    const current = await page.locator('.main-scroll').evaluate((element) => element.scrollTop)
+    const current = await page
+      .locator('[data-testid="main-scroll"]')
+      .evaluate((element) => element.scrollTop)
     if (Math.abs(current - last) < 0.5) stable += 1
     else stable = 0
     if (stable >= 4) return
@@ -119,9 +121,9 @@ type SettingsGeometrySnapshot = {
 
 async function readSettingsGeometry(): Promise<SettingsGeometrySnapshot> {
   return page.evaluate(() => {
-    const container = document.querySelector<HTMLElement>('.main-scroll')
+    const container = document.querySelector<HTMLElement>('[data-testid="main-scroll"]')
     const nav = document.querySelector<HTMLElement>('[data-testid="settings-nav"]')
-    if (!container) throw new Error('缺少 .main-scroll')
+    if (!container) throw new Error('缺少 [data-testid="main-scroll"]')
 
     const sections = Array.from(
       document.querySelectorAll<HTMLElement>('[data-testid="settings-section"]')
@@ -228,7 +230,7 @@ type InlineSectionSnapshot = {
 async function expandSection(id: string, height: number): Promise<InlineSectionSnapshot> {
   return page.evaluate(
     ({ id: sectionId, height: nextHeight }) => {
-      const container = document.querySelector<HTMLElement>('.main-scroll')
+      const container = document.querySelector<HTMLElement>('[data-testid="main-scroll"]')
       const section = document.getElementById(sectionId)
       if (!container || !section) throw new Error(`缺少 section：${sectionId}`)
       const snapshot = {
@@ -246,7 +248,7 @@ async function expandSection(id: string, height: number): Promise<InlineSectionS
 async function restoreSection(id: string, snapshot: InlineSectionSnapshot): Promise<void> {
   await page.evaluate(
     ({ id: sectionId, previous }) => {
-      const container = document.querySelector<HTMLElement>('.main-scroll')
+      const container = document.querySelector<HTMLElement>('[data-testid="main-scroll"]')
       const section = document.getElementById(sectionId)
       if (!container || !section) throw new Error(`缺少 section：${sectionId}`)
       section.style.paddingBottom = previous.paddingBottom
@@ -264,7 +266,7 @@ async function resetSettingsView(): Promise<void> {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   const nav = page.getByRole('navigation', { name: '主导航' })
   await nav.getByRole('button', { name: '今天', exact: true }).click()
-  await expect(page.locator('.studio-today')).toBeVisible()
+  await expect(page.locator('[data-testid="today-page"]')).toBeVisible()
   await openSettings()
 }
 
@@ -339,7 +341,7 @@ test('真实 125%/150% 缩放：布局、active 可见性和 Light/Dark 截图',
   await expectActive('数据与关于')
   const metrics150 = await page.evaluate(() => {
     const nav = document.querySelector<HTMLElement>('[data-testid="settings-nav"]')!
-    const content = document.querySelector<HTMLElement>('.settings-content')!
+    const content = document.querySelector<HTMLElement>('[data-testid="settings-content"]')!
     return {
       innerWidth: window.innerWidth,
       innerHeight: window.innerHeight,
@@ -356,10 +358,12 @@ test('真实 125%/150% 缩放：布局、active 可见性和 Light/Dark 截图',
       outerWidth: window.outerWidth,
       screenWidth: window.screen.width,
       visualWidth: window.visualViewport?.width ?? null,
-      mainScrollWidth: document.querySelector<HTMLElement>('.main-scroll')?.scrollWidth ?? null,
-      mainClientWidth: document.querySelector<HTMLElement>('.main-scroll')?.clientWidth ?? null,
+      mainScrollWidth:
+        document.querySelector<HTMLElement>('[data-testid="main-scroll"]')?.scrollWidth ?? null,
+      mainClientWidth:
+        document.querySelector<HTMLElement>('[data-testid="main-scroll"]')?.clientWidth ?? null,
       layoutScrollWidth:
-        document.querySelector<HTMLElement>('.settings-layout')?.scrollWidth ?? null,
+        document.querySelector<HTMLElement>('[data-testid="settings-layout"]')?.scrollWidth ?? null,
       navScrollLeft: nav.scrollLeft,
       navDirection: getComputedStyle(nav).flexDirection,
       navItems: Array.from(nav.querySelectorAll<HTMLButtonElement>('button')).map((button) => {
@@ -411,7 +415,7 @@ test('导入结果和同步事件跨导航保持；文件 input 按现有行为�
   )
   const input = page.locator('#settings-import input[type=file]').first()
   await input.setInputFiles(fixture)
-  await expect(page.locator('#settings-import .import-result')).toContainText(
+  await expect(page.locator('#settings-import [data-testid="import-result"]')).toContainText(
     '已导入 1 个任务、1 门新课程'
   )
   await expect(input).toHaveValue('')
@@ -423,7 +427,7 @@ test('导入结果和同步事件跨导航保持；文件 input 按现有行为�
 
   await nav.getByRole('button', { name: '账号与同步', exact: true }).click()
   await nav.getByRole('button', { name: '手动导入', exact: true }).click()
-  await expect(page.locator('#settings-import .import-result')).toContainText(
+  await expect(page.locator('#settings-import [data-testid="import-result"]')).toContainText(
     '已导入 1 个任务、1 门新课程'
   )
   expect(
@@ -611,7 +615,7 @@ test('静止时内容高度变化会重新计算 active', async () => {
   await resetSettingsView()
   const target = await targetScrollFor('settings-reminders')
   await page
-    .locator('.main-scroll')
+    .locator('[data-testid="main-scroll"]')
     .evaluate((element, nextTop) => element.scrollTo({ top: nextTop, behavior: 'auto' }), target)
   await waitForActiveId('settings-reminders')
   await waitForScrollSettled()

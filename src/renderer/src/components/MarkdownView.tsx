@@ -3,6 +3,8 @@ import { AlertTriangle, CheckSquare, ExternalLink, Square, X } from 'lucide-reac
 import { openExternalLink } from '@shared/external-link'
 import { parseInlineMarkdown, parseMarkdown, type MarkdownInlineToken } from '@shared/markdown'
 import { getStudyNextApi } from '@renderer/api/client'
+import { createModuleCx } from '../lib/css-modules'
+import styles from './MarkdownView.module.css'
 
 interface MarkdownViewProps {
   content: string
@@ -11,6 +13,8 @@ interface MarkdownViewProps {
   readOnly?: boolean | undefined
   emptyPlaceholder?: string | undefined
 }
+
+const cx = createModuleCx(styles)
 
 function renderInline(
   tokens: readonly MarkdownInlineToken[],
@@ -24,7 +28,7 @@ function renderInline(
         return <Fragment key={key}>{token.text}</Fragment>
       case 'code':
         return (
-          <code key={key} className="md-inline-code">
+          <code key={key} className={cx('md-inline-code')}>
             {token.text}
           </code>
         )
@@ -39,7 +43,7 @@ function renderInline(
           <button
             key={key}
             type="button"
-            className="md-link"
+            className={cx('md-link')}
             title={token.href}
             onClick={() => onOpenLink(token.href)}
           >
@@ -78,18 +82,18 @@ export function MarkdownView({
   )
 
   if (blocks.length === 0) {
-    return <p className="md-empty">{emptyPlaceholder}</p>
+    return <p className={cx('md-empty')}>{emptyPlaceholder}</p>
   }
 
   return (
-    <div className="md-view">
+    <div className={cx('md-view')} data-testid="markdown-view">
       {externalLinkError ? (
-        <div className="md-external-alert" role="alert">
+        <div className={cx('md-external-alert')} role="alert">
           <AlertTriangle size={13} aria-hidden="true" />
           <span>{externalLinkError}</span>
           <button
             type="button"
-            className="md-external-alert-close"
+            className={cx('md-external-alert-close')}
             aria-label="关闭提示"
             onClick={() => setExternalLinkError(null)}
           >
@@ -122,13 +126,13 @@ export function MarkdownView({
           }
           case 'code':
             return (
-              <pre key={key} className="md-code-block" data-lang={block.lang || undefined}>
+              <pre key={key} className={cx('md-code-block')} data-lang={block.lang || undefined}>
                 <code>{block.code}</code>
               </pre>
             )
           case 'blockquote':
             return (
-              <blockquote key={key} className="md-blockquote">
+              <blockquote key={key} className={cx('md-blockquote')}>
                 {block.lines.map((line, lineIdx) => (
                   <p key={`${key}-q-${lineIdx}`}>
                     {renderInline(parseInlineMarkdown(line), `${key}-q-${lineIdx}`, handleOpenLink)}
@@ -137,12 +141,12 @@ export function MarkdownView({
               </blockquote>
             )
           case 'hr':
-            return <hr key={key} className="md-hr" />
+            return <hr key={key} className={cx('md-hr')} />
           case 'list': {
             const ListTag = block.ordered ? 'ol' : 'ul'
             const hasTasks = block.items.some((item) => item.checked !== undefined)
             return (
-              <ListTag key={key} className={hasTasks ? 'md-list md-task-list' : 'md-list'}>
+              <ListTag key={key} className={cx('md-list', hasTasks && 'md-task-list')}>
                 {block.items.map((item, itemIdx) => {
                   const itemKey = `${key}-i-${itemIdx}`
                   if (item.checked !== undefined) {
@@ -150,11 +154,14 @@ export function MarkdownView({
                     return (
                       <li
                         key={itemKey}
-                        className={item.checked ? 'md-task-item checked' : 'md-task-item'}
+                        className={cx('md-task-item', item.checked && 'checked')}
+                        data-testid="md-task-item"
+                        data-checked={item.checked ? 'true' : 'false'}
                       >
                         <button
                           type="button"
-                          className="md-task-toggle"
+                          className={cx('md-task-toggle')}
+                          data-testid="md-task-toggle"
                           disabled={!interactive}
                           aria-pressed={item.checked}
                           aria-label={item.checked ? '取消勾选此清单项' : '勾选此清单项'}
@@ -166,7 +173,7 @@ export function MarkdownView({
                             <Square size={14} aria-hidden="true" />
                           )}
                         </button>
-                        <span className="md-task-label">
+                        <span className={cx('md-task-label')}>
                           {renderInline(parseInlineMarkdown(item.text), itemKey, handleOpenLink)}
                         </span>
                       </li>
@@ -183,8 +190,8 @@ export function MarkdownView({
           }
           case 'table':
             return (
-              <div key={key} className="md-table-wrap">
-                <table className="md-table">
+              <div key={key} className={cx('md-table-wrap')}>
+                <table className={cx('md-table')}>
                   <thead>
                     <tr>
                       {block.headers.map((header, cellIdx) => (

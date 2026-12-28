@@ -28,12 +28,12 @@ async function launch(): Promise<void> {
   })
   page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
 }
 
 async function openCourses(): Promise<void> {
-  await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
+  await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
 }
 
 async function searchChapter(
@@ -42,18 +42,21 @@ async function searchChapter(
   chapterId: string
 ): Promise<void> {
   await page.keyboard.press('Control+K')
-  const input = page.locator('.command-input-row input')
+  const input = page.locator('[data-testid="command-input"]')
   await expect(input).toBeVisible()
   await input.fill(chapterTitle)
   const item = page
-    .locator('.command-item')
+    .locator('[data-testid="command-item"]')
     .filter({ hasText: chapterTitle })
     .filter({ hasText: courseName })
     .first()
   await expect(item).toBeVisible()
   await item.click()
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
-  await expect(page.locator('.chapter-card.focused')).toHaveAttribute('data-chapter-id', chapterId)
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
+  await expect(page.locator('[data-testid="chapter-card"][data-focused="true"]')).toHaveAttribute(
+    'data-chapter-id',
+    chapterId
+  )
 }
 
 async function chapterFixture(): Promise<{
@@ -91,11 +94,11 @@ test.beforeAll(async () => {
     await window.studynext.demo.reset()
   })
   await page.reload()
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
 })
 
 test.afterEach(async () => {
-  const close = page.locator('.modal-close')
+  const close = page.locator('[data-testid="modal-close"]')
   if ((await close.count()) > 0) {
     await close
       .first()
@@ -112,41 +115,45 @@ test.afterAll(async () => {
 
 test('课程空间切换课件资料标签保留当前课程上下文', async () => {
   await openCourses()
-  const firstCourse = page.locator('.course-rail-item').first()
-  const courseName = (await firstCourse.locator('.course-rail-name').innerText()).trim()
+  const firstCourse = page.locator('[data-testid="course-rail-item"]').first()
+  const courseName = (
+    await firstCourse.locator('[data-testid="course-rail-name"]').innerText()
+  ).trim()
   await firstCourse.click()
-  await expect(page.locator('.course-hero-title')).toHaveText(courseName)
+  await expect(page.locator('[data-testid="course-hero-title"]')).toHaveText(courseName)
 
   await page.getByRole('tab', { name: /课件资料/ }).click()
   await expect(page.locator('[data-testid="course-materials-pane"]')).toBeVisible()
-  await expect(page.locator('.course-hero-title')).toHaveText(courseName)
+  await expect(page.locator('[data-testid="course-hero-title"]')).toHaveText(courseName)
 })
 
 test('课程空间官方入口缺少可靠 URL 时禁用', async () => {
   await openCourses()
-  await page.locator('.course-rail-item').first().click()
+  await page.locator('[data-testid="course-rail-item"]').first().click()
   const officialBtn = page.getByRole('button', { name: '进入学习通课堂' })
   await expect(officialBtn).toHaveCount(1)
   await expect(officialBtn).toBeDisabled()
 })
 
 test('首页周课表课程块支持点击与键盘打开对应课程空间', async () => {
-  await page.locator('.studio-pill-item', { hasText: '今天' }).click()
-  const block = page.locator('.studio-full-week-table .week-session').first()
+  await page.locator('[data-testid="nav-item"]', { hasText: '今天' }).click()
+  const block = page
+    .locator('[data-testid="calendar-week-table"] [data-testid="calendar-week-session"]')
+    .first()
   await expect(block).toBeVisible()
-  const courseName = (await block.locator('.week-session-name').innerText()).trim()
+  const courseName = (await block.locator('[data-testid="week-session-name"]').innerText()).trim()
 
   await block.click()
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
-  await expect(page.locator('.course-hero-title')).toHaveText(courseName)
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
+  await expect(page.locator('[data-testid="course-hero-title"]')).toHaveText(courseName)
 
-  await page.locator('.studio-pill-item', { hasText: '今天' }).click()
+  await page.locator('[data-testid="nav-item"]', { hasText: '今天' }).click()
   await expect(block).toBeVisible()
   await block.focus()
   await expect(block).toBeFocused()
   await page.keyboard.press('Enter')
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
-  await expect(page.locator('.course-hero-title')).toHaveText(courseName)
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
+  await expect(page.locator('[data-testid="course-hero-title"]')).toHaveText(courseName)
 })
 
 test('命令面板章节结果定位到课程空间并展开对应章节', async () => {
@@ -157,27 +164,34 @@ test('命令面板章节结果定位到课程空间并展开对应章节', async
   expect(course).toBeTruthy()
 
   await page.keyboard.press('Control+K')
-  const input = page.locator('.command-input-row input')
+  const input = page.locator('[data-testid="command-input"]')
   await expect(input).toBeVisible()
   await input.fill(chapter.title)
-  const item = page.locator('.command-item').filter({ hasText: chapter.title }).first()
+  const item = page
+    .locator('[data-testid="command-item"]')
+    .filter({ hasText: chapter.title })
+    .first()
   await expect(item).toBeVisible()
   await item.click()
 
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
-  await expect(page.locator('.course-rail-item.active')).toContainText(course!.name)
-  const chapterCard = page.locator(`.chapter-card[data-chapter-id="${chapter.id}"]`)
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
+  await expect(page.locator('[data-testid="course-rail-item"][data-active="true"]')).toContainText(
+    course!.name
+  )
+  const chapterCard = page.locator(`[data-testid="chapter-card"][data-chapter-id="${chapter.id}"]`)
   await expect(chapterCard).toBeVisible()
-  await expect(chapterCard).toHaveClass(/focused/)
+  await expect(chapterCard).toHaveAttribute('data-focused', 'true')
 })
 
 test('4A-01 A：定位后切换到另一课程不会重放旧章节高亮', async () => {
   const { courseA, courseB, chapterA } = await chapterFixture()
   await searchChapter(courseA.name, chapterA.title, chapterA.id)
 
-  await page.locator(`.course-rail-item[data-course-id="${courseB.id}"]`).click()
-  await expect(page.locator('.course-rail-item.active')).toContainText(courseB.name)
-  await expect(page.locator('.chapter-card.focused')).toHaveCount(0)
+  await page.locator(`[data-testid="course-rail-item"][data-course-id="${courseB.id}"]`).click()
+  await expect(page.locator('[data-testid="course-rail-item"][data-active="true"]')).toContainText(
+    courseB.name
+  )
+  await expect(page.locator('[data-testid="chapter-card"][data-focused="true"]')).toHaveCount(0)
 })
 
 test('4A-01 B：连续搜索不同课程章节时只定位最新请求', async () => {
@@ -185,10 +199,12 @@ test('4A-01 B：连续搜索不同课程章节时只定位最新请求', async (
   await searchChapter(courseA.name, chapterA.title, chapterA.id)
   await searchChapter(courseB.name, chapterB.title, chapterB.id)
 
-  const focused = page.locator('.chapter-card.focused')
+  const focused = page.locator('[data-testid="chapter-card"][data-focused="true"]')
   await expect(focused).toHaveCount(1)
   await expect(focused).toHaveAttribute('data-chapter-id', chapterB.id)
-  await expect(page.locator('.course-rail-item.active')).toContainText(courseB.name)
+  await expect(page.locator('[data-testid="course-rail-item"][data-active="true"]')).toContainText(
+    courseB.name
+  )
 })
 
 test('4A-01 C：章节高亮计时结束后正常清除', async () => {
@@ -197,7 +213,7 @@ test('4A-01 C：章节高亮计时结束后正常清除', async () => {
   if (!chapter) throw new Error('演示数据中没有章节')
   const course = bootstrap.courses.find((item) => item.id === chapter.courseId)!
   await searchChapter(course.name, chapter.title, chapter.id)
-  await expect(page.locator('.chapter-card.focused')).toHaveCount(1)
+  await expect(page.locator('[data-testid="chapter-card"][data-focused="true"]')).toHaveCount(1)
   await page.waitForTimeout(3100)
-  await expect(page.locator('.chapter-card.focused')).toHaveCount(0)
+  await expect(page.locator('[data-testid="chapter-card"][data-focused="true"]')).toHaveCount(0)
 })

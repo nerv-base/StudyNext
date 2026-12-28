@@ -1,5 +1,9 @@
 import { useId, useMemo, useState, type JSX } from 'react'
 import type { WeeklyRhythmSummary } from '@shared/today-delight'
+import { createModuleCx } from '../lib/css-modules'
+import styles from './TodayRhythmCard.module.css'
+
+const cx = createModuleCx(styles)
 
 interface TodayRhythmCardProps {
   rhythm: WeeklyRhythmSummary
@@ -90,30 +94,32 @@ export function TodayRhythmCard({ rhythm }: TodayRhythmCardProps): JSX.Element {
   const activePoint = points[activeIndex]
 
   return (
-    <section className="today-rhythm-card" aria-label="近 7 天学习节拍">
-      <div className="today-rhythm-head">
-        <span className="today-rhythm-kicker">近 7 天节拍</span>
-        {leadBadge ? <span className="today-rhythm-badge">{leadBadge}</span> : null}
+    <section className={cx('today-rhythm-card')} aria-label="近 7 天学习节拍">
+      <div className={cx('today-rhythm-head')}>
+        <span className={cx('today-rhythm-kicker')}>近 7 天节拍</span>
+        {leadBadge ? <span className={cx('today-rhythm-badge')}>{leadBadge}</span> : null}
       </div>
 
-      <div className="today-rhythm-hero">
-        <div className="today-rhythm-metric">
-          <span className="today-rhythm-unit">已完成任务</span>
-          <strong className="today-rhythm-number">{rhythm.totalCompleted}</strong>
-          <span className="today-rhythm-unit">项 · 更新笔记 {rhythm.totalNotesUpdated} 篇</span>
+      <div className={cx('today-rhythm-hero')}>
+        <div className={cx('today-rhythm-metric')}>
+          <span className={cx('today-rhythm-unit')}>已完成任务</span>
+          <strong className={cx('today-rhythm-number')}>{rhythm.totalCompleted}</strong>
+          <span className={cx('today-rhythm-unit')}>
+            项 · 更新笔记 {rhythm.totalNotesUpdated} 篇
+          </span>
         </div>
-        {deltaLabel ? <span className="today-rhythm-delta">{deltaLabel}</span> : null}
+        {deltaLabel ? <span className={cx('today-rhythm-delta')}>{deltaLabel}</span> : null}
       </div>
 
       <div
-        className="today-rhythm-chart"
+        className={cx('today-rhythm-chart')}
         onMouseLeave={() => setHoveredIndex(null)}
         role="group"
         aria-label="最近七日任务完成与笔记更新合计趋势"
       >
-        <div className="today-rhythm-plot" aria-hidden="true">
+        <div className={cx('today-rhythm-plot')} aria-hidden="true">
           <svg
-            className="today-rhythm-svg"
+            className={cx('today-rhythm-svg')}
             viewBox={`0 0 ${SVG_W} ${SVG_H}`}
             preserveAspectRatio="none"
           >
@@ -124,15 +130,20 @@ export function TodayRhythmCard({ rhythm }: TodayRhythmCardProps): JSX.Element {
               </linearGradient>
             </defs>
             {areaPath ? (
-              <path className="today-rhythm-area" d={areaPath} fill={`url(#${gradId})`} />
+              <path className={cx('today-rhythm-area')} d={areaPath} fill={`url(#${gradId})`} />
             ) : null}
             {linePath ? (
-              <path d={linePath} fill="none" className="today-rhythm-line" strokeLinecap="round" />
+              <path
+                d={linePath}
+                fill="none"
+                className={cx('today-rhythm-line')}
+                strokeLinecap="round"
+              />
             ) : null}
           </svg>
           {activePoint ? (
             <span
-              className="today-rhythm-halo"
+              className={cx('today-rhythm-halo')}
               style={{
                 left: `${(activePoint.x / SVG_W) * 100}%`,
                 top: `${(activePoint.y / SVG_H) * 100}%`
@@ -145,7 +156,11 @@ export function TodayRhythmCard({ rhythm }: TodayRhythmCardProps): JSX.Element {
             return (
               <span
                 key={rhythm.days[idx]!.dateKey}
-                className={`today-rhythm-dot${isSelected ? ' is-active' : ''}${hasActivity ? ' has-activity' : ''}`}
+                className={cx(
+                  'today-rhythm-dot',
+                  isSelected && 'is-active',
+                  hasActivity && 'has-activity'
+                )}
                 style={{
                   left: `${(pt.x / SVG_W) * 100}%`,
                   top: `${(pt.y / SVG_H) * 100}%`
@@ -155,12 +170,16 @@ export function TodayRhythmCard({ rhythm }: TodayRhythmCardProps): JSX.Element {
           })}
         </div>
 
-        <div className="today-rhythm-days">
+        <div className={cx('today-rhythm-days')}>
           {rhythm.days.map((day, idx) => (
             <button
               key={day.dateKey}
               type="button"
-              className={`today-rhythm-day-btn${idx === activeIndex ? ' is-active' : ''}${day.isToday ? ' is-today' : ''}`}
+              className={cx(
+                'today-rhythm-day-btn',
+                idx === activeIndex && 'is-active',
+                day.isToday && 'is-today'
+              )}
               onMouseEnter={() => setHoveredIndex(idx)}
               onClick={() => {
                 setHoveredIndex(null)
@@ -169,13 +188,13 @@ export function TodayRhythmCard({ rhythm }: TodayRhythmCardProps): JSX.Element {
               aria-pressed={idx === (selectedIndex ?? defaultIndex)}
               aria-label={`${day.shortDate} 周${day.weekdayLabel}：完成 ${day.taskCount} 项任务，更新 ${day.noteCount} 篇笔记`}
             >
-              <span className="today-rhythm-day-label">{day.weekdayLabel}</span>
+              <span className={cx('today-rhythm-day-label')}>{day.weekdayLabel}</span>
             </button>
           ))}
         </div>
       </div>
 
-      <p className="today-rhythm-caption" title={dayCaption}>
+      <p className={cx('today-rhythm-caption')} title={dayCaption}>
         {dayCaption}
       </p>
     </section>

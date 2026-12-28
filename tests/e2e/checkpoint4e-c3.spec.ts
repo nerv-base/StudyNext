@@ -28,7 +28,7 @@ async function launch(): Promise<void> {
   })
   page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
 }
 
 async function noHorizontalOverflow(): Promise<boolean> {
@@ -47,30 +47,32 @@ test.afterAll(async () => {
 })
 
 test('C3 shell uses one active navigation item and keeps keyboard focus visible', async () => {
-  await expect(page.locator('.app-shell.c3-shell')).toHaveCount(1)
-  await expect(page.locator('.nav-item[aria-current="page"]')).toHaveCount(1)
+  await expect(page.locator('[data-testid="app-shell"]')).toHaveCount(1)
+  await expect(page.locator('[data-testid="nav-item"][aria-current="page"]')).toHaveCount(1)
 
-  const firstNav = page.locator('.nav-item').first()
+  const firstNav = page.locator('[data-testid="nav-item"]').first()
   await firstNav.focus()
   await expect(firstNav).toBeFocused()
   const shadow = await firstNav.evaluate((element) => getComputedStyle(element).boxShadow)
   expect(shadow).not.toBe('none')
 
   await firstNav.press('Enter')
-  await expect(page.locator('.nav-item[aria-current="page"]')).toHaveCount(1)
+  await expect(page.locator('[data-testid="nav-item"][aria-current="page"]')).toHaveCount(1)
 })
 
 test('Today and Settings stay usable at 1024 and 900 without page overflow', async () => {
   for (const width of [1024, 900]) {
     await page.setViewportSize({ width, height: 900 })
-    await page.locator('.studio-pill-item', { hasText: '今天' }).click()
-    await expect(page.locator('.studio-today')).toBeVisible()
+    await page.locator('[data-testid="nav-item"]', { hasText: '今天' }).click()
+    await expect(page.locator('[data-testid="today-page"]')).toBeVisible()
     expect(await noHorizontalOverflow()).toBe(true)
 
     await page.locator('button[aria-label="设置"]').click()
     await expect(page.getByRole('heading', { name: '偏好与数据' })).toBeVisible()
     expect(await noHorizontalOverflow()).toBe(true)
-    await expect(page.locator('[data-testid="ds-settings-page"] .settings-content')).toBeVisible()
+    await expect(
+      page.locator('[data-testid="ds-settings-page"] [data-testid="settings-content"]')
+    ).toBeVisible()
     await expect(page.locator('[data-testid="settings-nav-item"]')).toHaveCount(6)
   }
   await page.setViewportSize({ width: 1280, height: 900 })
@@ -88,20 +90,20 @@ test('Settings scroll-spy still marks exactly one section after C3 chrome change
 })
 
 test('C3 modal enter animation preserves C2 focus trap and Escape restoration', async () => {
-  await page.locator('.studio-pill-item', { hasText: '作业' }).click()
+  await page.locator('[data-testid="nav-item"]', { hasText: '作业' }).click()
   const trigger = page.getByRole('button', { name: '新建任务' }).first()
   await trigger.click()
 
-  const modal = page.locator('.c3-modal')
+  const modal = page.locator('[data-testid="modal-dialog"]')
   await expect(modal).toBeVisible()
-  await expect(page.locator('.c3-modal-backdrop')).toBeVisible()
-  expect(await modal.evaluate((element) => getComputedStyle(element).animationName)).toBe(
+  await expect(page.locator('[data-testid="modal-backdrop"]')).toBeVisible()
+  expect(await modal.evaluate((element) => getComputedStyle(element).animationName)).toContain(
     'c3-dialog-in'
   )
   expect(await page.evaluate(() => document.querySelector('#root')?.hasAttribute('inert'))).toBe(
     true
   )
-  await expect(page.locator('.modal-body input').first()).toBeFocused()
+  await expect(page.locator('[data-testid="modal-body"] input').first()).toBeFocused()
 
   await page.keyboard.press('Escape')
   await expect(modal).toHaveCount(0)
@@ -113,9 +115,9 @@ test('C3 modal enter animation preserves C2 focus trap and Escape restoration', 
 
 test('C3 modal entry motion is disabled for prefers-reduced-motion', async () => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.locator('.studio-pill-item', { hasText: '作业' }).click()
+  await page.locator('[data-testid="nav-item"]', { hasText: '作业' }).click()
   await page.getByRole('button', { name: '新建任务' }).first().click()
-  const modal = page.locator('.c3-modal')
+  const modal = page.locator('[data-testid="modal-dialog"]')
   await expect(modal).toBeVisible()
   expect(await modal.evaluate((element) => getComputedStyle(element).animationName)).toBe('none')
   await page.keyboard.press('Escape')

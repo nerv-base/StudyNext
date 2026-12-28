@@ -5,25 +5,13 @@ const DEFAULT_TS_MAX_LINES = 800
 const DEFAULT_CSS_MAX_LINES = 1050
 const CSS_MODULE_MAX_LINES = 500
 
-// 终态只保留设计 token、基础层与 CSS Modules；迁移期额外允许以下 10 张存量全局样式表。
+// 终态只保留设计 token、基础层与 CSS Modules；不再允许任何存量全局样式表。
 const CORE_GLOBAL_CSS_FILES = new Set([
   'src/renderer/src/ui/tokens.css',
-  'src/renderer/src/ui/base.css',
-  'src/renderer/src/ui/layers.css'
+  'src/renderer/src/ui/base.css'
 ])
 
-const LEGACY_GLOBAL_CSS_FILES = new Set([
-  'src/renderer/src/styles.css',
-  'src/renderer/src/ui/calendar.css',
-  'src/renderer/src/ui/course-studio.css',
-  'src/renderer/src/ui/craft-delight.css',
-  'src/renderer/src/ui/morning-opal.css',
-  'src/renderer/src/ui/pages.css',
-  'src/renderer/src/ui/primitives.css',
-  'src/renderer/src/ui/settings.css',
-  'src/renderer/src/ui/studio.css',
-  'src/renderer/src/ui/tasks-v2.css'
-])
+const LEGACY_GLOBAL_CSS_FILES = new Set()
 
 const ALLOWED_GLOBAL_SELECTORS = new Set([
   'html',
@@ -51,18 +39,6 @@ const LEGACY_LINE_CEILINGS = {
   'src/main/portal/homework-staging.ts': 990,
   'src/main/portal/service.ts': 1520,
   'src/main/storage/store.ts': 870,
-  'src/renderer/src/components/CommandPalette.tsx': 1460,
-  'src/renderer/src/pages/Calendar.tsx': 1580,
-  'src/renderer/src/pages/CourseWorkspace.tsx': 1530,
-  'src/renderer/src/pages/Dashboard.tsx': 850,
-  'src/renderer/src/pages/Portal.tsx': 910,
-  'src/renderer/src/styles.css': 3200,
-  'src/renderer/src/ui/course-studio.css': 2130,
-  'src/renderer/src/ui/craft-delight.css': 4150,
-  'src/renderer/src/ui/morning-opal.css': 3480,
-  'src/renderer/src/ui/pages.css': 3000,
-  'src/renderer/src/ui/settings.css': 1260,
-  'src/renderer/src/ui/studio.css': 5410,
   'src/shared/materials.ts': 920,
   'src/shared/today-schedule.ts': 940,
   'src/shared/types.ts': 1490
@@ -238,7 +214,7 @@ function runArchitectureCheck(rootDir, options = {}) {
         violations.push({
           rule: 'new-file-line-limit',
           file: relativePath,
-          message: `新增 CSS 文件共 ${lines} 行，超过上限 ${DEFAULT_CSS_MAX_LINES} 行；请拆分样式表并按 layers.css 的 @layer 规范引入。`
+          message: `新增 CSS 文件共 ${lines} 行，超过上限 ${DEFAULT_CSS_MAX_LINES} 行；请拆分样式表或迁移为 *.module.css。`
         })
       }
     } else if (lines > DEFAULT_TS_MAX_LINES) {
@@ -250,7 +226,7 @@ function runArchitectureCheck(rootDir, options = {}) {
     }
   }
 
-  // 组件禁止裸 import 全局 .css：全仓全局样式只能经 main.tsx -> ui/layers.css 进入 @layer；
+  // 组件禁止裸 import 全局 .css：全仓全局样式只能经 main.tsx 引入 ui/tokens.css 与 ui/base.css；
   // 局部样式允许通过默认导入或命名空间导入引入 *.module.css。
   for (const [relativePath, content] of fileContents) {
     if (!relativePath.startsWith('src/renderer/src/')) continue
@@ -267,7 +243,7 @@ function runArchitectureCheck(rootDir, options = {}) {
         file: relativePath,
         message: /\.module\.css$/i.test(specifier)
           ? `CSS Modules 仅允许默认导入或命名空间导入 ${specifier}（import styles from ... / import * as styles from ...）。`
-          : `禁止组件裸引入全局样式表 ${specifier}；全局样式请统一经 src/renderer/src/ui/layers.css 的 @layer 引入，局部样式请使用 *.module.css。`
+          : `禁止组件裸引入全局样式表 ${specifier}；全局样式仅允许经 src/renderer/src/main.tsx 引入 ui/tokens.css 与 ui/base.css，局部样式请使用 *.module.css。`
       })
     }
   }
@@ -317,87 +293,8 @@ function runArchitectureCheck(rootDir, options = {}) {
     violations.push({
       rule: 'no-new-global-css',
       file: relativePath,
-      message: `禁止新增全局样式表 ${relativePath}；新样式请使用 *.module.css，仅 ui/tokens.css、ui/base.css、ui/layers.css 与存量全局样式表例外。`
+      message: `禁止新增全局样式表 ${relativePath}；新样式请使用 *.module.css，仅 ui/tokens.css 与 ui/base.css 例外。`
     })
-  }
-
-  const layersRelative = 'src/renderer/src/ui/layers.css'
-  const uiDir = join(rootDir, 'src', 'renderer', 'src', 'ui')
-  const layersPath = join(rootDir, 'src', 'renderer', 'src', 'ui', 'layers.css')
-  const redesignedFiles = new Set()
-  const hasLegacyGlobalCss = rendererCssFiles.some(
-    (relativePath) =>
-      !isCssModulePath(relativePath) &&
-      relativePath !== layersRelative &&
-      !CORE_GLOBAL_CSS_FILES.has(relativePath)
-  )
-
-  if (!existsSync(layersPath)) {
-    if (hasLegacyGlobalCss) {
-      violations.push({
-        rule: 'css-layer-architecture',
-        file: layersRelative,
-        message:
-          '缺少全仓唯一样式表入口 src/renderer/src/ui/layers.css；请创建并声明 @layer legacy, redesigned; 后统一引入全部 CSS。'
-      })
-    }
-  } else {
-    const rawLayers = fileContents.get(layersRelative) ?? readFileSync(layersPath, 'utf8')
-    const layersCss = stripCssComments(rawLayers)
-    if (!/@layer\s+legacy\s*,\s*redesigned\s*;/i.test(layersCss)) {
-      violations.push({
-        rule: 'css-layer-architecture',
-        file: layersRelative,
-        message: 'layers.css 缺少 `@layer legacy, redesigned;` 声明；请补齐层叠顺序声明。'
-      })
-    }
-    const importPattern = /@import\b[^;]*(?:;|$)/g
-    for (const match of layersCss.matchAll(importPattern)) {
-      const statement = match[0].trim()
-      if (!/layer\(\s*(?:legacy|redesigned)\s*\)/i.test(statement)) {
-        violations.push({
-          rule: 'css-layer-architecture',
-          file: layersRelative,
-          message: `禁止无层裸 @import（${statement}）；每条 @import 必须显式带 layer(legacy) 或 layer(redesigned)。`
-        })
-        continue
-      }
-      if (!/layer\(\s*redesigned\s*\)/i.test(statement)) continue
-      const specifierMatch = statement.match(/['"]([^'"]+)['"]/)
-      if (!specifierMatch) continue
-      const importedPath = resolve(uiDir, specifierMatch[1])
-      if (existsSync(importedPath)) redesignedFiles.add(importedPath)
-    }
-  }
-
-  if (existsSync(uiDir)) {
-    for (const entry of readdirSync(uiDir, { withFileTypes: true })) {
-      if (entry.isFile() && entry.name.endsWith('-v2.css')) {
-        redesignedFiles.add(join(uiDir, entry.name))
-      }
-    }
-  }
-
-  for (const file of [...redesignedFiles].sort()) {
-    const relativePath = toPosixPath(relative(rootDir, file))
-    const raw = fileContents.get(relativePath) ?? readFileSync(file, 'utf8')
-    const css = stripCssComments(raw)
-    if (/\.app-shell\.studio-shell\b/.test(css)) {
-      violations.push({
-        rule: 'no-specificity-hack-in-redesigned',
-        file: relativePath,
-        message:
-          'redesigned 层禁止使用 .app-shell.studio-shell 选择器链抢权重；请移除特异度前缀，依赖 layer 层叠顺序。'
-      })
-    }
-    if (/html\s*\[\s*data-theme\s*\]/i.test(css)) {
-      violations.push({
-        rule: 'no-specificity-hack-in-redesigned',
-        file: relativePath,
-        message:
-          "redesigned 层禁止使用无值属性选择器 html[data-theme] 抢权重；真实主题规则请写 html[data-theme='dark'] 或 html[data-theme='light']。"
-      })
-    }
   }
 
   return {

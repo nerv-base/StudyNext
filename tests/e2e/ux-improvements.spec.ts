@@ -79,7 +79,7 @@ async function launchElectron(
   })
   const win = await instance.firstWindow()
   await win.waitForLoadState('domcontentloaded')
-  await expect(win.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
+  await expect(win.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
   if (options.withPortalProbe) {
     await instance.evaluate(({ session }) => {
       session
@@ -177,8 +177,8 @@ test.describe('UX 回归测试：冷启动引导、笔记卸载自动保存、�
     expect(initialBootstrap.notices).toHaveLength(0)
     expect(initialBootstrap.studyNotes).toHaveLength(0)
 
-    await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-    const courseEmpty = page.locator('.course-stage-empty')
+    await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+    const courseEmpty = page.locator('[data-testid="course-stage-empty"]')
     await expect(courseEmpty).toBeVisible()
     await expect(courseEmpty.getByRole('button', { name: '登录学习通' })).toBeVisible()
 
@@ -198,10 +198,10 @@ test.describe('UX 回归测试：冷启动引导、笔记卸载自动保存、�
       await api.demo.reset()
     })
     await page.reload()
-    await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
-    await page.locator('.studio-pill-item', { hasText: '今天' }).click()
+    await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
+    await page.locator('[data-testid="nav-item"]', { hasText: '今天' }).click()
     await expect(onboarding).toHaveCount(0)
-    await expect(page.locator('.studio-full-week-table')).toBeVisible()
+    await expect(page.locator('[data-testid="calendar-week-table"]')).toBeVisible()
 
     const loadedBootstrap = await getBootstrap(page)
     expect(loadedBootstrap.courses.length).toBeGreaterThan(0)
@@ -212,8 +212,8 @@ test.describe('UX 回归测试：冷启动引导、笔记卸载自动保存、�
 
   test('载入数据后仍可通过账号菜单、Ctrl+K 与设置页重新打开《快速开始》指南', async () => {
     // 1. Reopen from topbar account menu
-    await page.locator('.studio-account-btn').click()
-    await page.locator('.studio-popover-item', { hasText: '快速开始指南' }).click()
+    await page.locator('[data-testid="account-menu-btn"]').click()
+    await page.locator('[data-testid="popover-item"]', { hasText: '快速开始指南' }).click()
     const modal = page.getByRole('dialog', { name: '快速开始 · StudyNext' })
     await expect(modal).toBeVisible()
     await expect(modal.getByRole('tab')).toHaveCount(5)
@@ -248,9 +248,9 @@ test.describe('UX 回归测试：冷启动引导、笔记卸载自动保存、�
   })
 
   test('学习笔记在防抖期前快速切换标签卸载时立即刷盘保存', async () => {
-    await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-    await expect(page.locator('.studio-course-shell')).toBeVisible()
-    await page.locator('.course-rail-item', { hasText: '数据结构与算法' }).click()
+    await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+    await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
+    await page.locator('[data-testid="course-rail-item"]', { hasText: '数据结构与算法' }).click()
 
     await page.getByRole('tab', { name: /学习笔记/ }).click()
     const editor = page.locator('[data-testid="nb-textarea"]')
@@ -405,12 +405,12 @@ test.describe('UX 回归测试：冷启动引导、笔记卸载自动保存、�
     app = relaunched.app
     page = relaunched.page
 
-    await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-    await expect(page.locator('.studio-course-shell')).toBeVisible()
-    await page.locator('.course-rail-item', { hasText: '图论与离散结构' }).click()
+    await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+    await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
+    await page.locator('[data-testid="course-rail-item"]', { hasText: '图论与离散结构' }).click()
 
     // Chapter resume banner should not duplicate leading chapter numbering.
-    const resumeTitle = page.locator('.course-resume-title')
+    const resumeTitle = page.locator('[data-testid="course-resume-title"]')
     await expect(resumeTitle).toBeVisible()
     await expect(resumeTitle).toContainText('第 2 章 图论基础')
     await expect(resumeTitle).not.toContainText('第 01 章')
@@ -474,12 +474,12 @@ test.describe('UX 回归测试：冷启动引导、笔记卸载自动保存、�
   })
 
   test('Portal 打开时 CommandPalette 挂起 WebContentsView 且 Escape 分层恢复', async () => {
-    await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-    await expect(page.locator('.studio-course-shell')).toBeVisible()
-    await page.locator('.course-rail-item', { hasText: '图论与离散结构' }).click()
+    await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+    await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
+    await page.locator('[data-testid="course-rail-item"]', { hasText: '图论与离散结构' }).click()
 
     await page.getByRole('button', { name: '进入学习通课堂' }).click()
-    const portalOverlay = page.locator('.portal-overlay')
+    const portalOverlay = page.locator('[data-testid="portal-overlay"]')
     await expect(portalOverlay).toBeVisible()
 
     const readPortalViewStatus = (): Promise<{ url: string; visible: boolean } | null> =>
@@ -502,7 +502,7 @@ test.describe('UX 回归测试：冷启动引导、笔记卸载自动保存、�
 
     // Open CommandPalette over Portal: WebContentsView must hide so it never covers the modal.
     await page.keyboard.press('Control+k')
-    const palette = page.locator('.command-palette')
+    const palette = page.locator('[data-testid="command-palette"]')
     await expect(palette).toBeVisible()
     await expect.poll(async () => (await readPortalViewStatus())?.visible ?? null).toBe(false)
 
@@ -550,13 +550,13 @@ test('只读历史工作区横幅、禁用新建任务与干净的 IPC 错误提
     roApp = launched.app
     const roPage = launched.page
 
-    const banner = roPage.locator('.readonly-workspace-banner')
+    const banner = roPage.locator('[data-testid="readonly-workspace-banner"]')
     await expect(banner).toBeVisible()
     await expect(banner).toContainText('只读历史工作区')
 
     // On Dashboard, "新建任务" button is disabled in read-only mode.
     await expect(
-      roPage.locator('.today-hero-actions').getByRole('button', { name: '新建任务' })
+      roPage.locator('[data-testid="today-hero-actions"]').getByRole('button', { name: '新建任务' })
     ).toBeDisabled()
 
     // On Tasks page, clicking "新建任务" is blocked cleanly without opening the editor or leaking IPC text.
@@ -566,17 +566,20 @@ test('只读历史工作区横幅、禁用新建任务与干净的 IPC 错误提
       .click()
     await expect(roPage.getByRole('heading', { name: '作业', exact: true })).toBeVisible()
     await roPage.getByRole('button', { name: '新建任务' }).click()
-    await expect(roPage.locator('.modal')).toHaveCount(0)
-    const blockToast = roPage.locator('.toast').filter({ hasText: '只读历史工作区' }).first()
+    await expect(roPage.locator('[data-testid="modal-dialog"]')).toHaveCount(0)
+    const blockToast = roPage
+      .locator('[data-testid="toast"]')
+      .filter({ hasText: '只读历史工作区' })
+      .first()
     await expect(blockToast).toBeVisible()
     await expect(blockToast).not.toContainText('Error invoking remote method')
 
     // Triggering a real rejected write IPC in Settings must surface a clean error toast without raw Electron prefix.
     await roPage.locator('button[aria-label="设置"]').click()
     await expect(roPage.getByRole('heading', { name: '偏好与数据' })).toBeVisible()
-    await roPage.locator('.theme-option.dark').click()
+    await roPage.locator('[data-testid="theme-option-dark"]').click()
 
-    const errorToast = roPage.locator('.toast.error').last()
+    const errorToast = roPage.locator('[data-testid="toast"][data-tone="error"]').last()
     await expect(errorToast).toBeVisible()
     await expect(errorToast).toContainText('只读历史工作区')
     await expect(errorToast).not.toContainText('Error invoking remote method')

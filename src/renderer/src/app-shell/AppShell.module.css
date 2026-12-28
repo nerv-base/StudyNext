@@ -1,0 +1,300 @@
+.app-shell {
+  min-width: 0;
+}
+
+.c3-shell {
+  --c3-rail: color-mix(in srgb, var(--ds-surface) 48%, var(--ds-bg));
+  --c3-panel: var(--ds-surface);
+  --c3-panel-head: color-mix(in srgb, var(--ds-surface) 70%, var(--ds-bg));
+  --c3-line: var(--ds-border-subtle);
+}
+
+.studio-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  color: var(--ds-text);
+  background: var(--craft-canvas);
+  font-variant-numeric: tabular-nums;
+}
+
+:global(html[data-theme='light']) .studio-shell {
+  background:
+    radial-gradient(
+      ellipse 52% 60% at 6% 4%,
+      rgba(187, 217, 255, 0.72) 0%,
+      rgba(215, 232, 255, 0.38) 42%,
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse 46% 52% at 48% -6%,
+      rgba(255, 248, 230, 0.78) 0%,
+      rgba(255, 240, 220, 0.34) 40%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 44% 58% at 96% 12%,
+      rgba(255, 217, 199, 0.62) 0%,
+      rgba(255, 232, 222, 0.3) 42%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 50% 58% at 92% 98%,
+      rgba(207, 198, 255, 0.56) 0%,
+      rgba(226, 222, 255, 0.28) 46%,
+      transparent 80%
+    ),
+    radial-gradient(ellipse 46% 62% at 2% 90%, rgba(198, 233, 255, 0.54) 0%, transparent 78%),
+    #f4f6fd;
+}
+
+:global(html[data-theme='dark']) .studio-shell {
+  background:
+    radial-gradient(
+      ellipse 52% 58% at 8% 4%,
+      rgba(44, 86, 178, 0.28) 0%,
+      rgba(30, 56, 120, 0.12) 45%,
+      transparent 78%
+    ),
+    radial-gradient(ellipse 46% 54% at 94% 12%, rgba(92, 68, 158, 0.22) 0%, transparent 76%),
+    radial-gradient(ellipse 48% 58% at 88% 96%, rgba(42, 74, 152, 0.2) 0%, transparent 78%),
+    radial-gradient(ellipse 44% 58% at 4% 92%, rgba(28, 86, 118, 0.18) 0%, transparent 76%), #090d18;
+}
+
+.studio-shell ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.studio-shell ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.studio-shell ::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--ds-text-faint) 28%, transparent);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.studio-shell ::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--ds-text-faint) 48%, transparent);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.studio-shell,
+.main-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ds-text) 22%, transparent) transparent;
+}
+
+.studio-shell::-webkit-scrollbar,
+.main-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.studio-shell::-webkit-scrollbar-track,
+.main-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.studio-shell::-webkit-scrollbar-thumb,
+.main-scroll::-webkit-scrollbar-thumb {
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ds-text) 18%, transparent);
+}
+
+.studio-shell::-webkit-scrollbar-thumb:hover,
+.main-scroll::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--ds-text) 34%, transparent);
+}
+
+.studio-shell::-webkit-scrollbar-corner,
+.main-scroll::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.main-scroll,
+.studio-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  background-image: none;
+}
+
+.studio-route-stage {
+  display: flow-root;
+  min-height: 100%;
+  height: 100%;
+  background: transparent;
+  background-image: none;
+  animation: atelier-route-fade var(--atelier-route) both;
+}
+
+.studio-route-stage[data-route-dir='forward'] {
+  animation-name: atelier-route-forward;
+}
+
+.studio-route-stage[data-route-dir='backward'] {
+  animation-name: atelier-route-backward;
+}
+
+@keyframes atelier-route-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes atelier-route-forward {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes atelier-route-backward {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.loading-screen,
+.fatal-screen {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+}
+
+.loading-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  color: var(--text-soft);
+  font-size: 12px;
+}
+
+.spinner {
+  width: 30px;
+  height: 30px;
+  border: 2.5px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 750ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fatal-card {
+  max-width: 460px;
+  padding: 28px;
+  text-align: center;
+}
+
+.fatal-card h1 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.fatal-card p {
+  color: var(--text-soft);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.empty-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  margin-bottom: 11px;
+  color: var(--text-soft);
+}
+
+.empty-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.portal-overlay {
+  position: fixed;
+  top: var(--titlebar-height);
+  left: var(--sidebar-width);
+  right: 0;
+  bottom: 0;
+  z-index: 240;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.studio-portal-overlay {
+  position: fixed;
+  top: 46px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 240;
+  background: var(--ds-canvas);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: c3-page-in 170ms var(--ds-ease-out);
+}
+
+@keyframes c3-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.download-manager-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-route-stage,
+  .studio-portal-overlay {
+    animation: none;
+  }
+}

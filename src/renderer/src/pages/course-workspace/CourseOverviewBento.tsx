@@ -39,10 +39,15 @@ import type {
   Task
 } from '@shared/types'
 import { useMinuteClock } from '../../hooks/useMinuteClock'
+import { createModuleCx } from '../../lib/css-modules'
 import { formatDateTime } from '../../lib/format'
 import type { CourseScheduleDisplayItem } from '../../lib/course-schedule-display'
 import type { CourseScoreSummary, CourseWorkspaceTab } from './types'
 import { WEEKDAY_LABELS } from './types'
+import styles from './CourseOverviewBento.module.css'
+import cardStyles from './CourseOverviewBentoCards.module.css'
+
+const cx = createModuleCx(styles, cardStyles)
 
 export type CourseBentoFileTone =
   | 'folder'
@@ -132,7 +137,7 @@ function FileToneIcon({ tone }: { tone: CourseBentoFileTone }): JSX.Element {
 function CourseEmptyArtwork(): JSX.Element {
   return (
     <svg
-      className="course-bento-art"
+      className={cx('course-bento-art')}
       width="76"
       height="76"
       viewBox="0 0 76 76"
@@ -315,24 +320,24 @@ export function CourseOverviewBento({
   const showDynamicsCard = dynamics.length > 0
 
   return (
-    <div className="course-bento">
-      <div className="course-bento-main">
+    <div className={cx('course-bento')}>
+      <div className={cx('course-bento-main')}>
         {hasTasks ? (
-          <section className="course-bento-card" aria-label="近期课程任务">
-            <header className="course-bento-card-head">
-              <span className="course-bento-card-title">
+          <section className={cx('course-bento-card')} aria-label="近期课程任务">
+            <header className={cx('course-bento-card-head')}>
+              <span className={cx('course-bento-card-title')}>
                 <Clock3 size={13} aria-hidden="true" />
                 近期课程任务
               </span>
               <button
                 type="button"
-                className="course-bento-more"
+                className={cx('course-bento-more')}
                 onClick={() => onShowTab('tasks')}
               >
                 查看全部 {tasks.length} 项 <ArrowRight size={11} aria-hidden="true" />
               </button>
             </header>
-            <ul className="course-bento-list">
+            <ul className={cx('course-bento-list')}>
               {featuredTasks.map((task) => {
                 const actionable = isTaskActionable(task)
                 const draft = actionable ? homeworkDraftSummaries?.[task.id] : undefined
@@ -342,21 +347,21 @@ export function CourseOverviewBento({
                 const canPrepare =
                   Boolean(onOpenSubmissionWorkbench) && actionable && Boolean(draft)
                 return (
-                  <li key={task.id} className="course-bento-task">
-                    <span className="course-bento-task-mark" aria-hidden="true" />
-                    <span className="course-bento-task-body">
-                      <span className="course-bento-task-title">{task.title}</span>
-                      <span className="course-bento-task-meta">
+                  <li key={task.id} className={cx('course-bento-task')}>
+                    <span className={cx('course-bento-task-mark')} aria-hidden="true" />
+                    <span className={cx('course-bento-task-body')}>
+                      <span className={cx('course-bento-task-title')}>{task.title}</span>
+                      <span className={cx('course-bento-task-meta')}>
                         <span>{TASK_KIND_LABEL[task.kind]}</span>
                         {actionable ? (
-                          <span className="course-bento-due">
+                          <span className={cx('course-bento-due')}>
                             {formatRemainingCompact(task.dueAt, now)}
                           </span>
                         ) : (
                           <span>{platformStatusLabel(task.platformStatusKind)}</span>
                         )}
                         {draft ? (
-                          <span className="course-bento-draft">
+                          <span className={cx('course-bento-draft')}>
                             <NotebookPen size={10} aria-hidden="true" />
                             {formatDraftSummaryLabel(draft)}
                           </span>
@@ -366,7 +371,7 @@ export function CourseOverviewBento({
                     {canPrepare ? (
                       <button
                         type="button"
-                        className="course-bento-action primary"
+                        className={cx('course-bento-action', 'primary')}
                         onClick={() => onOpenSubmissionWorkbench?.(task)}
                       >
                         准备提交
@@ -374,7 +379,7 @@ export function CourseOverviewBento({
                     ) : canAnswer ? (
                       <button
                         type="button"
-                        className="course-bento-action primary"
+                        className={cx('course-bento-action', 'primary')}
                         onClick={() => onOpenTaskInPortal(task)}
                       >
                         去作答
@@ -382,7 +387,7 @@ export function CourseOverviewBento({
                     ) : (
                       <button
                         type="button"
-                        className="course-bento-action"
+                        className={cx('course-bento-action')}
                         onClick={() => onOpenTask(task)}
                       >
                         查看详情
@@ -396,21 +401,21 @@ export function CourseOverviewBento({
         ) : null}
 
         {hasMaterials ? (
-          <section className="course-bento-card" aria-label="精选课件资料">
-            <header className="course-bento-card-head">
-              <span className="course-bento-card-title">
+          <section className={cx('course-bento-card')} aria-label="精选课件资料">
+            <header className={cx('course-bento-card-head')}>
+              <span className={cx('course-bento-card-title')}>
                 <Folder size={13} aria-hidden="true" />
                 精选课件资料
               </span>
               <button
                 type="button"
-                className="course-bento-more"
+                className={cx('course-bento-more')}
                 onClick={() => onShowTab('materials')}
               >
                 查看全部 {materials.length} 份 <ArrowRight size={11} aria-hidden="true" />
               </button>
             </header>
-            <ul className="course-bento-list">
+            <ul className={cx('course-bento-list')}>
               {featuredMaterials.map((material) => {
                 const tone = resolveMaterialTone(material)
                 const downloaded = downloadedMaterialIds?.has(material.id) ?? false
@@ -418,17 +423,17 @@ export function CourseOverviewBento({
                   <li key={material.id}>
                     <button
                       type="button"
-                      className="course-bento-material"
+                      className={cx('course-bento-material')}
                       onClick={() => onOpenMaterial(material)}
                     >
-                      <span className={`course-bento-fileicon tone-${tone}`}>
+                      <span className={cx('course-bento-fileicon', `tone-${tone}`)}>
                         <FileToneIcon tone={tone} />
                       </span>
-                      <span className="course-bento-material-name">{material.name}</span>
-                      <span className="course-bento-material-meta">
+                      <span className={cx('course-bento-material-name')}>{material.name}</span>
+                      <span className={cx('course-bento-material-meta')}>
                         {material.size ? <span>{material.size}</span> : null}
                         {downloaded ? (
-                          <span className="course-bento-local">
+                          <span className={cx('course-bento-local')}>
                             <Download size={10} aria-hidden="true" /> 已下载
                           </span>
                         ) : null}
@@ -442,36 +447,35 @@ export function CourseOverviewBento({
         ) : null}
 
         {activitiesAsMainCard ? (
-          <section className="course-bento-card is-primary" aria-label="课堂活动脉搏">
-            <header className="course-bento-card-head">
-              <span className="course-bento-card-title">
+          <section className={cx('course-bento-card', 'is-primary')} aria-label="课堂活动脉搏">
+            <header className={cx('course-bento-card-head')}>
+              <span className={cx('course-bento-card-title')}>
                 <Radio size={13} aria-hidden="true" />
                 课堂活动脉搏
               </span>
               <button
                 type="button"
-                className="course-bento-more"
+                className={cx('course-bento-more')}
                 onClick={() => onShowTab('activities')}
               >
                 查看全部 {activities.length} 次 <ArrowRight size={11} aria-hidden="true" />
               </button>
             </header>
-            <ul className="course-bento-list">
+            <ul className={cx('course-bento-list')}>
               {latestActivities.map((activity) => {
                 const participation = activityParticipationLabel(activity)
                 return (
-                  <li key={activity.id} className="course-bento-activity">
+                  <li key={activity.id} className={cx('course-bento-activity')}>
                     <span
-                      className={
-                        activity.status === 'active'
-                          ? 'course-bento-pulse is-live'
-                          : 'course-bento-pulse'
-                      }
+                      className={cx(
+                        'course-bento-pulse',
+                        activity.status === 'active' && 'is-live'
+                      )}
                       aria-hidden="true"
                     />
-                    <span className="course-bento-activity-body">
-                      <span className="course-bento-task-title">{activity.title}</span>
-                      <span className="course-bento-task-meta">
+                    <span className={cx('course-bento-activity-body')}>
+                      <span className={cx('course-bento-task-title')}>{activity.title}</span>
+                      <span className={cx('course-bento-task-meta')}>
                         <span>{activityStatusLabel(activity)}</span>
                         {participation ? <span>{participation}</span> : null}
                         {activityTimeLabel(activity) ? (
@@ -487,19 +491,19 @@ export function CourseOverviewBento({
         ) : null}
 
         {isCompletelyEmpty ? (
-          <section className="course-bento-card is-quiet" aria-label="课程内容尚未同步">
-            <div className="course-bento-blank">
+          <section className={cx('course-bento-card', 'is-quiet')} aria-label="课程内容尚未同步">
+            <div className={cx('course-bento-blank')}>
               <CourseEmptyArtwork />
-              <div className="course-bento-blank-copy">
-                <h2 className="course-bento-blank-title">这门课还没有同步到课程内容</h2>
-                <p className="course-bento-blank-text">
+              <div className={cx('course-bento-blank-copy')}>
+                <h2 className={cx('course-bento-blank-title')}>这门课还没有同步到课程内容</h2>
+                <p className={cx('course-bento-blank-text')}>
                   章节、作业、课件与课堂活动都会在同步后集中到这里；先刷新本课或进入官方课堂即可开始。
                 </p>
-                <div className="course-bento-blank-actions">
+                <div className={cx('course-bento-blank-actions')}>
                   {onRefreshCourse ? (
                     <button
                       type="button"
-                      className="course-bento-action primary"
+                      className={cx('course-bento-action', 'primary')}
                       onClick={onRefreshCourse}
                       disabled={refreshing || readOnly}
                     >
@@ -513,7 +517,7 @@ export function CourseOverviewBento({
                   ) : null}
                   <button
                     type="button"
-                    className="course-bento-action"
+                    className={cx('course-bento-action')}
                     onClick={onOpenOfficial}
                     disabled={!officialUrl}
                   >
@@ -522,7 +526,7 @@ export function CourseOverviewBento({
                   {onCreateNoteFromTemplate ? (
                     <button
                       type="button"
-                      className="course-bento-action"
+                      className={cx('course-bento-action')}
                       onClick={() => onCreateNoteFromTemplate('lecture')}
                       disabled={readOnly}
                     >
@@ -536,31 +540,35 @@ export function CourseOverviewBento({
         ) : null}
       </div>
 
-      <aside className="course-bento-side">
-        <section className="course-bento-card" aria-label="本课学习笔记">
-          <header className="course-bento-card-head">
-            <span className="course-bento-card-title">
+      <aside className={cx('course-bento-side')}>
+        <section className={cx('course-bento-card')} aria-label="本课学习笔记">
+          <header className={cx('course-bento-card-head')}>
+            <span className={cx('course-bento-card-title')}>
               <NotebookPen size={13} aria-hidden="true" />
               本课学习笔记
             </span>
-            <button type="button" className="course-bento-more" onClick={() => onShowTab('notes')}>
+            <button
+              type="button"
+              className={cx('course-bento-more')}
+              onClick={() => onShowTab('notes')}
+            >
               打开笔记 <ArrowRight size={11} aria-hidden="true" />
             </button>
           </header>
           {featuredNotes.length > 0 ? (
-            <ul className="course-bento-list">
+            <ul className={cx('course-bento-list')}>
               {featuredNotes.map((note) => (
                 <li key={note.id}>
                   <button
                     type="button"
-                    className="course-bento-note"
+                    className={cx('course-bento-note')}
                     onClick={() => onOpenNote(note.id)}
                   >
-                    <span className="course-bento-note-title">{note.title}</span>
-                    <span className="course-bento-note-meta">
+                    <span className={cx('course-bento-note-title')}>{note.title}</span>
+                    <span className={cx('course-bento-note-meta')}>
                       <span>{formatDateTime(note.updatedAt)}</span>
                       {note.reviewState === 'to_review' ? (
-                        <span className="course-bento-flag">待复习</span>
+                        <span className={cx('course-bento-flag')}>待复习</span>
                       ) : null}
                     </span>
                   </button>
@@ -568,15 +576,15 @@ export function CourseOverviewBento({
               ))}
             </ul>
           ) : (
-            <div className="course-bento-templates">
-              <p className="course-bento-hint">本课还没有笔记，从一个模板开始最省力。</p>
+            <div className={cx('course-bento-templates')}>
+              <p className={cx('course-bento-hint')}>本课还没有笔记，从一个模板开始最省力。</p>
               {onCreateNoteFromTemplate ? (
-                <div className="course-bento-template-row">
+                <div className={cx('course-bento-template-row')}>
                   {NOTE_TEMPLATES.map((template) => (
                     <button
                       key={template.kind}
                       type="button"
-                      className="course-bento-template"
+                      className={cx('course-bento-template')}
                       onClick={() => onCreateNoteFromTemplate(template.kind)}
                       disabled={readOnly}
                     >
@@ -589,16 +597,16 @@ export function CourseOverviewBento({
           )}
         </section>
 
-        <section className="course-bento-card" aria-label="上课安排与成绩速览">
-          <header className="course-bento-card-head">
-            <span className="course-bento-card-title">
+        <section className={cx('course-bento-card')} aria-label="上课安排与成绩速览">
+          <header className={cx('course-bento-card-head')}>
+            <span className={cx('course-bento-card-title')}>
               <CalendarClock size={13} aria-hidden="true" />
               上课安排
             </span>
             {scoreSummary ? (
               <button
                 type="button"
-                className="course-bento-more"
+                className={cx('course-bento-more')}
                 onClick={() => onShowTab('updates')}
               >
                 成绩与动态 <ArrowRight size={11} aria-hidden="true" />
@@ -606,48 +614,48 @@ export function CourseOverviewBento({
             ) : null}
           </header>
           {schedule.length > 0 ? (
-            <ul className="course-bento-schedule">
+            <ul className={cx('course-bento-schedule')}>
               {schedule.map((slot) => (
-                <li key={slot.key} className="course-bento-slot">
-                  <span className="course-bento-slot-day">
+                <li key={slot.key} className={cx('course-bento-slot')}>
+                  <span className={cx('course-bento-slot-day')}>
                     {WEEKDAY_LABELS[slot.weekday] ?? '周'}
                   </span>
-                  <span className="course-bento-slot-time">
+                  <span className={cx('course-bento-slot-time')}>
                     {slot.startTime}–{slot.endTime}
                   </span>
                   {slot.location ? (
-                    <span className="course-bento-slot-place">
+                    <span className={cx('course-bento-slot-place')}>
                       <MapPin size={10} aria-hidden="true" /> {slot.location}
                     </span>
                   ) : null}
                   {slot.weeksLabel ? (
-                    <span className="course-bento-slot-weeks">{slot.weeksLabel}</span>
+                    <span className={cx('course-bento-slot-weeks')}>{slot.weeksLabel}</span>
                   ) : null}
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="course-bento-hint">平台暂未提供这门课的每周排课时间。</p>
+            <p className={cx('course-bento-hint')}>平台暂未提供这门课的每周排课时间。</p>
           )}
 
           {scoreSummary ? (
-            <div className="course-bento-score">
-              <div className="course-bento-score-total">
+            <div className={cx('course-bento-score')}>
+              <div className={cx('course-bento-score-total')}>
                 <Award size={13} aria-hidden="true" />
-                <span className="course-bento-score-label">综合成绩</span>
-                <span className="course-bento-score-value">
+                <span className={cx('course-bento-score-label')}>综合成绩</span>
+                <span className={cx('course-bento-score-value')}>
                   {scoreSummary.overall}
                   {scoreSummary.max ? (
-                    <span className="course-bento-score-max"> / {scoreSummary.max}</span>
+                    <span className={cx('course-bento-score-max')}> / {scoreSummary.max}</span>
                   ) : null}
                 </span>
               </div>
               {scoreSummary.highlights.length > 0 ? (
-                <ul className="course-bento-weights">
+                <ul className={cx('course-bento-weights')}>
                   {scoreSummary.highlights.map((highlight) => (
-                    <li key={highlight.key} className="course-bento-weight">
-                      <span className="course-bento-weight-label">{highlight.label}</span>
-                      <span className="course-bento-weight-value">{highlight.value}</span>
+                    <li key={highlight.key} className={cx('course-bento-weight')}>
+                      <span className={cx('course-bento-weight-label')}>{highlight.label}</span>
+                      <span className={cx('course-bento-weight-value')}>{highlight.value}</span>
                     </li>
                   ))}
                 </ul>
@@ -657,28 +665,28 @@ export function CourseOverviewBento({
         </section>
 
         {showDynamicsCard ? (
-          <section className="course-bento-card" aria-label="课堂动态与考试通知">
-            <header className="course-bento-card-head">
-              <span className="course-bento-card-title">
+          <section className={cx('course-bento-card')} aria-label="课堂动态与考试通知">
+            <header className={cx('course-bento-card-head')}>
+              <span className={cx('course-bento-card-title')}>
                 <Radio size={13} aria-hidden="true" />
                 考试与动态
               </span>
               <button
                 type="button"
-                className="course-bento-more"
+                className={cx('course-bento-more')}
                 onClick={() => onShowTab('updates')}
               >
                 查看全部 <ArrowRight size={11} aria-hidden="true" />
               </button>
             </header>
-            <ul className="course-bento-list">
+            <ul className={cx('course-bento-list')}>
               {dynamics.map((row) => (
-                <li key={row.key} className="course-bento-dynamic">
-                  <span className={`course-bento-dynamic-tag tone-${row.tone}`}>
+                <li key={row.key} className={cx('course-bento-dynamic')}>
+                  <span className={cx('course-bento-dynamic-tag', `tone-${row.tone}`)}>
                     {row.kindLabel}
                   </span>
-                  <span className="course-bento-dynamic-title">{row.title}</span>
-                  <span className="course-bento-dynamic-meta">{row.meta}</span>
+                  <span className={cx('course-bento-dynamic-title')}>{row.title}</span>
+                  <span className={cx('course-bento-dynamic-meta')}>{row.meta}</span>
                 </li>
               ))}
             </ul>

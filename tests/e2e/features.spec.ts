@@ -32,15 +32,15 @@ test.beforeAll(async () => {
     env
   })
   page = await app.firstWindow()
-  await page.waitForSelector('.app-shell')
+  await page.waitForSelector('[data-testid="app-shell"]')
   await page.evaluate(async () => {
     await (
       window as unknown as { studynext: { demo: { reset: () => Promise<void> } } }
     ).studynext.demo.reset()
   })
   await page.reload()
-  await expect(page.locator('.loading-screen')).toHaveCount(0, { timeout: 20_000 })
-  await page.waitForSelector('.app-shell')
+  await expect(page.locator('[data-testid="loading-screen"]')).toHaveCount(0, { timeout: 20_000 })
+  await page.waitForSelector('[data-testid="app-shell"]')
 })
 
 test.afterAll(async () => {
@@ -49,8 +49,8 @@ test.afterAll(async () => {
 })
 
 async function openCourses(): Promise<void> {
-  await page.locator('.studio-pill-item', { hasText: '课程' }).click()
-  await expect(page.locator('.studio-course-shell')).toBeVisible()
+  await page.locator('[data-testid="nav-item"]', { hasText: '课程' }).click()
+  await expect(page.locator('[data-testid="course-workspace-shell"]')).toBeVisible()
   await page.waitForTimeout(200)
 }
 
@@ -70,11 +70,13 @@ test('课程章节学习点、本地快照导入完整可用，且 AI 解题助�
   await openCourses()
   await page.getByRole('button', { name: /全部展开/ }).click()
 
-  const doneBefore = await page.locator('.study-point.done').count()
-  const nextPoint = page.locator('.study-point:not(.done)').first()
+  const doneBefore = await page.locator('[data-testid="study-point"][data-done="true"]').count()
+  const nextPoint = page.locator('[data-testid="study-point"]:not([data-done="true"])').first()
   await expect(nextPoint).toBeVisible()
   await nextPoint.click()
-  await expect(page.locator('.study-point.done')).toHaveCount(doneBefore + 1)
+  await expect(page.locator('[data-testid="study-point"][data-done="true"]')).toHaveCount(
+    doneBefore + 1
+  )
 
   const snapshotPath = join(dataDir, 'snapshot.json')
   writeFileSync(
@@ -116,20 +118,24 @@ test('课程章节学习点、本地快照导入完整可用，且 AI 解题助�
   await openSettings()
   await page.locator('input[type=file][accept*=".json"]').setInputFiles(snapshotPath)
   const snapshotResult = page
-    .locator('.import-result')
+    .locator('[data-testid="import-result"]')
     .filter({ hasText: '新增课程 1' })
     .filter({ hasText: '章节 1' })
   await expect(snapshotResult).toBeVisible()
-  await expect(page.locator('.titlebar-status')).toHaveAttribute(
+  await expect(page.locator('[data-testid="titlebar-status"]')).toHaveAttribute(
     'aria-label',
     /本地快照 · 未连接学习通/
   )
 
   await openCourses()
-  const snapshotCourse = page.locator('.course-rail-item').filter({ hasText: '测试快照课程' })
+  const snapshotCourse = page
+    .locator('[data-testid="course-rail-item"]')
+    .filter({ hasText: '测试快照课程' })
   await expect(snapshotCourse).toBeVisible()
   await snapshotCourse.click()
-  await expect(page.locator('.study-point').filter({ hasText: '快照学习点' })).toHaveCount(1)
+  await expect(
+    page.locator('[data-testid="study-point"]').filter({ hasText: '快照学习点' })
+  ).toHaveCount(1)
 })
 
 test('校园 SSO 域名设置保存并在重载后保留', async () => {
@@ -137,10 +143,12 @@ test('校园 SSO 域名设置保存并在重载后保留', async () => {
   const ssoDomains = page.locator('#sso-domains')
   await ssoDomains.fill('sso.example.edu.cn\nlogin.example.edu.cn')
   await page.getByRole('button', { name: '保存 SSO 域名' }).click()
-  await expect(page.locator('.toast').filter({ hasText: '校园 SSO 域名已保存' })).toBeVisible()
+  await expect(
+    page.locator('[data-testid="toast"]').filter({ hasText: '校园 SSO 域名已保存' })
+  ).toBeVisible()
 
   await page.reload()
-  await page.waitForSelector('.app-shell')
+  await page.waitForSelector('[data-testid="app-shell"]')
   await openSettings()
   await expect(page.locator('#sso-domains')).toHaveValue('sso.example.edu.cn\nlogin.example.edu.cn')
 })

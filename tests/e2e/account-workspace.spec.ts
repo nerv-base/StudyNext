@@ -79,7 +79,7 @@ async function launch(): Promise<Page> {
     { partition: PORTAL_PARTITION, name: COOKIE_NAME, loginUrl: CHAOXING_LOGIN_URL }
   )
   const page = await app.firstWindow()
-  await expect(page.locator('.studio-topbar')).toBeVisible({ timeout: 20_000 })
+  await expect(page.locator('[data-testid="studio-topbar"]')).toBeVisible({ timeout: 20_000 })
   return page
 }
 
@@ -91,7 +91,10 @@ async function restart(): Promise<Page> {
 async function webLogin(page: Page, uid: string): Promise<void> {
   if (!app) throw new Error('Electron app is not running')
   await page.getByRole('button', { name: '学习通账号菜单' }).click()
-  await page.locator('.studio-account-popover').getByRole('button', { name: '登录学习通' }).click()
+  await page
+    .locator('[data-testid="account-popover"]')
+    .getByRole('button', { name: '登录学习通' })
+    .click()
   await expect
     .poll(() => page.evaluate(async () => (await window.studynext.portal.state()).loginState))
     .toBe('logged_out')
@@ -182,7 +185,7 @@ test('官方网页登录 A → 退出 → 登录 B → 退出 → 登录 A 隔�
   const accountMenu = page.getByRole('button', { name: /^学习通账号 / })
   await expect(accountMenu).toBeVisible()
   await accountMenu.click()
-  const popover = page.locator('.studio-account-popover')
+  const popover = page.locator('[data-testid="account-popover"]')
   await expect(popover.getByRole('button', { name: '退出登录 / 切换账号' })).toBeEnabled()
   await expect(popover.locator('form')).toHaveCount(0)
   await page.keyboard.press('Escape')
