@@ -45,7 +45,7 @@ export interface AppUpdateState {
   checkedAt: string | null
 }
 
-const RELEASE_PATH = '/xiaomai1011/StudyNext/releases'
+const RELEASE_PATH = '/nerv-base/StudyNext/releases'
 const RELEASE_PAGE_PREFIX = `https://github.com${RELEASE_PATH}`
 const GITHUB_DOWNLOAD_CDN_HOSTS = new Set([
   'objects.githubusercontent.com',

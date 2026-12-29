@@ -4,12 +4,12 @@
   "description": "StudyNext — 多平台聚合的本地优先桌面学习工作台",
   "repository": {
     "type": "git",
-    "url": "https://github.com/xiaomai1011/StudyNext.git"
+    "url": "https://github.com/nerv-base/StudyNext.git"
   },
   "bugs": {
-    "url": "https://github.com/xiaomai1011/StudyNext/issues"
+    "url": "https://github.com/nerv-base/StudyNext/issues"
   },
-  "homepage": "https://github.com/xiaomai1011/StudyNext#readme",
+  "homepage": "https://github.com/nerv-base/StudyNext#readme",
   "main": "./out/main/index.js",
   "author": "StudyNext Contributors",
   "license": "MIT",

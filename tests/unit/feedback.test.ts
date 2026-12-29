@@ -24,8 +24,8 @@ const ENV: FeedbackEnvironmentContext = {
 
 describe('feedback shared contract', () => {
   it('exposes official issue endpoints, category metadata and four quick checks', () => {
-    expect(GITHUB_REPO_ISSUES_URL).toBe('https://github.com/xiaomai1011/StudyNext/issues')
-    expect(GITHUB_NEW_ISSUE_URL).toBe('https://github.com/xiaomai1011/StudyNext/issues/new')
+    expect(GITHUB_REPO_ISSUES_URL).toBe('https://github.com/nerv-base/StudyNext/issues')
+    expect(GITHUB_NEW_ISSUE_URL).toBe('https://github.com/nerv-base/StudyNext/issues/new')
     expect(FEEDBACK_CATEGORIES.map((item) => item.id)).toEqual([
       'bug',
       'jwxt_adapter',

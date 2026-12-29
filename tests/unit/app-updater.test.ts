@@ -15,8 +15,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AppUpdateState } from '../../src/shared/update-check'
 import { AppUpdaterService } from '../../src/main/lib/app-updater'
 
-const LATEST_RELEASE_API = 'https://api.github.com/repos/xiaomai1011/StudyNext/releases/latest'
-const RELEASE = 'https://github.com/xiaomai1011/StudyNext/releases'
+const LATEST_RELEASE_API = 'https://api.github.com/repos/nerv-base/StudyNext/releases/latest'
+const RELEASE = 'https://github.com/nerv-base/StudyNext/releases'
 const VERSION = '0.6.0'
 const RELEASE_PAGE = `${RELEASE}/tag/v${VERSION}`
 const ASSETS = `${RELEASE}/download/v${VERSION}`

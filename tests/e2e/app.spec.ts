@@ -169,11 +169,11 @@ test('无账号冷启动引导、任务 CRUD、重启持久化与渲染进程隔
 })
 
 test('版本检查通过应用 IPC 更新顶栏和设置，并保存自动检查偏好', async () => {
-  const releaseUrl = 'https://github.com/xiaomai1011/StudyNext/releases/tag/v9.0.0'
+  const releaseUrl = 'https://github.com/nerv-base/StudyNext/releases/tag/v9.0.0'
   const originalFetch = await app.evaluateHandle(async (_electron, url) => {
     const original = globalThis.fetch
     globalThis.fetch = async (input, options) => {
-      if (String(input) === 'https://api.github.com/repos/xiaomai1011/StudyNext/releases/latest') {
+      if (String(input) === 'https://api.github.com/repos/nerv-base/StudyNext/releases/latest') {
         return Response.json({ tag_name: 'v9.0.0', html_url: url, body: '更新测试说明' })
       }
       return original(input, options)

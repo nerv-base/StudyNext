@@ -1,7 +1,7 @@
 import { parseGithubReleasePayload, type AppUpdateCheckResult } from '@shared/update-check'
 
-const LATEST_RELEASE_API = 'https://api.github.com/repos/xiaomai1011/StudyNext/releases/latest'
-const RELEASES_PAGE = 'https://github.com/xiaomai1011/StudyNext/releases'
+const LATEST_RELEASE_API = 'https://api.github.com/repos/nerv-base/StudyNext/releases/latest'
+const RELEASES_PAGE = 'https://github.com/nerv-base/StudyNext/releases'
 const CHECK_TIMEOUT_MS = 8_000
 
 /** Read the latest public release without sending credentials or device identifiers. */

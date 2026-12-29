@@ -10,15 +10,15 @@
 
 <br>
 
-[![⬇️ 下载 Windows v0.8.2](https://img.shields.io/badge/%E2%AC%87%EF%B8%8F_%E4%B8%8B%E8%BD%BD_Windows_v0.8.2-2563EB?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/xiaomai1011/StudyNext/releases/download/v0.8.2/StudyNext-Setup-0.8.2.exe)
-[![🧩 适配我的学校教务](https://img.shields.io/badge/%F0%9F%A7%A9_%E9%80%82%E9%85%8D%E6%88%91%E7%9A%84%E5%AD%A6%E6%A0%A1%E6%95%99%E5%8A%A1-1E293B?style=for-the-badge)](https://github.com/xiaomai1011/StudyNext/issues/new?template=jwxt_adapter.yml)
-[![✨ 提议新平台 / 反馈](https://img.shields.io/badge/%E2%9C%A8_%E6%8F%90%E8%AE%AE%E6%96%B0%E5%B9%B3%E5%8F%B0_%2F_%E5%8F%8D%E9%A6%88-0284C7?style=for-the-badge)](https://github.com/xiaomai1011/StudyNext/issues/new?template=platform_request.yml)
+[![⬇️ 下载 Windows v0.8.2](https://img.shields.io/badge/%E2%AC%87%EF%B8%8F_%E4%B8%8B%E8%BD%BD_Windows_v0.8.2-2563EB?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/nerv-base/StudyNext/releases/download/v0.8.2/StudyNext-Setup-0.8.2.exe)
+[![🧩 适配我的学校教务](https://img.shields.io/badge/%F0%9F%A7%A9_%E9%80%82%E9%85%8D%E6%88%91%E7%9A%84%E5%AD%A6%E6%A0%A1%E6%95%99%E5%8A%A1-1E293B?style=for-the-badge)](https://github.com/nerv-base/StudyNext/issues/new?template=jwxt_adapter.yml)
+[![✨ 提议新平台 / 反馈](https://img.shields.io/badge/%E2%9C%A8_%E6%8F%90%E8%AE%AE%E6%96%B0%E5%B9%B3%E5%8F%B0_%2F_%E5%8F%8D%E9%A6%88-0284C7?style=for-the-badge)](https://github.com/nerv-base/StudyNext/issues/new?template=platform_request.yml)
 
 <br>
 
-[![Release](https://img.shields.io/github/v/release/xiaomai1011/StudyNext?include_prereleases&color=2563eb)](https://github.com/xiaomai1011/StudyNext/releases)
-[![CI](https://github.com/xiaomai1011/StudyNext/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaomai1011/StudyNext/actions/workflows/ci.yml)
-[![Stars](https://img.shields.io/github/stars/xiaomai1011/StudyNext?color=2563eb)](https://github.com/xiaomai1011/StudyNext/stargazers)
+[![Release](https://img.shields.io/github/v/release/nerv-base/StudyNext?include_prereleases&color=2563eb)](https://github.com/nerv-base/StudyNext/releases)
+[![CI](https://github.com/nerv-base/StudyNext/actions/workflows/ci.yml/badge.svg)](https://github.com/nerv-base/StudyNext/actions/workflows/ci.yml)
+[![Stars](https://img.shields.io/github/stars/nerv-base/StudyNext?color=2563eb)](https://github.com/nerv-base/StudyNext/stargazers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2563eb.svg)](LICENSE)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white)
 ![Electron](https://img.shields.io/badge/Electron-45.3-47848F?logo=electron&logoColor=white)
@@ -38,6 +38,9 @@
 </div>
 
 ---
+
+> [!NOTE]
+> **仓库迁移提示**：StudyNext 已从 `xiaomai1011/StudyNext` 迁移至 `nerv-base/StudyNext`。使用 `v0.8.2` 及更早版本的老用户，请前往 <https://github.com/nerv-base/StudyNext/releases> 下载新版覆盖安装（本地数据完整保留），升级后应用内自动更新即恢复正常。
 
 ## 我为什么写了 StudyNext
 
@@ -196,9 +199,9 @@ StudyNext 坚持「本人官方会话 / 官方 Token + 严格只读 + 低频礼�
 > [!TIP]
 > 教务系统被学校魔改了？**不用懂代码。** 打开 `设置 → 教务系统 → 导出脱敏 DOM 骨架`，工具会自动剥离姓名、学号、分数、课程名、学校域名与 Cookie/Token，只保留页面结构与列名占位符，把生成的内容直接贴进 Issue 即可。
 
-- 🧩 [教务系统适配申请](https://github.com/xiaomai1011/StudyNext/issues/new?template=jwxt_adapter.yml) —— 附上脱敏骨架，一起把你学校也接进来
-- 🚀 [提议 / 投票新学习平台](https://github.com/xiaomai1011/StudyNext/issues/new?template=platform_request.yml) —— 常用平台还没覆盖？说一句
-- 🐛 [提交 Bug 反馈](https://github.com/xiaomai1011/StudyNext/issues/new?template=bug_report.yml) —— 应用内也内置了「问题反馈」弹窗，会自动带上零隐私环境胶囊
+- 🧩 [教务系统适配申请](https://github.com/nerv-base/StudyNext/issues/new?template=jwxt_adapter.yml) —— 附上脱敏骨架，一起把你学校也接进来
+- 🚀 [提议 / 投票新学习平台](https://github.com/nerv-base/StudyNext/issues/new?template=platform_request.yml) —— 常用平台还没覆盖？说一句
+- 🐛 [提交 Bug 反馈](https://github.com/nerv-base/StudyNext/issues/new?template=bug_report.yml) —— 应用内也内置了「问题反馈」弹窗，会自动带上零隐私环境胶囊
 
 ## 为什么可以放心用
 
@@ -213,7 +216,7 @@ StudyNext 坚持「本人官方会话 / 官方 Token + 严格只读 + 低频礼�
 
 ## 30 秒开始使用
 
-**Windows 10 / 11 x64** · [**下载 StudyNext v0.8.2 安装包**](https://github.com/xiaomai1011/StudyNext/releases/download/v0.8.2/StudyNext-Setup-0.8.2.exe)
+**Windows 10 / 11 x64** · [**下载 StudyNext v0.8.2 安装包**](https://github.com/nerv-base/StudyNext/releases/download/v0.8.2/StudyNext-Setup-0.8.2.exe)
 
 1. **装**：双击 `StudyNext-Setup-0.8.2.exe`，默认用户级安装，无需管理员权限，会自动创建桌面与开始菜单快捷方式。
 2. **连**：跟着 5 幕实景《快速开始》走一遍，点「连接学习通」，或前往「设置 → 账号与同步」接入学校教务系统与第三方平台。所有登录均在隔离的官方窗口内由你本人完成。
@@ -229,7 +232,7 @@ StudyNext 是开源项目自建安装包，暂未购买商业代码签名证书�
 1. 用 `Get-FileHash .\StudyNext-Setup-0.8.2.exe -Algorithm SHA256` 与 Release 页公布的 SHA-256 对比。
 2. 仅在来源可信且哈希一致时继续；不一致则不要运行。
 
-[GitHub Releases](https://github.com/xiaomai1011/StudyNext/releases/latest) 提供最新版本、发布说明、SHA256 校验和与 `release-manifest.json`。
+[GitHub Releases](https://github.com/nerv-base/StudyNext/releases/latest) 提供最新版本、发布说明、SHA256 校验和与 `release-manifest.json`。
 
 </details>
 
@@ -326,7 +329,7 @@ node out/mcp/studynext-mcp.cjs query studynext_get_briefing '{}'
 ### 快速开始
 
 ```powershell
-git clone https://github.com/xiaomai1011/StudyNext.git
+git clone https://github.com/nerv-base/StudyNext.git
 cd StudyNext
 npm install
 npm run dev
@@ -404,11 +407,11 @@ resources/       应用图标与托盘资源
 
 ## Star History
 
-<a href="https://star-history.com/#xiaomai1011/StudyNext&Date">
+<a href="https://star-history.com/#nerv-base/StudyNext&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=xiaomai1011/StudyNext&type=Date&theme=dark">
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=xiaomai1011/StudyNext&type=Date">
-    <img src="https://api.star-history.com/svg?repos=xiaomai1011/StudyNext&type=Date" width="100%" alt="StudyNext Star History">
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=nerv-base/StudyNext&type=Date&theme=dark">
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=nerv-base/StudyNext&type=Date">
+    <img src="https://api.star-history.com/svg?repos=nerv-base/StudyNext&type=Date" width="100%" alt="StudyNext Star History">
   </picture>
 </a>
 

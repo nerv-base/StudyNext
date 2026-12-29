@@ -1,8 +1,8 @@
 import type { DiagnosticWorkspaceMode } from './diagnostics'
 import type { JwxtAdapterKind, ThemeMode } from './types'
 
-export const GITHUB_REPO_ISSUES_URL = 'https://github.com/xiaomai1011/StudyNext/issues'
-export const GITHUB_NEW_ISSUE_URL = 'https://github.com/xiaomai1011/StudyNext/issues/new'
+export const GITHUB_REPO_ISSUES_URL = 'https://github.com/nerv-base/StudyNext/issues'
+export const GITHUB_NEW_ISSUE_URL = 'https://github.com/nerv-base/StudyNext/issues/new'
 
 export type FeedbackCategory = 'bug' | 'jwxt_adapter' | 'platform_request' | 'question'
 
