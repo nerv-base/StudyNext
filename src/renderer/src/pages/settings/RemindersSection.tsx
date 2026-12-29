@@ -9,14 +9,13 @@ import { errorMessage, formatOptionalDateTime } from '../../lib/format'
 import controlStyles from './SettingsControls.module.css'
 import controlDisplayStyles from './SettingsControlsDisplay.module.css'
 import layoutStyles from './SettingsLayout.module.css'
-import layoutTailStyles from './SettingsLayoutTail.module.css'
 import styles from './DataAboutSection.module.css'
 import extrasStyles from './SettingsExtras.module.css'
 import type { SettingsUpdater } from './helpers'
 import { getStudyNextApi } from '@renderer/api/client'
 
 const cx = createModuleCx(styles)
-const layoutCx = createModuleCx(layoutStyles, layoutTailStyles)
+const layoutCx = createModuleCx(layoutStyles)
 const controlsCx = createModuleCx(controlStyles, controlDisplayStyles)
 const extrasCx = createModuleCx(extrasStyles)
 

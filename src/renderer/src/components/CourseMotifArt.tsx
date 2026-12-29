@@ -5,9 +5,13 @@ import styles from './CourseMotifArt.module.css'
 
 const cx = createModuleCx(styles)
 
+function classes(...values: Array<string | false | null | undefined>): string {
+  return values.filter(Boolean).join(' ')
+}
+
 export interface CourseMotifArtProps {
   kind: CourseMotifKind
-  variant?: 'cover' | 'tile'
+  variant?: 'default' | 'cover' | 'tile' | 'opal-cover'
   className?: string
 }
 
@@ -24,7 +28,7 @@ export interface CourseMotifArtProps {
  */
 export function CourseMotifArt({
   kind,
-  variant = 'cover',
+  variant = 'default',
   className
 }: CourseMotifArtProps): JSX.Element {
   if (variant === 'tile') {
@@ -45,7 +49,7 @@ export function CourseMotifArt({
 
   return (
     <svg
-      className={className}
+      className={classes(variant === 'opal-cover' && cx('opal-cover'), className)}
       viewBox="0 0 112 112"
       fill="none"
       aria-hidden="true"

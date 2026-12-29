@@ -15,6 +15,7 @@ export interface NoticeToolbarProps {
   onQueryChange: (value: string) => void
   filter: 'all' | 'unread'
   onFilterChange: (value: 'all' | 'unread') => void
+  activeFilterClassName?: string | undefined
   filterSwitchRef: RefObject<HTMLDivElement | null>
   filterSlider: { left: number; width: number; ready: boolean }
   totalCount: number
@@ -36,6 +37,7 @@ export function NoticeToolbar({
   onQueryChange,
   filter,
   onFilterChange,
+  activeFilterClassName,
   filterSwitchRef,
   filterSlider,
   totalCount,
@@ -81,14 +83,14 @@ export function NoticeToolbar({
         />
         <button
           type="button"
-          className={filter === 'all' ? 'active' : ''}
+          className={filter === 'all' ? `active ${activeFilterClassName ?? ''}`.trim() : ''}
           onClick={() => onFilterChange('all')}
         >
           全部 {totalCount}
         </button>
         <button
           type="button"
-          className={filter === 'unread' ? 'active' : ''}
+          className={filter === 'unread' ? `active ${activeFilterClassName ?? ''}`.trim() : ''}
           onClick={() => onFilterChange('unread')}
         >
           未读 {unreadCount}

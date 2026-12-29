@@ -227,6 +227,34 @@ describe('architecture guard', () => {
     ).toBe(true)
   })
 
+  it('rejects [class...] attribute selectors in CSS Modules', () => {
+    const root = makeFixture()
+    const modulePath = 'src/renderer/src/components/ClassAttribute.module.css'
+    writeFile(
+      root,
+      modulePath,
+      [
+        "/* [class~='foo'] */",
+        ".root[aria-pressed='true'] { color: red; }",
+        ".root[type='text'] { color: blue; }",
+        ''
+      ].join('\n')
+    )
+    expect(runArchitectureCheck(root).ok).toBe(true)
+
+    for (const selector of ["[class~='leak']", "[class*='leak']", "[class='leak']", '[class]']) {
+      writeFile(root, modulePath, `${selector} { color: red; }\n`)
+      const result = runArchitectureCheck(root)
+      expect(result.ok).toBe(false)
+      expect(result.violations).toContainEqual({
+        rule: 'css-module-hygiene',
+        file: modulePath,
+        message:
+          'CSS Modules 禁止使用 [class...] 属性选择器绕过局部作用域；请改用局部类名与组件 props。'
+      })
+    }
+  })
+
   it('rejects new global CSS files but allows tokens, base and CSS Modules', () => {
     const root = makeFixture()
     writeFile(root, 'src/renderer/src/components/Local.module.css', '.root { color: red; }\n')

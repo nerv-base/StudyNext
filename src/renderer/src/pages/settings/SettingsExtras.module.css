@@ -201,7 +201,7 @@
   color: var(--ds-text);
 }
 
-.sync-banner [class~='btn'] {
+.sync-banner .sync-banner-btn {
   height: 24px;
   font-size: 11px;
 }

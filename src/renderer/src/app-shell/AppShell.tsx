@@ -110,7 +110,7 @@ export function AppShell({
 
   return (
     <div
-      className={`c3-shell ${cx('app-shell', 'c3-shell', 'studio-shell')}`}
+      className={cx('app-shell', 'c3-shell', 'studio-shell')}
       data-route={nav.route}
       data-testid="app-shell"
     >

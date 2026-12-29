@@ -32,13 +32,23 @@ export function CalendarStepper({
 }: CalendarStepperProps): JSX.Element {
   return (
     <div className={cx('studio-timetable-stepper')}>
-      <button type="button" className="btn icon-only small" onClick={onPrev} aria-label={prevLabel}>
+      <button
+        type="button"
+        className={`btn icon-only small ${cx('stepper-icon-btn')}`}
+        onClick={onPrev}
+        aria-label={prevLabel}
+      >
         <ChevronLeft size={14} />
       </button>
       <button type="button" className="btn small" onClick={onToday}>
         {todayLabel}
       </button>
-      <button type="button" className="btn icon-only small" onClick={onNext} aria-label={nextLabel}>
+      <button
+        type="button"
+        className={`btn icon-only small ${cx('stepper-icon-btn')}`}
+        onClick={onNext}
+        aria-label={nextLabel}
+      >
         <ChevronRight size={14} />
       </button>
     </div>
@@ -130,27 +140,31 @@ export function CalendarControls({
         </button>
       ) : null}
       <div
-        className={`segmented ${cx('calendar-view-tabs', viewSlider && 'is-slider-ready')}`}
+        className={`segmented ${cx(
+          'head-segmented',
+          'calendar-view-tabs',
+          viewSlider && 'is-slider-ready'
+        )}`}
         data-testid="calendar-view-tabs"
         ref={viewTabsRef}
       >
         <button
           type="button"
-          className={view === 'timetable' ? 'active' : ''}
+          className={view === 'timetable' ? `active ${cx('tab-active')}` : ''}
           onClick={() => onSwitchView('timetable')}
         >
           周课表
         </button>
         <button
           type="button"
-          className={view === 'day' ? 'active' : ''}
+          className={view === 'day' ? `active ${cx('tab-active')}` : ''}
           onClick={() => onSwitchView('day')}
         >
           日视图
         </button>
         <button
           type="button"
-          className={view === 'month' ? 'active' : ''}
+          className={view === 'month' ? `active ${cx('tab-active')}` : ''}
           onClick={() => onSwitchView('month')}
         >
           月视图

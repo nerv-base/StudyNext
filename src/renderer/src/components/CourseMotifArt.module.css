@@ -38,3 +38,44 @@
 :global(html[data-theme='dark']) .cc-node-solid {
   fill: #dbe8ff;
 }
+
+.opal-cover .cc-line {
+  stroke: color-mix(in srgb, var(--course-color, #285bcd) 72%, transparent);
+}
+
+.opal-cover .cc-node-a {
+  fill: color-mix(in srgb, var(--course-color, #285bcd) 30%, transparent);
+  stroke: rgba(255, 255, 255, 0.92);
+}
+
+.opal-cover .cc-node-b {
+  fill: color-mix(in srgb, var(--course-color, #285bcd) 42%, transparent);
+  stroke: rgba(255, 255, 255, 0.92);
+}
+
+.opal-cover .cc-node-c {
+  fill: rgba(255, 255, 255, 0.88);
+  stroke: var(--course-color, #285bcd);
+}
+
+.opal-cover .cc-node-solid {
+  fill: #ffffff;
+}
+
+.opal-cover .cc-area {
+  fill: color-mix(in srgb, var(--course-color, #285bcd) 28%, transparent);
+}
+
+:global(html[data-theme='dark']) .opal-cover .cc-node-a,
+:global(html[data-theme='dark']) .opal-cover .cc-node-b {
+  stroke: rgba(214, 230, 255, 0.5);
+}
+
+:global(html[data-theme='dark']) .opal-cover .cc-node-c {
+  fill: rgba(16, 23, 40, 0.7);
+  stroke: color-mix(in srgb, var(--course-color, #74a4ff) 70%, #ffffff);
+}
+
+:global(html[data-theme='dark']) .opal-cover .cc-node-solid {
+  fill: #dbe8ff;
+}

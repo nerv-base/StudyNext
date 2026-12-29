@@ -272,6 +272,57 @@
   overflow-wrap: anywhere;
 }
 
+.today-rhythm-card.opal-shelf {
+  flex: 1;
+  padding: 12px 15px;
+  border-radius: 18px;
+  border: 1px solid var(--opal-hairline-strong);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.92) 0%, rgba(249, 252, 255, 0.8) 100%);
+  box-shadow: var(--opal-card-shadow);
+}
+
+:global(html[data-theme='dark']) .today-rhythm-card.opal-shelf {
+  border-color: rgba(190, 214, 255, 0.12);
+  background: linear-gradient(150deg, rgba(26, 34, 54, 0.92) 0%, rgba(19, 26, 42, 0.8) 100%);
+  box-shadow: var(--opal-card-shadow);
+}
+
+.today-rhythm-card.opal-shelf .today-rhythm-head {
+  min-height: 20px;
+}
+
+.today-rhythm-card.opal-shelf .today-rhythm-hero {
+  margin-top: 6px;
+  row-gap: 4px;
+}
+
+.today-rhythm-card.opal-shelf .today-rhythm-chart {
+  margin-top: 6px;
+}
+
+.today-rhythm-card.opal-shelf .today-rhythm-plot,
+.today-rhythm-card.opal-shelf .today-rhythm-svg {
+  height: 38px;
+}
+
+.today-rhythm-card.opal-shelf .today-rhythm-days {
+  margin-top: 2px;
+}
+
+.today-rhythm-card.opal-shelf .today-rhythm-day-btn {
+  height: 24px;
+}
+
+.today-rhythm-card.opal-shelf .today-rhythm-caption {
+  margin-top: 6px;
+  min-height: 1.5em;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .today-rhythm-line,
   .today-rhythm-area {

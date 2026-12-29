@@ -307,7 +307,7 @@
   box-shadow: none;
 }
 
-.b2-task-list > [class~='ds-empty-state'] {
+.b2-task-list > .list-empty-state {
   padding: 42px 24px;
 }
 

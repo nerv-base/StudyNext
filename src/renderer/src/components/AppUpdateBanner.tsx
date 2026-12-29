@@ -6,12 +6,22 @@ import styles from './AppUpdateBanner.module.css'
 
 const cx = createModuleCx(styles)
 
-export function UpdateDownloadProgress({ state }: { state: AppUpdateState }) {
+export function UpdateDownloadProgress({
+  state,
+  className
+}: {
+  state: AppUpdateState
+  className?: string | undefined
+}) {
   const downloaded = formatBytes(state.downloadedBytes)
   const bytes =
     state.totalBytes === null ? downloaded : `${downloaded} / ${formatBytes(state.totalBytes)}`
   return (
-    <span className={cx('app-update-progress')}>
+    <span
+      className={
+        className ? `${cx('app-update-progress')} ${className}` : cx('app-update-progress')
+      }
+    >
       <progress
         max={100}
         value={state.percent ?? undefined}

@@ -32,12 +32,11 @@ import type { WorkspaceCapabilities } from '../../lib/workspace-capabilities'
 import cardStyles from './JwxtConnectorCard.module.css'
 import connectorStyles from './SettingsConnectors.module.css'
 import layoutStyles from './SettingsLayout.module.css'
-import layoutTailStyles from './SettingsLayoutTail.module.css'
 import unipusStyles from '../../components/Unipus.module.css'
 
 const cardCx = createModuleCx(cardStyles, unipusStyles)
 const connectorCx = createModuleCx(connectorStyles)
-const layoutCx = createModuleCx(layoutStyles, layoutTailStyles)
+const layoutCx = createModuleCx(layoutStyles)
 
 export interface JwxtConnectorActions {
   syncing: boolean

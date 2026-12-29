@@ -93,12 +93,23 @@ interface EmptyStateProps {
   description?: string
   action?: ReactNode
   compact?: boolean
-  className?: string
+  className?: string | undefined
+  iconClassName?: string | undefined
+  titleClassName?: string | undefined
 }
 
-export function TaskCheckMark() {
+interface TaskCheckMarkProps {
+  className?: string | undefined
+}
+
+export function TaskCheckMark({ className }: TaskCheckMarkProps) {
   return (
-    <svg className={cx('task-check-mark')} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <svg
+      className={classes(cx('task-check-mark'), className)}
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+    >
       <path d="M3.4 8.4 6.5 11.4 12.7 4.8" pathLength={1} />
     </svg>
   )
@@ -203,12 +214,17 @@ export function EmptyState({
   description,
   action,
   compact = false,
-  className
+  className,
+  iconClassName,
+  titleClassName
 }: EmptyStateProps) {
   return (
     <div className={classes('empty-state', cx('ds-empty-state', compact && 'compact'), className)}>
-      {icon ? <div className={cx('ds-empty-icon')}>{icon}</div> : null}
-      <div className={classes('empty-title', cx('ds-empty-title'))} data-testid="empty-state-title">
+      {icon ? <div className={classes(cx('ds-empty-icon'), iconClassName)}>{icon}</div> : null}
+      <div
+        className={classes('empty-title', cx('ds-empty-title'), titleClassName)}
+        data-testid="empty-state-title"
+      >
         {title}
       </div>
       {description ? (

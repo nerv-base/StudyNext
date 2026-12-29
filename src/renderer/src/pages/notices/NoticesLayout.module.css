@@ -123,12 +123,12 @@
   transition: color var(--craft-motion-fast);
 }
 
-.notice-filter-switch button:hover:not([class~='active']) {
+.notice-filter-switch button:hover:not(.filter-active) {
   background: color-mix(in srgb, var(--craft-surface) 58%, transparent);
   color: var(--ds-text);
 }
 
-.notice-filter-switch.has-slider button[class~='active'] {
+.notice-filter-switch.has-slider button.filter-active {
   background: transparent;
   color: var(--ds-text);
   font-weight: 620;

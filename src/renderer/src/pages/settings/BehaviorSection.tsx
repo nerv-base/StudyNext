@@ -11,7 +11,6 @@ import { createModuleCx } from '../../lib/css-modules'
 import controlStyles from './SettingsControls.module.css'
 import controlDisplayStyles from './SettingsControlsDisplay.module.css'
 import layoutStyles from './SettingsLayout.module.css'
-import layoutTailStyles from './SettingsLayoutTail.module.css'
 import extrasStyles from './SettingsExtras.module.css'
 import {
   persistScheduleAdjustments,
@@ -20,7 +19,7 @@ import {
   type SettingsUpdater
 } from './helpers'
 
-const layoutCx = createModuleCx(layoutStyles, layoutTailStyles)
+const layoutCx = createModuleCx(layoutStyles)
 const controlsCx = createModuleCx(controlStyles, controlDisplayStyles)
 const extrasCx = createModuleCx(extrasStyles)
 
@@ -126,7 +125,11 @@ export function BehaviorSection({
           </div>
           <button
             type="button"
-            className={settings.closeToTray ? 'switch on' : 'switch'}
+            className={
+              settings.closeToTray
+                ? `switch on ${controlsCx('switch')} ${controlsCx('on')}`
+                : `switch ${controlsCx('switch')}`
+            }
             aria-label="切换关闭到托盘"
             aria-pressed={settings.closeToTray}
             onClick={() => void update({ closeToTray: !settings.closeToTray })}
@@ -141,7 +144,11 @@ export function BehaviorSection({
           </div>
           <button
             type="button"
-            className={settings.launchAtLogin ? 'switch on' : 'switch'}
+            className={
+              settings.launchAtLogin
+                ? `switch on ${controlsCx('switch')} ${controlsCx('on')}`
+                : `switch ${controlsCx('switch')}`
+            }
             aria-label="切换开机启动"
             aria-pressed={settings.launchAtLogin}
             onClick={() => void update({ launchAtLogin: !settings.launchAtLogin })}
@@ -156,7 +163,11 @@ export function BehaviorSection({
           </div>
           <button
             type="button"
-            className={settings.notificationsEnabled ? 'switch on' : 'switch'}
+            className={
+              settings.notificationsEnabled
+                ? `switch on ${controlsCx('switch')} ${controlsCx('on')}`
+                : `switch ${controlsCx('switch')}`
+            }
             aria-label="切换系统通知"
             aria-pressed={settings.notificationsEnabled}
             onClick={() => void update({ notificationsEnabled: !settings.notificationsEnabled })}
@@ -171,7 +182,11 @@ export function BehaviorSection({
           </div>
           <button
             type="button"
-            className={settings.catchUpMissedReminders ? 'switch on' : 'switch'}
+            className={
+              settings.catchUpMissedReminders
+                ? `switch on ${controlsCx('switch')} ${controlsCx('on')}`
+                : `switch ${controlsCx('switch')}`
+            }
             aria-label="切换启动补发提醒"
             aria-pressed={settings.catchUpMissedReminders}
             onClick={() =>

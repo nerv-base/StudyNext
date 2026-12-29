@@ -1,4 +1,4 @@
-[class~='theme-options'] {
+.theme-options {
   display: inline-flex;
   align-items: stretch;
   gap: 4px;
@@ -8,7 +8,7 @@
   background: var(--craft-pill-track);
 }
 
-[class~='theme-option'] {
+.theme-option {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -34,15 +34,15 @@
     box-shadow var(--ds-duration-fast) var(--ds-ease-standard);
 }
 
-[class~='theme-option'] span {
+.theme-option span {
   white-space: nowrap;
 }
 
-[class~='theme-option']:hover:not([class~='active']) {
+.theme-option:hover:not(.active) {
   color: var(--ds-text);
 }
 
-[class~='theme-option'][class~='active'] {
+.theme-option.active {
   border-color: var(--ds-accent-border);
   background: var(--craft-surface);
   color: var(--ds-text);
@@ -52,28 +52,28 @@
     var(--craft-pill-thumb-shadow);
 }
 
-[class~='theme-option']:focus-visible {
+.theme-option:focus-visible {
   outline: none;
   box-shadow: var(--ds-focus-ring);
 }
 
 @media (max-width: 620px) {
-  [class~='theme-options'] {
+  .theme-options {
     width: 100%;
   }
 
-  [class~='theme-option'] {
+  .theme-option {
     flex: 1 1 0;
     min-width: 0;
   }
 }
 
-[class~='ds-settings-page'] [class~='setting-row-zoom'] {
+.setting-row-zoom {
   align-items: flex-start;
   flex-wrap: wrap;
 }
 
-[class~='zoom-setting-controls'] {
+.zoom-setting-controls {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -81,7 +81,7 @@
   flex-shrink: 0;
 }
 
-[class~='zoom-stepper'] {
+.zoom-stepper {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -91,7 +91,7 @@
   background: var(--ds-surface-muted);
 }
 
-[class~='zoom-readout'] {
+.zoom-readout {
   min-width: 44px;
   text-align: center;
   color: var(--ds-text);
@@ -101,7 +101,7 @@
   font-weight: 650;
 }
 
-[class~='zoom-reset-btn'] {
+.zoom-reset-btn {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -116,17 +116,17 @@
   transition: all var(--ds-duration-fast) var(--ds-ease-standard);
 }
 
-[class~='zoom-reset-btn']:hover:not(:disabled) {
+.zoom-reset-btn:hover:not(:disabled) {
   border-color: var(--ds-border-strong);
   color: var(--ds-text);
 }
 
-[class~='zoom-reset-btn']:disabled {
+.zoom-reset-btn:disabled {
   opacity: 0.38;
   cursor: default;
 }
 
-[class~='zoom-step-btn'] {
+.zoom-step-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -143,21 +143,21 @@
     transform var(--ds-duration-instant) var(--ds-ease-standard);
 }
 
-[class~='zoom-step-btn']:hover:not(:disabled) {
+.zoom-step-btn:hover:not(:disabled) {
   background: var(--ds-surface-hover);
   border-color: var(--ds-border-strong);
 }
 
-[class~='zoom-step-btn']:active:not(:disabled) {
+.zoom-step-btn:active:not(:disabled) {
   transform: scale(0.94);
 }
 
-[class~='zoom-step-btn']:disabled {
+.zoom-step-btn:disabled {
   opacity: 0.36;
   cursor: default;
 }
 
-[class~='zoom-preset-btn'] {
+.zoom-preset-btn {
   height: 25px;
   padding: 0 6px;
   border: 1px solid var(--ds-border);
@@ -176,34 +176,34 @@
     transform var(--ds-duration-instant) var(--ds-ease-standard);
 }
 
-[class~='zoom-preset-btn']:hover {
+.zoom-preset-btn:hover {
   border-color: var(--ds-border-strong);
   background: var(--ds-surface);
   color: var(--ds-text);
 }
 
-[class~='zoom-preset-btn'][class~='active'] {
+.zoom-preset-btn.active {
   border-color: var(--ds-accent-border);
   background: var(--ds-accent-soft);
   color: var(--ds-accent);
   font-weight: 600;
 }
 
-[class~='zoom-preset-btn']:focus-visible,
-[class~='zoom-step-btn']:focus-visible,
-[class~='zoom-reset-btn']:focus-visible {
+.zoom-preset-btn:focus-visible,
+.zoom-step-btn:focus-visible,
+.zoom-reset-btn:focus-visible {
   outline: 0;
   box-shadow: var(--ds-focus-ring);
 }
 
-[class~='zoom-presets'] {
+.zoom-presets {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 4px;
 }
 
-[class~='switch'] {
+.switch {
   width: 38px;
   height: 22px;
   padding: 2px;
@@ -214,7 +214,7 @@
   transition: background 150ms ease;
 }
 
-[class~='switch']::after {
+.switch::after {
   content: '';
   display: block;
   width: 18px;
@@ -225,21 +225,21 @@
   transition: transform 150ms ease;
 }
 
-[class~='switch'][class~='on'] {
+.switch.on {
   background: var(--ds-accent-solid);
   border-color: var(--ds-accent-solid);
 }
 
-[class~='switch'][class~='on']::after {
+.switch.on::after {
   transform: translateX(16px);
 }
 
 @media (max-width: 901px) {
-  [class~='zoom-setting-controls'] {
+  .zoom-setting-controls {
     align-items: flex-start;
   }
 
-  [class~='zoom-presets'] {
+  .zoom-presets {
     justify-content: flex-start;
   }
 }

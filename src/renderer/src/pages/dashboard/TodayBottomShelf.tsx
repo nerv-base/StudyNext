@@ -176,7 +176,7 @@ export function TodayBottomShelf({
                     <span className={shelfCx('opal-course-cover-badge')}>{badge}</span>
                     <CourseMotifArt
                       kind={shelfMotifMap[course.id] ?? 'constellation'}
-                      variant="cover"
+                      variant="opal-cover"
                       className={shelfCx('opal-course-cover-art')}
                     />
                     <span className={shelfCx('opal-course-cover-title')}>{identity.title}</span>
@@ -189,7 +189,7 @@ export function TodayBottomShelf({
         ) : null}
 
         <div className={shelfCx('opal-rhythm-shelf')}>
-          <TodayRhythmCard rhythm={weeklyRhythm} />
+          <TodayRhythmCard rhythm={weeklyRhythm} variant="opal-shelf" />
         </div>
       </div>
 

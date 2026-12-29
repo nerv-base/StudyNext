@@ -8,7 +8,6 @@ import { getStudyNextApi } from '@renderer/api/client'
 import controlStyles from './SettingsControls.module.css'
 import controlDisplayStyles from './SettingsControlsDisplay.module.css'
 import layoutStyles from './SettingsLayout.module.css'
-import layoutTailStyles from './SettingsLayoutTail.module.css'
 import extrasStyles from './SettingsExtras.module.css'
 
 import {
@@ -16,7 +15,7 @@ import {
   type WorkspaceCapabilities
 } from '../../lib/workspace-capabilities'
 
-const layoutCx = createModuleCx(layoutStyles, layoutTailStyles)
+const layoutCx = createModuleCx(layoutStyles)
 const controlsCx = createModuleCx(controlStyles, controlDisplayStyles)
 const extrasCx = createModuleCx(extrasStyles)
 
@@ -145,7 +144,13 @@ export function ImportSection({
         </div>
         {importResult ? (
           <div
-            className={`import-result ${importResult.state === 'failure' ? 'failure' : importResult.state === 'partial' ? '' : 'success'}`}
+            className={`import-result ${controlsCx('import-result')} ${
+              importResult.state === 'failure'
+                ? `failure ${controlsCx('import-result-failure')}`
+                : importResult.state === 'partial'
+                  ? ''
+                  : `success ${controlsCx('import-result-success')}`
+            }`}
             data-testid="import-result"
           >
             <div>{importResult.message}</div>
@@ -189,7 +194,13 @@ export function ImportSection({
         </div>
         {snapshotResult ? (
           <div
-            className={`import-result ${snapshotResult.state === 'failure' ? 'failure' : snapshotResult.state === 'partial' ? '' : 'success'}`}
+            className={`import-result ${controlsCx('import-result')} ${
+              snapshotResult.state === 'failure'
+                ? `failure ${controlsCx('import-result-failure')}`
+                : snapshotResult.state === 'partial'
+                  ? ''
+                  : `success ${controlsCx('import-result-success')}`
+            }`}
             data-testid="import-result"
           >
             <div>{snapshotResult.message}</div>

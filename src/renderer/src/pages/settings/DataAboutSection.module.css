@@ -37,7 +37,7 @@
 }
 
 /* 横幅内的进度条 / 状态行改由父级 gap 控制间距，避免再叠一层 margin。 */
-.inline-banner > [class~='app-update-progress'] {
+.inline-banner > .inline-progress {
   margin-top: 0;
 }
 

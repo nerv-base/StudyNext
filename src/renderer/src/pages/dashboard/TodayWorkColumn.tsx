@@ -49,6 +49,8 @@ import workStyles from './TodayWork.module.css'
 import cardsStyles from './TodayWorkCards.module.css'
 
 const cx = createModuleCx(workStyles, cardsStyles)
+const workCx = createModuleCx(workStyles)
+const cardsCx = createModuleCx(cardsStyles)
 const draftPillCx = createModuleCx(draftPillStyles)
 
 interface TodayWorkColumnProps {
@@ -471,6 +473,8 @@ export function TodayWorkColumn({
               title={todoEmpty.title}
               description={todoEmpty.description}
               action={todoEmptyAction}
+              iconClassName={cardsCx('clear-state-icon')}
+              titleClassName={cardsCx('clear-state-title')}
             />
           </div>
         ) : (
@@ -519,7 +523,7 @@ export function TodayWorkColumn({
                       title={readOnly ? READ_ONLY_WORKSPACE_HINT : undefined}
                       onClick={() => handleToggleTask(task)}
                     >
-                      <TaskCheckMark />
+                      <TaskCheckMark className={workCx('task-check-mark')} />
                       {task.id === justCompletedId ? (
                         <span className={cx('task-check-burst')} aria-hidden="true" />
                       ) : null}
@@ -608,7 +612,18 @@ export function TodayWorkColumn({
                       </span>
                     </span>
                   ) : null}
-                  <span className={`studio-due-pill ${isUrgentToday ? 'urgent' : bucket}`}>
+                  <span
+                    className={workCx(
+                      'studio-due-pill',
+                      isUrgentToday
+                        ? 'due-urgent'
+                        : bucket === 'today'
+                          ? 'due-today'
+                          : bucket === 'overdue'
+                            ? 'due-overdue'
+                            : undefined
+                    )}
+                  >
                     <DdlBurnLine burn={burn} />
                     {formatRemainingCompact(task.dueAt, now)}
                   </span>

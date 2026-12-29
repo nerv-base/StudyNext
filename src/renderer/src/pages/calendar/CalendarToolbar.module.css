@@ -211,7 +211,7 @@
     transform var(--craft-press-duration) ease;
 }
 
-.studio-timetable-stepper button[class~='icon-only'] {
+.studio-timetable-stepper button.stepper-icon-btn {
   width: 28px;
   padding: 0;
 }
@@ -259,12 +259,12 @@
     box-shadow var(--craft-motion-fast);
 }
 
-.calendar-view-tabs button:hover:not([class~='active']) {
+.calendar-view-tabs button:hover:not(.tab-active) {
   background: color-mix(in srgb, var(--craft-surface) 58%, transparent);
   color: var(--ds-text);
 }
 
-.calendar-view-tabs button[class~='active'] {
+.calendar-view-tabs button.tab-active {
   border-color: var(--craft-border);
   background: var(--craft-pill-thumb);
   color: var(--ds-text);
@@ -272,7 +272,7 @@
   box-shadow: var(--craft-pill-thumb-shadow);
 }
 
-.calendar-view-tabs.is-slider-ready button[class~='active'] {
+.calendar-view-tabs.is-slider-ready button.tab-active {
   border-color: transparent;
   background: transparent;
   box-shadow: none;
@@ -315,14 +315,14 @@
   transition: none;
 }
 
-.today-timetable-head [class~='segmented'] {
+.today-timetable-head .head-segmented {
   border: 1px solid var(--opal-hairline-strong);
   border-radius: 999px;
   background: color-mix(in srgb, #ffffff 62%, transparent);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
-:global(html[data-theme='dark']) .today-timetable-head [class~='segmented'] {
+:global(html[data-theme='dark']) .today-timetable-head .head-segmented {
   border-color: rgba(190, 214, 255, 0.14);
   background: rgba(24, 32, 52, 0.72);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);

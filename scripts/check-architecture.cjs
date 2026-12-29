@@ -271,6 +271,14 @@ function runArchitectureCheck(rootDir, options = {}) {
             "CSS Modules 禁止使用无值属性选择器 html[data-theme]；真实主题规则请写 html[data-theme='dark'] 或 html[data-theme='light']。"
         })
       }
+      if (/\[\s*class(?:\s*[~|^$*]?=|\s*\])/i.test(css)) {
+        violations.push({
+          rule: 'css-module-hygiene',
+          file: relativePath,
+          message:
+            'CSS Modules 禁止使用 [class...] 属性选择器绕过局部作用域；请改用局部类名与组件 props。'
+        })
+      }
       if (/!\s*important\b/i.test(css)) {
         violations.push({
           rule: 'css-module-hygiene',

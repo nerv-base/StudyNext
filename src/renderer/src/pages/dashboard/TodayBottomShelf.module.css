@@ -128,38 +128,6 @@
   height: 78px;
   pointer-events: none;
 }
-.opal-course-cover-art [class~='cc-line'] {
-  stroke: color-mix(in srgb, var(--course-color, #285bcd) 72%, transparent);
-}
-.opal-course-cover-art [class~='cc-node-a'] {
-  fill: color-mix(in srgb, var(--course-color, #285bcd) 30%, transparent);
-  stroke: rgba(255, 255, 255, 0.92);
-}
-.opal-course-cover-art [class~='cc-node-b'] {
-  fill: color-mix(in srgb, var(--course-color, #285bcd) 42%, transparent);
-  stroke: rgba(255, 255, 255, 0.92);
-}
-.opal-course-cover-art [class~='cc-node-c'] {
-  fill: rgba(255, 255, 255, 0.88);
-  stroke: var(--course-color, #285bcd);
-}
-.opal-course-cover-art [class~='cc-node-solid'] {
-  fill: #ffffff;
-}
-.opal-course-cover-art [class~='cc-area'] {
-  fill: color-mix(in srgb, var(--course-color, #285bcd) 28%, transparent);
-}
-:global(html[data-theme='dark']) .opal-course-cover-art [class~='cc-node-a'],
-:global(html[data-theme='dark']) .opal-course-cover-art [class~='cc-node-b'] {
-  stroke: rgba(214, 230, 255, 0.5);
-}
-:global(html[data-theme='dark']) .opal-course-cover-art [class~='cc-node-c'] {
-  fill: rgba(16, 23, 40, 0.7);
-  stroke: color-mix(in srgb, var(--course-color, #74a4ff) 70%, #ffffff);
-}
-:global(html[data-theme='dark']) .opal-course-cover-art [class~='cc-node-solid'] {
-  fill: #dbe8ff;
-}
 .opal-course-cover-title {
   position: relative;
   z-index: 2;
@@ -178,39 +146,6 @@
   z-index: 2;
   font-size: 11px;
   color: var(--opal-ink-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.opal-rhythm-shelf [class~='today-rhythm-card'] {
-  flex: 1;
-  padding: 12px 15px;
-}
-.opal-rhythm-shelf [class~='today-rhythm-head'] {
-  min-height: 20px;
-}
-.opal-rhythm-shelf [class~='today-rhythm-hero'] {
-  margin-top: 6px;
-  row-gap: 4px;
-}
-.opal-rhythm-shelf [class~='today-rhythm-chart'] {
-  margin-top: 6px;
-}
-.opal-rhythm-shelf [class~='today-rhythm-plot'],
-.opal-rhythm-shelf [class~='today-rhythm-svg'] {
-  height: 38px;
-}
-.opal-rhythm-shelf [class~='today-rhythm-days'] {
-  margin-top: 2px;
-}
-.opal-rhythm-shelf [class~='today-rhythm-day-btn'] {
-  height: 24px;
-}
-.opal-rhythm-shelf [class~='today-rhythm-caption'] {
-  margin-top: 6px;
-  min-height: 1.5em;
-  font-size: 12px;
-  line-height: 1.5;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -235,16 +170,14 @@
   min-width: 0;
 }
 .today-review-block,
-.today-desk-surface,
-.opal-rhythm-shelf [class~='today-rhythm-card'] {
+.today-desk-surface {
   border-radius: 18px;
   border: 1px solid var(--opal-hairline-strong);
   background: linear-gradient(150deg, rgba(255, 255, 255, 0.92) 0%, rgba(249, 252, 255, 0.8) 100%);
   box-shadow: var(--opal-card-shadow);
 }
 :global(html[data-theme='dark']) .today-review-block,
-:global(html[data-theme='dark']) .today-desk-surface,
-:global(html[data-theme='dark']) .opal-rhythm-shelf [class~='today-rhythm-card'] {
+:global(html[data-theme='dark']) .today-desk-surface {
   border-color: rgba(190, 214, 255, 0.12);
   background: linear-gradient(150deg, rgba(26, 34, 54, 0.92) 0%, rgba(19, 26, 42, 0.8) 100%);
   box-shadow: var(--opal-card-shadow);

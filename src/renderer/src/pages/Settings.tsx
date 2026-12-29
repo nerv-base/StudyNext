@@ -35,7 +35,6 @@ import {
 } from '../lib/workspace-capabilities'
 import { useSettingsScrollSpy } from './settings/use-settings-scroll-spy'
 import layoutStyles from './settings/SettingsLayout.module.css'
-import layoutTailStyles from './settings/SettingsLayoutTail.module.css'
 
 export type { SettingsUnipusActions }
 
@@ -107,7 +106,7 @@ const SETTINGS_NAV_GROUPS: Array<{
   }
 ]
 
-const layoutCx = createModuleCx(layoutStyles, layoutTailStyles)
+const layoutCx = createModuleCx(layoutStyles)
 
 export function Settings({
   capabilities,
@@ -237,6 +236,7 @@ export function Settings({
       data-testid="ds-settings-page"
     >
       <PageHeader
+        className={layoutCx('settings-page-header')}
         title="偏好与数据"
         subtitle="控制外观、提醒规则、多平台连接、同步隐私与本地数据。所有设置仅保存在本机。"
       />
@@ -267,11 +267,7 @@ export function Settings({
                   <button
                     key={item.id}
                     type="button"
-                    className={
-                      active
-                        ? `settings-nav-item active ${layoutCx('settings-nav-item')}`
-                        : `settings-nav-item ${layoutCx('settings-nav-item')}`
-                    }
+                    className={`settings-nav-item ${active ? 'active' : ''} ${layoutCx('settings-nav-item')} ${active ? layoutCx('active') : ''}`}
                     data-testid="settings-nav-item"
                     aria-controls={item.id}
                     aria-current={active ? 'location' : undefined}

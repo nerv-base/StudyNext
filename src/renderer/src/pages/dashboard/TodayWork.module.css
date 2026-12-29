@@ -202,28 +202,26 @@
   gap: 7px;
   flex-shrink: 0;
 }
-.today-task-tail
-  [class~='studio-due-pill']:is([class~='today'], [class~='overdue'], [class~='urgent']) {
+.today-task-tail .studio-due-pill:is(.due-today, .due-overdue, .due-urgent) {
   border-color: rgba(224, 123, 86, 0.28);
   background: #fff0e8;
   color: #b44423;
 }
-.today-task-tail
-  [class~='studio-due-pill']:not([class~='today']):not([class~='overdue']):not([class~='urgent']) {
+.today-task-tail .studio-due-pill:not(.due-today):not(.due-overdue):not(.due-urgent) {
   border-color: rgba(70, 90, 128, 0.14);
   background: #eef2fa;
   color: #465a80;
 }
 :global(html[data-theme='dark'])
   .today-task-tail
-  [class~='studio-due-pill']:is([class~='today'], [class~='overdue'], [class~='urgent']) {
+  .studio-due-pill:is(.due-today, .due-overdue, .due-urgent) {
   border-color: rgba(255, 160, 128, 0.3);
   background: rgba(255, 160, 128, 0.16);
   color: #ffc2a8;
 }
 :global(html[data-theme='dark'])
   .today-task-tail
-  [class~='studio-due-pill']:not([class~='today']):not([class~='overdue']):not([class~='urgent']) {
+  .studio-due-pill:not(.due-today):not(.due-overdue):not(.due-urgent) {
   border-color: rgba(190, 214, 255, 0.14);
   background: rgba(36, 48, 76, 0.72);
   color: #c3cfe8;
@@ -367,7 +365,7 @@
   border-color: var(--ds-accent-solid);
   background-color: var(--ds-accent-solid);
 }
-[class~='task-check-mark'] path {
+.task-check-mark path {
   stroke: currentColor;
   stroke-width: 1.95;
   stroke-linecap: round;
@@ -376,7 +374,7 @@
   stroke-dashoffset: 1;
   transition: stroke-dashoffset 220ms var(--ds-ease-spring);
 }
-.task-check.checked [class~='task-check-mark'] path {
+.task-check.checked .task-check-mark path {
   stroke-dashoffset: 0;
 }
 .task-check-burst {

@@ -345,10 +345,10 @@ export function Notices({
 
   return (
     <section className={`page ${cx('notices-page')}`} data-testid="notices-page">
-      <header className="page-header ds-page-header">
-        <div className="page-header-copy ds-page-header-copy">
+      <header className="page-header">
+        <div className="page-header-copy">
           <div className={cx('notices-heading-row')}>
-            <h1 className="page-title ds-page-title">通知中心</h1>
+            <h1 className="page-title">通知中心</h1>
             <span className={cx('notices-heading-counts')}>
               <span className={cx('notices-heading-count')}>{allNotices.length} 条</span>
               {unread > 0 ? (
@@ -383,6 +383,7 @@ export function Notices({
         onQueryChange={setQuery}
         filter={filter}
         onFilterChange={setFilter}
+        activeFilterClassName={cx('filter-active')}
         filterSwitchRef={filterSwitchRef}
         filterSlider={filterSlider}
         totalCount={allNotices.length}

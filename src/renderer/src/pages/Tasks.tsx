@@ -326,6 +326,7 @@ export function Tasks({
           >
             {filtered.length === 0 ? (
               <EmptyState
+                className={cx('list-empty-state')}
                 icon={<CalendarDays size={18} />}
                 title="没有符合条件的任务"
                 description="试试清除搜索或筛选条件，也可以新建一个任务来开始。"

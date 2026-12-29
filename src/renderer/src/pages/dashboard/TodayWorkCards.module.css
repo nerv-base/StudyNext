@@ -316,23 +316,23 @@
   border-color: var(--ds-warning-border);
   background: color-mix(in srgb, var(--ds-warning) 5%, var(--ds-surface));
 }
-.today-clear-state [class~='ds-empty-icon'] {
+.today-clear-state .clear-state-icon {
   width: 38px;
   height: 38px;
   border-radius: 10px;
   color: var(--ds-accent);
 }
-.today-clear-state.tone-danger [class~='ds-empty-icon'] {
+.today-clear-state.tone-danger .clear-state-icon {
   background: var(--ds-danger-soft);
   border-color: var(--ds-danger-border);
   color: var(--ds-danger);
 }
-.today-clear-state.tone-warning [class~='ds-empty-icon'] {
+.today-clear-state.tone-warning .clear-state-icon {
   background: var(--ds-warning-soft);
   border-color: var(--ds-warning-border);
   color: var(--ds-warning);
 }
-.today-clear-state [class~='ds-empty-title'] {
+.today-clear-state .clear-state-title {
   font-size: 14px;
   font-weight: 630;
 }

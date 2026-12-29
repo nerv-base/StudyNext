@@ -6,11 +6,10 @@ import { createModuleCx } from '../../lib/css-modules'
 import controlStyles from './SettingsControls.module.css'
 import controlDisplayStyles from './SettingsControlsDisplay.module.css'
 import layoutStyles from './SettingsLayout.module.css'
-import layoutTailStyles from './SettingsLayoutTail.module.css'
 import extrasStyles from './SettingsExtras.module.css'
 import type { SettingsUpdater } from './helpers'
 
-const layoutCx = createModuleCx(layoutStyles, layoutTailStyles)
+const layoutCx = createModuleCx(layoutStyles)
 const controlsCx = createModuleCx(controlStyles, controlDisplayStyles)
 const extrasCx = createModuleCx(extrasStyles)
 
@@ -81,7 +80,9 @@ export function AppearanceSection({ settings, update }: AppearanceSectionProps):
               界面配色与原生窗口背景同步更新。
             </div>
           </div>
-          <div className={`theme-options ${controlsCx('theme-options')}`}>
+          <div
+            className={`theme-options ${controlsCx('theme-options')} ${layoutCx('row-control')}`}
+          >
             {(
               [
                 ['system', '跟随系统', Laptop],
@@ -128,7 +129,7 @@ export function AppearanceSection({ settings, update }: AppearanceSectionProps):
             >
               <button
                 type="button"
-                className="zoom-step-btn"
+                className={`zoom-step-btn ${controlsCx('zoom-step-btn')}`}
                 aria-label="缩小界面"
                 disabled={settings.uiZoom <= UI_ZOOM_MIN + 0.001}
                 onClick={() => {
@@ -146,7 +147,7 @@ export function AppearanceSection({ settings, update }: AppearanceSectionProps):
               </span>
               <button
                 type="button"
-                className="zoom-step-btn"
+                className={`zoom-step-btn ${controlsCx('zoom-step-btn')}`}
                 aria-label="放大界面"
                 disabled={settings.uiZoom >= UI_ZOOM_MAX - 0.001}
                 onClick={() => {
@@ -182,7 +183,11 @@ export function AppearanceSection({ settings, update }: AppearanceSectionProps):
                   <button
                     key={preset}
                     type="button"
-                    className={active ? 'zoom-preset-btn active' : 'zoom-preset-btn'}
+                    className={
+                      active
+                        ? `zoom-preset-btn active ${controlsCx('zoom-preset-btn')} ${controlsCx('active')}`
+                        : `zoom-preset-btn ${controlsCx('zoom-preset-btn')}`
+                    }
                     aria-pressed={active}
                     onClick={() => void update({ uiZoom: preset })}
                   >

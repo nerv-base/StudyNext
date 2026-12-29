@@ -117,10 +117,6 @@
   background: transparent;
 }
 
-.modal-footer > [class~='spacer'] {
-  flex: 1;
-}
-
 @keyframes c3-overlay-in {
   from {
     opacity: 0;

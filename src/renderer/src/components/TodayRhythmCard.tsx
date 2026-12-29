@@ -7,6 +7,7 @@ const cx = createModuleCx(styles)
 
 interface TodayRhythmCardProps {
   rhythm: WeeklyRhythmSummary
+  variant?: 'default' | 'opal-shelf'
 }
 
 interface ChartPoint {
@@ -38,7 +39,10 @@ function buildSmoothSplinePath(points: readonly ChartPoint[]): string {
   return path
 }
 
-export function TodayRhythmCard({ rhythm }: TodayRhythmCardProps): JSX.Element {
+export function TodayRhythmCard({
+  rhythm,
+  variant = 'default'
+}: TodayRhythmCardProps): JSX.Element {
   const gradId = useId()
   const defaultIndex = rhythm.days.findIndex((day) => day.isToday)
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null)
@@ -94,7 +98,10 @@ export function TodayRhythmCard({ rhythm }: TodayRhythmCardProps): JSX.Element {
   const activePoint = points[activeIndex]
 
   return (
-    <section className={cx('today-rhythm-card')} aria-label="近 7 天学习节拍">
+    <section
+      className={cx('today-rhythm-card', variant === 'opal-shelf' && 'opal-shelf')}
+      aria-label="近 7 天学习节拍"
+    >
       <div className={cx('today-rhythm-head')}>
         <span className={cx('today-rhythm-kicker')}>近 7 天节拍</span>
         {leadBadge ? <span className={cx('today-rhythm-badge')}>{leadBadge}</span> : null}

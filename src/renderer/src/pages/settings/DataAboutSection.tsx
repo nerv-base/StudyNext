@@ -25,14 +25,13 @@ import { errorMessage } from '../../lib/format'
 import controlStyles from './SettingsControls.module.css'
 import controlDisplayStyles from './SettingsControlsDisplay.module.css'
 import layoutStyles from './SettingsLayout.module.css'
-import layoutTailStyles from './SettingsLayoutTail.module.css'
 import styles from './DataAboutSection.module.css'
 import extrasStyles from './SettingsExtras.module.css'
 import type { SettingsUpdater } from './helpers'
 import { getStudyNextApi } from '@renderer/api/client'
 
 const cx = createModuleCx(styles)
-const layoutCx = createModuleCx(layoutStyles, layoutTailStyles)
+const layoutCx = createModuleCx(layoutStyles)
 const controlsCx = createModuleCx(controlStyles, controlDisplayStyles)
 const extrasCx = createModuleCx(extrasStyles)
 
@@ -258,7 +257,7 @@ export function DataAboutSection({
           </div>
           {backupExportError ? (
             <div
-              className={`import-result failure settings-inline-banner ${cx('inline-banner')}`}
+              className={`import-result failure settings-inline-banner ${cx('inline-banner')} ${controlsCx('import-result')} ${controlsCx('import-result-failure')}`}
               data-testid="import-result"
               role="alert"
               style={{ fontSize: 12 }}
@@ -268,7 +267,7 @@ export function DataAboutSection({
           ) : null}
           {backupImportResult ? (
             <div
-              className={`import-result success settings-inline-banner ${cx('inline-banner')}`}
+              className={`import-result success settings-inline-banner ${cx('inline-banner')} ${controlsCx('import-result')} ${controlsCx('import-result-success')}`}
               data-testid="import-result"
               role="status"
             >
@@ -335,7 +334,11 @@ export function DataAboutSection({
             >
               启动时自动检查更新
               <span
-                className={settings.autoCheckUpdates ? 'switch on' : 'switch'}
+                className={
+                  settings.autoCheckUpdates
+                    ? `switch on ${controlsCx('switch')} ${controlsCx('on')}`
+                    : `switch ${controlsCx('switch')}`
+                }
                 aria-hidden="true"
               />
             </button>
@@ -380,7 +383,7 @@ export function DataAboutSection({
           </div>
           {updateState && (updateStage !== 'idle' || updateState.checkedAt) && (
             <div
-              className={`import-result settings-inline-banner ${cx('inline-banner')} ${updateStage === 'error' ? 'failure' : ''}`}
+              className={`import-result settings-inline-banner ${cx('inline-banner')} ${controlsCx('import-result')} ${updateStage === 'error' ? `failure ${controlsCx('import-result-failure')}` : ''}`}
               data-testid="import-result"
               role="status"
             >
@@ -390,7 +393,9 @@ export function DataAboutSection({
                 )}
                 <span>{updateState.message}</span>
               </div>
-              {updateStage === 'downloading' && <UpdateDownloadProgress state={updateState} />}
+              {updateStage === 'downloading' && (
+                <UpdateDownloadProgress state={updateState} className={cx('inline-progress')} />
+              )}
               {updateState.notesPreview && (
                 <div
                   className={`settings-inline-note ${controlsCx('settings-inline-note')} ${cx('inline-note')}`}

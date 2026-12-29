@@ -270,7 +270,7 @@ export function Exams({
 
       {exams.length > 0 ? (
         <div className={`card toolbar ${examCx('studio-exams-toolbar')}`}>
-          <div className="search-box">
+          <div className={`search-box ${examCx('toolbar-search')}`}>
             <FileText />
             <input
               value={query}
@@ -280,7 +280,7 @@ export function Exams({
             />
           </div>
           <select
-            className="select"
+            className={`select ${examCx('toolbar-select')}`}
             value={courseFilter}
             onChange={(event) => setCourseFilter(event.target.value)}
             aria-label="按课程筛选考试"

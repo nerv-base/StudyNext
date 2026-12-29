@@ -33,8 +33,8 @@ import { createModuleCx } from '../../lib/css-modules'
 import { getStudyNextApi } from '@renderer/api/client'
 import connectorStyles from './SettingsConnectors.module.css'
 import layoutStyles from './SettingsLayout.module.css'
-import layoutTailStyles from './SettingsLayoutTail.module.css'
 import extrasStyles from './SettingsExtras.module.css'
+import controlDisplayStyles from './SettingsControlsDisplay.module.css'
 import {
   ThirdPartyConnectorsSection,
   type SettingsUnipusActions
@@ -52,8 +52,9 @@ import {
 import { workspaceCapabilities, type WorkspaceCapabilities } from '../../lib/workspace-capabilities'
 
 const connectorCx = createModuleCx(connectorStyles)
-const layoutCx = createModuleCx(layoutStyles, layoutTailStyles)
+const layoutCx = createModuleCx(layoutStyles)
 const extrasCx = createModuleCx(extrasStyles)
+const controlsCx = createModuleCx(controlDisplayStyles)
 
 export interface PortalSyncSectionProps {
   capabilities?: WorkspaceCapabilities
@@ -402,7 +403,7 @@ export function PortalSyncSection({
               {syncingChaoxing ? (
                 <button
                   type="button"
-                  className="btn small"
+                  className={`btn small ${extrasCx('sync-banner-btn')}`}
                   onClick={() => void cancelChaoxingSync()}
                 >
                   取消同步
@@ -484,7 +485,7 @@ export function PortalSyncSection({
               </span>
               <button
                 type="button"
-                className="btn small"
+                className={`btn small ${extrasCx('sync-banner-btn')}`}
                 style={{ marginLeft: 'auto' }}
                 onClick={() => void runSync()}
                 disabled={busy || !permissions.canSync}
@@ -494,7 +495,7 @@ export function PortalSyncSection({
               {syncingChaoxing ? (
                 <button
                   type="button"
-                  className="btn small"
+                  className={`btn small ${extrasCx('sync-banner-btn')}`}
                   onClick={() => void cancelChaoxingSync()}
                 >
                   取消同步
@@ -584,7 +585,11 @@ export function PortalSyncSection({
                 role="switch"
                 aria-labelledby="agent-note-write-label"
                 aria-checked={settings.agentNoteWriteEnabled}
-                className={settings.agentNoteWriteEnabled ? 'switch on' : 'switch'}
+                className={
+                  settings.agentNoteWriteEnabled
+                    ? `switch on ${controlsCx('switch')} ${controlsCx('on')}`
+                    : `switch ${controlsCx('switch')}`
+                }
                 disabled={!permissions.canWriteSettings}
                 onClick={() =>
                   void update({ agentNoteWriteEnabled: !settings.agentNoteWriteEnabled })

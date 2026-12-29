@@ -282,7 +282,7 @@ export function Records({
       </div>
 
       <div className={`card ${cx('b2-records-toolbar', 'n7-records-toolbar')}`}>
-        <label className="search-box">
+        <label className={`search-box ${cx('toolbar-search')}`}>
           <Search size={14} />
           <input
             value={keyword}
@@ -292,7 +292,7 @@ export function Records({
           />
         </label>
         <select
-          className="select"
+          className={`select ${cx('toolbar-select')}`}
           value={courseId}
           onChange={(event) => setCourseId(event.target.value)}
           aria-label="按课程筛选作业记录"
@@ -305,7 +305,7 @@ export function Records({
           ))}
         </select>
         <select
-          className="select"
+          className={`select ${cx('toolbar-select')}`}
           value={sortMode}
           onChange={(event) => setSortMode(event.target.value as RecordSortMode)}
           aria-label="作业记录排序"
