@@ -95,10 +95,19 @@ Vitest 配置位于 `vitest.config.mts`。覆盖的主要模块：
 - `overdue-archive.spec.ts`：已截止逾期平台作业手动归档（不伪造 `status='done'`）、刷新持久化与从「已截止归档」恢复行为。
 - `homework-submission.spec.ts`、`ux-improvements.spec.ts`：作业草稿一键暂存工作台、Portal 同作业锚点安全校验、`TaskDetail` 精简交互与关键 UX 回归（含 5 步动画《快速开始》与预加载）。
 - `modal-focus.spec.ts`：模态框焦点管理。
+- `visual-baseline.spec.ts`：亮色 / 深色双主题 7 大关键视图（今天、周课表、课程、作业、考试、通知、设置）共 14 张像素级视觉回归基线。
 
 ## 当前验证基线与近期记录
 
 以下为已有验证记录，不是对本次文档改动重跑的结果。更早版本变更见 [CHANGELOG.md](CHANGELOG.md)；旧测试流水见 Git 历史。哈希和计数仅对应当时的批次及产物。
+
+### 2026-12-29（前端样式与架构债务根治 + Windows 图标修复验证）
+
+- **架构守卫**：`npm run check:arch` 覆盖全仓 **512 个文件**，规则升级为 TS/TSX ≤800 行、CSS Modules ≤500 行、禁止新增全局 CSS（仅保留 `tokens.css` 与 `base.css`）、CSS Modules 零 `!important` 与 `:global(...)` 白名单；渲染层存量棘轮 **23 → 0 全部清零**，并由 ESLint `no-restricted-properties` 约束 `window.studynext` 经 `src/renderer/src/api/client.ts` 收口。
+- **静态门禁与构建**：`npm run format:check`、`npm run lint`（0 警告）、`npm run typecheck`、`npm run check:arch` 与 `npm run build` 全部通过；独立 MCP CLI `--list-tools` 正常输出 17 个工具；Go 提醒伴侣 `go test -count=1 ./...`（5 包）与 `go vet ./...` 全过。
+- **单元测试**：Vitest 共 **132 个文件 / 2,280 项全部通过**（含新增的嵌套 `data-modal-backdrop` 焦点隔离回归单测）。
+- **真实 Electron E2E**：全量 **40 个文件 / 140 项全部通过**（含 14 张亮/暗双主题视觉基线截图对比），并针对 AST 复查补修的 7 项组件样式/焦点细节重跑 24 项定向 E2E 全过。
+- **桌面验收同步**：`npm run sync:desktop` 成功同步最新构建至 `D:\StudyNext` 并刷新图标与快捷方式，实机验收通过。
 
 ### v0.8.0 当前基线与门禁（2026-12-16）
 

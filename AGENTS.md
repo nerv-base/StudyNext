@@ -16,7 +16,7 @@ StudyNext 是非官方 Windows 桌面学习工作台，以学习通与多校教�
 
 ## 3. 技术栈与目录
 
-Electron 45.3.0、electron-vite 6、Vite 8、React 19、TypeScript 5.9、模块化 CSS 和 lightningcss。主进程与 preload 输出 CommonJS；SQLite 使用 Electron 内置 `node:sqlite` 的 `DatabaseSync`。TypeScript 开启 `strict`、`noUncheckedIndexedAccess` 和 `exactOptionalPropertyTypes`，`@shared` 与 `@renderer` 分别指向 `src/shared` 和 `src/renderer/src`。Windows 安装包由 electron-builder 以 NSIS 构建，产物位于 `release/`。
+Electron 45.3.0、electron-vite 6、Vite 8、React 19、TypeScript 5.9、Zustand 5、CSS Modules 和 lightningcss。主进程与 preload 输出 CommonJS；SQLite 使用 Electron 内置 `node:sqlite` 的 `DatabaseSync`。TypeScript 开启 `strict`、`noUncheckedIndexedAccess` 和 `exactOptionalPropertyTypes`，`@shared` 与 `@renderer` 分别指向 `src/shared` 和 `src/renderer/src`。Windows 安装包由 electron-builder 以 NSIS 构建，产物位于 `release/`。
 
 | 路径                                        | 职责                                                             |
 | ------------------------------------------- | ---------------------------------------------------------------- |
@@ -38,15 +38,17 @@ Electron 45.3.0、electron-vite 6、Vite 8、React 19、TypeScript 5.9、模块�
 | `src/main/materials/`                       | 资料下载来源解析与本地文件核验                                   |
 | `src/main/portal/`                          | URL 白名单、WebContentsView 生命周期、安全状态、下载与上传事件   |
 | `src/shared/`                               | 领域类型、常量、纯函数、IPC 合约                                 |
-| `src/renderer/src/pages/`                   | 页面级 UI：今天/课程/作业/通知/设置                              |
-| `src/renderer/src/components/`              | 可复用 UI、任务详情、命令面板、下载队列                          |
-| `src/renderer/src/ui/`                      | 设计 token、Studio 基础样式与页面级模块化 CSS                    |
+| `src/renderer/src/api/`                     | 渲染层唯一 preload IPC 访问入口（`client.ts`）                   |
+| `src/renderer/src/stores/`                  | Zustand 分域状态 Store（`workspace`、`overlay`、`sync`）         |
+| `src/renderer/src/pages/`                   | 页面级 UI 与对应组件 CSS Modules：今天/课程/作业/通知/设置       |
+| `src/renderer/src/components/`              | 可复用 UI、任务详情、命令面板、下载队列及对应 CSS Modules        |
+| `src/renderer/src/ui/`                      | 全局设计 token（`tokens.css`）、基础层（`base.css`）与 UI 原语   |
 | `tests/unit/`                               | 纯逻辑、SQLite、调度、导入、安全单测                             |
-| `tests/e2e/`                                | 真实 Electron 启动、CRUD、持久化与视图截图                       |
+| `tests/e2e/`                                | 真实 Electron 启动、CRUD、持久化与双主题视觉基线截图             |
 | `src/main/integrations/unipus/`             | U校园会话验证、只读同步与平台数据解析                            |
 | `src/main/integrations/jwxt/`               | 正方/强智/青果/树维四大家族教务只读适配器、注册表与脱敏 DOM 骨架 |
 | `src/main/integrations/external/`           | 5 大扩展学习平台只读适配器、隔离门户与自动登录闭环               |
-| `scripts/check-architecture.cjs`            | 架构行数棘轮与 CSS 层叠守卫                                      |
+| `scripts/check-architecture.cjs`            | 架构行数棘轮、CSS Modules 卫生与禁止新增全局 CSS 守卫            |
 | `src/mcp/`                                  | 独立 stdio MCP / CLI 与工具注册表                                |
 | `companion/reminder-go/`                    | Windows 无头 DDL 提醒伴侣                                        |
 
@@ -82,4 +84,4 @@ npm run verify:release
 - 启动 GUI 或 E2E 前清除 `ELECTRON_RUN_AS_NODE`。Playwright 测试启动使用 `--no-sandbox --disable-gpu --user-data-dir=<可写测试目录>`，`STUDYNEXT_DATA_DIR` 指向同一隔离目录；这些是测试启动参数，不是生产安全配置。
 - 中文文件使用 UTF-8 无 BOM。避免依赖 Windows PowerShell 默认编码，见[工程避坑](docs/TESTING.md#已知问题与工程避坑参考)。
 - [TESTING.md](docs/TESTING.md) 记录测试矩阵、环境配置与验证基线。打包校验检查版本、大小、哈希与 blockmap；Windows 安装包当前未签名。
-- **架构与 CSS 纪律**：新增 `.ts/.tsx` 文件不得超过 800 行，新增 `.css` 文件不得超过 1050 行；存量超限文件登记在 `scripts/check-architecture.cjs` 的 `LEGACY_LINE_CEILINGS` 中，受棘轮约束只减不增。全仓 CSS 必须经 `main.tsx` → `src/renderer/src/ui/layers.css` 的 `@layer legacy, redesigned;` 统一引入，组件禁止裸 import `.css`；新重构页面样式放 `layer(redesigned)`，禁止使用 `html[data-theme]` / `.app-shell.studio-shell` 抢权重。
+- **架构与 CSS 纪律**：新增 `.ts/.tsx` 文件不得超过 800 行，组件 `*.module.css` 不得超过 500 行；渲染层超限豁免已全部清零，仅剩主进程/共享层存量文件登记在 `scripts/check-architecture.cjs` 的 `LEGACY_LINE_CEILINGS` 中，受棘轮约束只减不增。全仓全局 CSS 仅保留 `src/renderer/src/ui/tokens.css` 与 `src/renderer/src/ui/base.css`（由 `main.tsx` 统一引入），禁止新增全局 `.css` 或组件裸 import 非模块 `.css`；CSS Modules 内禁止 `!important`、禁止 `.app-shell.studio-shell` 与无值 `html[data-theme]`，`:global(...)` 仅允许 `html` / `:root` / `html[data-theme='dark'|'light']`。渲染层禁止绕过 `src/renderer/src/api/client.ts` 直接访问 `window.studynext`（由 `eslint.config.mjs` 的 `no-restricted-properties` 强制校验）。

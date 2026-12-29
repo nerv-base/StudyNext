@@ -20,9 +20,9 @@ async function main() {
   })
   try {
     const page = await app.firstWindow()
-    await page.waitForSelector('.app-shell', { timeout: 20000 })
+    await page.waitForSelector('[data-testid="app-shell"]', { timeout: 20000 })
     await page.waitForTimeout(450)
-    const title = (await page.locator('.page-title').first().textContent())?.trim() ?? ''
+    const title = (await page.locator('.page-title, h1').first().textContent())?.trim() ?? ''
     const version = await app.evaluate(({ app: electronApp }) => electronApp.getVersion())
     await page.screenshot({ path: join(root, 'test-results', 'packaged.png') })
     console.log(JSON.stringify({ title, version, packaged: true }))

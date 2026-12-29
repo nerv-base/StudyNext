@@ -48,8 +48,8 @@ Renderer 只能通过 preload 的 `window.studynext` 请求主进程能力，不
 | `src/main/lib/`                                                   | 数据目录、应用更新、时间和错误处理                                                 |
 | `src/preload/`、`src/shared/`                                     | 类型化桥接；IPC 合约、Zod 校验、平台清单与统一同步、课表、导入导出和诊断等共享规则 |
 | `src/shared/platform-connector.ts`、`src/shared/platform-sync.ts` | 平台清单、能力声明、扩展连接器契约与多平台统一同步模型                             |
-| `src/renderer/src/`                                               | 应用壳、Hooks、页面、组件与 Studio CSS                                             |
-| `scripts/check-architecture.cjs`                                  | 架构守卫：TS/TSX 800 行、CSS 1050 行、存量棘轮、CSS 分层与禁止裸 import            |
+| `src/renderer/src/`                                               | 应用壳、统一 IPC 客户端、Zustand Store、Hooks、页面、组件与 CSS Modules            |
+| `scripts/check-architecture.cjs`                                  | 架构守卫：TS/TSX ≤800 行、CSS Modules ≤500 行、存量棘轮与禁止新增全局 CSS          |
 | `src/mcp/`                                                        | 独立 stdio MCP / CLI；共享工具注册表和工作区读模型                                 |
 | `companion/reminder-go/`                                          | Windows 无头提醒伴侣                                                               |
 | `tests/unit/`、`tests/e2e/`                                       | Vitest 与 Playwright Electron                                                      |
@@ -416,10 +416,9 @@ Windows 本地开发副本通过 `npm run sync:desktop` 镜像 `win-unpacked` �
 
 - 顶层导航为 Studio 三标签：`今天`、`课程`、`作业`；标题栏同时提供全局搜索、缩放、通知、账号、设置与窗口控制。
 - 路由映射：`dashboard`/`calendar` → Dashboard/Calendar；`courses`/`study`/`materials` → CourseWorkspace；`tasks`/`records`/`exams` → Tasks；`notices` → Notices；`settings` → Settings。
-- 当前跨页状态集中在 `src/renderer/src/App.tsx`，并拆出 `hooks/useAppNavigation.ts`、`hooks/useExternalConnectors.ts`、`hooks/useUnipus.ts`、`pages/dashboard/` 与 `shared/command-search/` 等子模块；页面通过 props 传递，返回栈保留课程、子标签与内容滚动位置。
+- 跨页状态通过 `src/renderer/src/stores/` 下的 Zustand 分域 Store（`workspace-store.ts`、`overlay-store.ts`、`sync-store.ts`）管理，渲染层统一经 `src/renderer/src/api/client.ts` 访问 `window.studynext`（ESLint `no-restricted-properties` 强制约束）；`src/renderer/src/App.tsx` 保持轻量组装，拆出 `app-shell/`、`hooks/useAppRuntimeBridge.ts`、`hooks/useAppNavigation.ts`、`hooks/useExternalConnectors.ts`、`hooks/useUnipus.ts`、`pages/dashboard/`、`pages/tasks/`、`pages/calendar/`、`pages/course-workspace/` 等子模块，返回栈保留课程、子标签与内容滚动位置。
 - 渲染器由 `WorkspaceCapabilities` 统一下传写权限；主进程 IPC 仍是授权边界。Portal 打开与资料异步完成以当前请求归属为准，过期结果不得改变可见页面。
 - 组件：`CommandPalette`（Ctrl+K）、`TaskDetail`、`TaskEditor`、`DownloadQueue`、`LoginDialog`、`Modal`、`ToastStack`、`PdfPreviewModal`、`QuickStartGuide`（无框悬浮 5 幕实景交互剧场）、`TodayRhythmCard`（近 7 天学习节拍）、`CourseGallery`（全宽课程画廊）、`CourseOverviewBento`（课程总览）、`Notices`（双栏精读通知中心）、`FeedbackModal`（问题反馈与提 Issue）、`ThirdPartyConnectorsSection` / `ExternalConnectorsList`（统一 6 平台入口）与 `JwxtConnectorCard`（教务连接器、成绩遮罩与脱敏骨架导出）。
-- **CSS 两层零翻转架构**：全仓样式只能经 `src/renderer/src/ui/layers.css` 的 `@layer legacy, redesigned;` 引入，组件禁止裸 import `.css`。16 张存量样式表保持在 `legacy` 层以维持原有裁决顺序；重构后的 `tasks-v2.css`、`notices-v2.css`、`quick-start-v2.css`、`feedback-v2.css`、`settings-v2.css` 进入 `redesigned` 层，禁止使用 `html[data-theme]` 或 `.app-shell.studio-shell` 抢权重，主题选择器应显式写 `html[data-theme='dark']` / `html[data-theme='light']`。
-- **架构守卫**：`scripts/check-architecture.cjs` 与 `npm run check:arch` 机械化校验新增 TS/TSX ≤800 行、CSS ≤1050 行、存量超限文件棘轮只减不增、禁止裸 CSS import、`layers.css` 必须声明 `@layer legacy, redesigned;` 且每条 `@import` 显式带层。
-- 设计 token 与 Studio 基础样式位于 `src/renderer/src/ui/tokens.css`（含 `--ds-*`、legacy 别名桥与 `--craft-*` 调色板）和 `src/renderer/src/ui/studio.css`；页面样式按模块拆分，如 `src/renderer/src/ui/course-studio.css`、`src/renderer/src/ui/pages.css` 和 `src/renderer/src/ui/morning-opal.css`。支持浅色 / 深色（Morning / Midnight Opal）、75%–135% 界面缩放与 `prefers-reduced-motion`。
+- **CSS Modules 组件隔离架构**：全仓全局样式只保留 `src/renderer/src/ui/tokens.css`（设计 token、`--ds-*` 与 `--craft-*` 调色板）与 `src/renderer/src/ui/base.css`（重置、字体、滚动条与极少量通用工具类），所有历史全局样式表与 `layers.css` 已清零；页面与组件样式均以就近 `*.module.css` 实现并通过 `createModuleCx` 绑定。支持浅色 / 深色（Morning / Midnight Opal）、75%–135% 界面缩放与 `prefers-reduced-motion`。
+- **架构守卫**：`scripts/check-architecture.cjs` 与 `npm run check:arch` 机械化校验新增 TS/TSX ≤800 行、CSS Modules ≤500 行、渲染层存量豁免清零且主进程/共享层棘轮只减不增、禁止新增全局 CSS 与组件裸 import 非模块 `.css`、CSS Modules 内零 `!important`、禁止 `.app-shell.studio-shell` 与无值 `html[data-theme]`，以及 `:global(...)` 仅限主题根选择器。
 - 课表提供周课表、日视图与月视图；设置每周起始日不改变教学周次；按课程关联排课与截止事项。作业筛选在本次运行中按工作区保留；到期时间线只显示未来 24 小时的待交任务。宽窗口的命令面板从已加载数据预览作业、成绩、批语、排课和笔记。
