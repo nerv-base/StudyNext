@@ -4,10 +4,17 @@ copyright: Copyright © 2026 StudyNext Contributors
 directories:
   buildResources: build
   output: release
+compression: maximum
+electronLanguages: ['zh-CN', 'en-US']
 files:
   - out/**/*
   - '!out/mcp/**'
   - package.json
+  - '!**/*.map'
+  - '!**/*.d.ts'
+  - '!**/*.d.mts'
+  - '!**/*.d.cts'
+afterPack: scripts/prune-locales.cjs
 extraResources:
   - from: out/mcp/studynext-mcp.cjs
     to: mcp/studynext-mcp.cjs

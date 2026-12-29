@@ -9,7 +9,7 @@ const sharedAlias = {
 export default defineConfig({
   main: {
     resolve: { alias: sharedAlias },
-    plugins: [externalizeDepsPlugin()]
+    plugins: [externalizeDepsPlugin({ exclude: ['zod', 'date-fns-tz', 'date-fns'] })]
   },
   preload: {
     resolve: { alias: sharedAlias },
