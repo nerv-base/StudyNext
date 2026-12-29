@@ -106,11 +106,10 @@ export function RemindersSection({
                 <button
                   key={preset.minutes}
                   type="button"
-                  className={
-                    settings.defaultReminderOffsets.includes(preset.minutes)
-                      ? 'reminder-option active'
-                      : 'reminder-option'
-                  }
+                  className={extrasCx(
+                    'reminder-option',
+                    settings.defaultReminderOffsets.includes(preset.minutes) && 'active'
+                  )}
                   onClick={() => toggleDefaultReminder(preset.minutes)}
                 >
                   {preset.label}

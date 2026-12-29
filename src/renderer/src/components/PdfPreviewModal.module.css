@@ -1,6 +1,16 @@
 .pdf-preview-backdrop {
+  position: fixed;
+  inset: 0;
+  top: var(--titlebar-height);
   z-index: 620;
+  -webkit-app-region: no-drag;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 20px;
+  background: var(--ds-backdrop);
+  backdrop-filter: blur(4px);
+  animation: c3-overlay-in var(--ds-duration-fast) var(--ds-ease-out);
 }
 
 .pdf-preview-modal {
@@ -72,6 +82,28 @@
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
+}
+
+.modal-close {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--craft-radius-control);
+  background: transparent;
+  color: var(--ds-text-faint);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  background: var(--ds-surface-hover);
+  color: var(--ds-text);
+}
+
+.modal-close:focus-visible {
+  outline: 0;
+  box-shadow: var(--ds-focus-ring);
 }
 
 .pdf-preview-body {

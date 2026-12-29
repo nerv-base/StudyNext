@@ -70,6 +70,7 @@ export function Modal({
   return createPortal(
     <div
       className={cx('modal-backdrop', 'c3-modal-backdrop', frameless && 'framelessBackdrop')}
+      data-modal-backdrop="true"
       data-testid="modal-backdrop"
       role="presentation"
       onMouseDown={(event) => {

@@ -87,7 +87,7 @@ export function NotebookSidebar({
         </button>
       </div>
 
-      <label className={`mini-search ${cx('nb-search')}`}>
+      <label className={cx('mini-search', 'nb-search')}>
         <Search size={12} />
         <input
           value={query}
@@ -98,7 +98,7 @@ export function NotebookSidebar({
         {query ? (
           <button
             type="button"
-            className="course-rail-clear"
+            className={cx('course-rail-clear')}
             aria-label="清除笔记搜索"
             onClick={() => onQueryChange('')}
           >
@@ -110,9 +110,7 @@ export function NotebookSidebar({
       <div className={cx('nb-filter-row')} role="group" aria-label="筛选笔记类型">
         <button
           type="button"
-          className={
-            kindFilter === 'all' && reviewFilter === 'all' ? 'rail-pill active' : 'rail-pill'
-          }
+          className={cx('rail-pill', kindFilter === 'all' && reviewFilter === 'all' && 'active')}
           aria-pressed={kindFilter === 'all' && reviewFilter === 'all'}
           onClick={onSelectAllFilters}
         >
@@ -120,7 +118,7 @@ export function NotebookSidebar({
         </button>
         <button
           type="button"
-          className={reviewFilter === 'to_review' ? 'rail-pill active' : 'rail-pill'}
+          className={cx('rail-pill', reviewFilter === 'to_review' && 'active')}
           aria-pressed={reviewFilter === 'to_review'}
           onClick={onToggleReviewFilter}
         >
@@ -130,7 +128,7 @@ export function NotebookSidebar({
           <button
             key={kind}
             type="button"
-            className={kindFilter === kind ? 'rail-pill active' : 'rail-pill'}
+            className={cx('rail-pill', kindFilter === kind && 'active')}
             aria-pressed={kindFilter === kind}
             onClick={() => onToggleKindFilter(kind)}
           >

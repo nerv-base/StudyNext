@@ -129,7 +129,8 @@ export function PdfPreviewModal({ target, onClose, onNotify }: PdfPreviewModalPr
 
   return createPortal(
     <div
-      className={`modal-backdrop ${cx('pdf-preview-backdrop')}`}
+      className={cx('pdf-preview-backdrop')}
+      data-modal-backdrop="true"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose()
@@ -171,7 +172,7 @@ export function PdfPreviewModal({ target, onClose, onNotify }: PdfPreviewModalPr
             <button
               ref={closeButtonRef}
               type="button"
-              className="modal-close"
+              className={cx('modal-close')}
               data-testid="modal-close"
               aria-label="关闭预览"
               onClick={onClose}

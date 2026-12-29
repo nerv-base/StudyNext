@@ -224,3 +224,32 @@
   flex-wrap: wrap;
   gap: 6px;
 }
+
+.reminder-option {
+  height: 31px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--text-soft);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reminder-option:hover {
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
+  background: var(--surface);
+  color: var(--text);
+}
+
+.reminder-option.active {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
+  color: var(--accent-strong);
+}
+
+.reminder-option:focus-visible {
+  outline: 0;
+  box-shadow: var(--ds-focus-ring);
+}

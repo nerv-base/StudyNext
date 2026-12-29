@@ -42,12 +42,14 @@ import { READ_ONLY_WORKSPACE_HINT } from '../../lib/workspace-capabilities'
 import { Button, DdlBurnLine, EmptyState, TaskCheckMark } from '../../ui/primitives'
 import { isUnclaimedEscape } from '../../components/modal-focus'
 import { SourcePill } from '../../components/SourceBadges'
+import draftPillStyles from '../../components/DraftStagePill.module.css'
 import { useCourseDisplayTools } from './course-display'
 import { syncBannerTone } from './OpalHeroArtwork'
 import workStyles from './TodayWork.module.css'
 import cardsStyles from './TodayWorkCards.module.css'
 
 const cx = createModuleCx(workStyles, cardsStyles)
+const draftPillCx = createModuleCx(draftPillStyles)
 
 interface TodayWorkColumnProps {
   workspaceId: string
@@ -562,7 +564,10 @@ export function TodayWorkColumn({
                     onOpenSubmissionWorkbench ? (
                       <button
                         type="button"
-                        className={`draft-stage-pill${draftSummary.lastStagedAt ? ' is-staged' : ''}`}
+                        className={draftPillCx(
+                          'draft-stage-pill',
+                          draftSummary.lastStagedAt && 'is-staged'
+                        )}
                         onClick={(event) => {
                           event.stopPropagation()
                           onOpenSubmissionWorkbench(task)
@@ -578,7 +583,10 @@ export function TodayWorkColumn({
                       </button>
                     ) : (
                       <span
-                        className={`draft-stage-pill${draftSummary.lastStagedAt ? ' is-staged' : ''}`}
+                        className={draftPillCx(
+                          'draft-stage-pill',
+                          draftSummary.lastStagedAt && 'is-staged'
+                        )}
                       >
                         <NotebookPen size={11} aria-hidden="true" />
                         <span>{formatDraftSummaryLabel(draftSummary)}</span>

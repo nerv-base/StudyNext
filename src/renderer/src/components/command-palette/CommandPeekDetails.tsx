@@ -26,10 +26,12 @@ import { formatUnknownDueLabel, isPlaceholderTaskDescription } from '@shared/tas
 import type { PaletteResultItem } from '@shared/command-search'
 import { createModuleCx } from '../../lib/css-modules'
 import { formatDateTime, formatDueAt, formatShortDay } from '../../lib/format'
+import draftPillStyles from '../DraftStagePill.module.css'
 import peekStyles from './CommandPeek.module.css'
 import { truncateText } from './palette-helpers'
 
 const peekCx = createModuleCx(peekStyles)
+const draftPillCx = createModuleCx(draftPillStyles)
 
 export function PeekRow({ label, children }: { label: string; children: ReactNode }) {
   if (children === null || children === undefined || children === '') return null
@@ -105,9 +107,8 @@ export function CommandPeekDetails({
               <PeekRow label="本地草稿">
                 <span
                   className={[
-                    'draft-stage-pill',
-                    peekCx('command-peek-draft-pill'),
-                    draftSummary.lastStagedAt ? 'is-staged' : ''
+                    draftPillCx('draft-stage-pill', draftSummary.lastStagedAt && 'is-staged'),
+                    peekCx('command-peek-draft-pill')
                   ]
                     .filter(Boolean)
                     .join(' ')}

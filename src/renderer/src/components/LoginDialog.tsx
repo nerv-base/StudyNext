@@ -104,11 +104,12 @@ export function LoginDialog({ onClose, onAuthenticated, busy, notify }: LoginDia
   return createPortal(
     <div
       className={cx('login-dialog-backdrop')}
+      data-modal-backdrop="true"
       role="dialog"
       aria-modal="true"
       aria-label="登录学习通"
     >
-      <div className="login-dialog" ref={dialogRef} tabIndex={-1}>
+      <div className={cx('login-dialog')} ref={dialogRef} tabIndex={-1}>
         <header className={cx('login-dialog-head')}>
           <div>
             <div className="eyebrow">
@@ -129,12 +130,10 @@ export function LoginDialog({ onClose, onAuthenticated, busy, notify }: LoginDia
         </header>
         <div className={cx('login-dialog-status')}>
           <span
-            className={[
+            className={cx(
               'status-dot',
-              cx(loadFailed ? 'error' : state?.state === 'ready' ? 'ready' : '')
-            ]
-              .filter(Boolean)
-              .join(' ')}
+              loadFailed ? 'error' : state?.state === 'ready' ? 'ready' : ''
+            )}
           />
           <span>
             {busy

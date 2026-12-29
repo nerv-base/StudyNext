@@ -102,4 +102,110 @@ describe('临时界面的键盘优先级', () => {
     openModal('delete-note')
     expect(isUnclaimedEscape(escape)).toBe(false)
   })
+
+  it('nested data-modal-backdrop modals manage inert and restore fallback focus', () => {
+    const createModal = (): HTMLElement =>
+      ({
+        contains: () => false
+      }) as unknown as HTMLElement
+    const createBackdrop = (modal: HTMLElement): HTMLElement => {
+      const attributes = new Set<string>()
+      return {
+        contains: (node: unknown) => node === modal,
+        hasAttribute: (name: string) => attributes.has(name),
+        setAttribute: (name: string) => {
+          attributes.add(name)
+        },
+        removeAttribute: (name: string) => {
+          attributes.delete(name)
+        }
+      } as unknown as HTMLElement
+    }
+
+    const lowerModal = createModal()
+    const upperModal = createModal()
+    const lowerBackdrop = createBackdrop(lowerModal)
+    const upperBackdrop = createBackdrop(upperModal)
+    const backdrops = [lowerBackdrop, upperBackdrop]
+    const querySelectorAll = vi.fn((selector: string) =>
+      selector.includes('[data-modal-backdrop="true"]') ? backdrops : []
+    )
+    const navItem = {
+      hidden: false,
+      isConnected: true,
+      getAttribute: () => null,
+      closest: () => null,
+      getClientRects: () => [{}],
+      focus: () => undefined
+    } as unknown as HTMLElement
+    Object.assign(navItem, {
+      focus: () => {
+        Object.assign(document, { activeElement: navItem })
+      }
+    })
+    const querySelector = vi.fn((selector: string) =>
+      selector === '[data-testid="nav-item"], .nav-item' ? navItem : null
+    )
+    Object.assign(document, {
+      activeElement: null,
+      querySelectorAll,
+      querySelector
+    })
+
+    const frames: Array<{ id: number; callback: () => void }> = []
+    let nextFrameId = 1
+    vi.stubGlobal('requestAnimationFrame', (callback: () => void) => {
+      const id = nextFrameId
+      nextFrameId += 1
+      frames.push({ id, callback })
+      return id
+    })
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => {
+      const index = frames.findIndex((frame) => frame.id === id)
+      if (index >= 0) frames.splice(index, 1)
+    })
+
+    const track = (dispose: () => void): (() => void) => {
+      let active = true
+      const once = () => {
+        if (!active) return
+        active = false
+        dispose()
+      }
+      cleanups.push(once)
+      return once
+    }
+    const closeLower = track(
+      registerModal({
+        id: 'lower-modal',
+        element: lowerModal,
+        onClose: () => undefined,
+        closeOnEscape: () => true
+      })
+    )
+    const closeUpper = track(
+      registerModal({
+        id: 'upper-modal',
+        element: upperModal,
+        onClose: () => undefined,
+        closeOnEscape: () => true
+      })
+    )
+
+    expect(querySelectorAll).toHaveBeenCalledWith(
+      '[data-modal-backdrop="true"], [data-testid="modal-backdrop"], .modal-backdrop, .login-dialog-backdrop'
+    )
+    expect(lowerBackdrop.hasAttribute('inert')).toBe(true)
+    expect(upperBackdrop.hasAttribute('inert')).toBe(false)
+
+    closeUpper()
+    expect(lowerBackdrop.hasAttribute('inert')).toBe(false)
+    expect(upperBackdrop.hasAttribute('inert')).toBe(false)
+
+    closeLower()
+    for (const frame of frames.splice(0)) frame.callback()
+
+    expect(querySelector).toHaveBeenCalledWith('[data-testid="nav-item"], .nav-item')
+    expect(document.activeElement).toBe(navItem)
+  })
 })

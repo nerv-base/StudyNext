@@ -95,7 +95,7 @@ function focusInitial(layer: ModalLayer): void {
 function focusFallback(): void {
   const marked = document.querySelector<HTMLElement>('[data-modal-focus-fallback]')
   if (focusElement(marked)) return
-  const navItem = document.querySelector<HTMLElement>('.nav-item')
+  const navItem = document.querySelector<HTMLElement>('[data-testid="nav-item"], .nav-item')
   if (focusElement(navItem)) return
   const root = document.getElementById('root')
   if (root) {
@@ -144,7 +144,7 @@ function updateBackgroundInert(): void {
 
   const top = layers[layers.length - 1]
   for (const backdrop of document.querySelectorAll<HTMLElement>(
-    '.modal-backdrop, .login-dialog-backdrop'
+    '[data-modal-backdrop="true"], [data-testid="modal-backdrop"], .modal-backdrop, .login-dialog-backdrop'
   )) {
     const owner = layers.find((layer) => backdrop.contains(layer.element))
     const shouldInert = Boolean(owner && owner !== top)
