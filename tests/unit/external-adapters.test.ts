@@ -608,8 +608,11 @@ describe('external connector persistence and secret encryption', () => {
     expect(cipher.startsWith('enc:v1:')).toBe(true)
     expect(decryptConnectorSecret(cipher, storage)).toBe('secret-token-123')
     expect(decryptConnectorSecret(null, storage)).toBeNull()
-    expect(() => encryptConnectorSecret('other', fakeStorage(false))).toThrow(
+    expect(() => encryptConnectorSecret('other', fakeStorage(false), 'win32')).toThrow(
       '当前系统加密服务不可用，无法安全保存令牌，请改用官方网页登录。'
+    )
+    expect(() => encryptConnectorSecret('other', fakeStorage(false), 'linux')).toThrow(
+      '当前 Linux 桌面未检测到系统密钥环（GNOME Keyring / KWallet），为保障安全不会明文保存令牌；请安装并解锁密钥环，或改用官方网页登录。'
     )
     const store = new StudyNextStore(':memory:')
     try {
