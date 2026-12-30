@@ -5,6 +5,8 @@ import {
   type NoteDraft
 } from '../../lib/note-drafts'
 import { createModuleCx } from '../../lib/css-modules'
+import { formatShortcutLabel } from '../../lib/platform'
+import { useWorkspaceStore } from '../../stores/workspace-store'
 import { MarkdownView } from '../MarkdownView'
 import type { ToastKind } from '../ToastStack'
 import type { EditorMode } from './notebook-types'
@@ -35,6 +37,7 @@ export function NotebookWorkspace({
   onEditorKeyDown,
   onToggleCheckbox
 }: NotebookWorkspaceProps): JSX.Element {
+  const platform = useWorkspaceStore((state) => state.data?.appInfo.platform)
   return (
     <>
       {isNoteContentTooLong(draft.content) ? (
@@ -56,7 +59,7 @@ export function NotebookWorkspace({
             value={draft.content}
             readOnly={readOnly}
             spellCheck={false}
-            placeholder="用 Markdown 记录课堂要点、公式推导、作业草稿或复习清单…&#10;&#10;支持 - [ ] 交互式待办清单、代码块、表格与 Ctrl+S 立即保存。"
+            placeholder={`用 Markdown 记录课堂要点、公式推导、作业草稿或复习清单…\n\n支持 - [ ] 交互式待办清单、代码块、表格与 ${formatShortcutLabel('Ctrl+S', platform)} 立即保存。`}
             aria-label="笔记正文编辑器"
             aria-describedby={isNoteContentTooLong(draft.content) ? 'nb-content-limit' : undefined}
             onChange={(event) => onPatchDraft({ content: event.target.value })}

@@ -229,6 +229,160 @@ describe('StudyNext icon assets', () => {
     )
   })
 
+  it('ships a valid ICNS container with 16-1024 px PNG blocks', () => {
+    const icns = readAsset('build/icon.icns')
+    expect(icns.toString('ascii', 0, 4)).toBe('icns')
+    expect(icns.readUInt32BE(4)).toBe(icns.length)
+    const expected: Array<[string, number]> = [
+      ['icp4', 16],
+      ['icp5', 32],
+      ['icp6', 64],
+      ['ic07', 128],
+      ['ic08', 256],
+      ['ic09', 512],
+      ['ic10', 1024]
+    ]
+    const chunks: Array<{ type: string; png: Buffer }> = []
+    let offset = 8
+    while (offset < icns.length) {
+      expect(offset + 8).toBeLessThanOrEqual(icns.length)
+      const type = icns.toString('ascii', offset, offset + 4)
+      const length = icns.readUInt32BE(offset + 4)
+      expect(length).toBeGreaterThan(8)
+      const end = offset + length
+      expect(end).toBeLessThanOrEqual(icns.length)
+      chunks.push({ type, png: icns.subarray(offset + 8, end) })
+      offset = end
+    }
+    expect(offset).toBe(icns.length)
+    expect(chunks.map(({ type }) => type)).toEqual(expected.map(([type]) => type))
+    expect(chunks.map(({ png }) => readPngDimensions(png))).toEqual(
+      expected.map(([, size]) => [size, size])
+    )
+    for (const { png } of chunks) {
+      const [width, height] = readPngDimensions(png)
+      verifyRgbaPng(png, width, height)
+    }
+  })
+
+  it('ships 8-bit RGBA Linux PNG icons from 16 to 512 px', () => {
+    for (const size of [16, 32, 48, 64, 128, 256, 512]) {
+      const path = `build/icons/${size}x${size}.png`
+      expect(existsSync(join(root, path)), path).toBe(true)
+      const png = readAsset(path)
+      expect(readPngDimensions(png), path).toEqual([size, size])
+      verifyRgbaPng(png, size, size)
+    }
+  })
+
+  it('ships pure-black macOS tray templates with antialiased alpha', () => {
+    for (const [path, size] of [
+      ['resources/trayTemplate.png', 22],
+      ['resources/trayTemplate@2x.png', 44]
+    ] as const) {
+      expect(existsSync(join(root, path)), path).toBe(true)
+      const png = readAsset(path)
+      expect(readPngDimensions(png), path).toEqual([size, size])
+      verifyRgbaPng(png, size, size)
+      const pixels = decodeRgbaPng(png, size, size)
+      let transparent = 0
+      let opaque = 0
+      let antialiased = 0
+      for (let offset = 0; offset < pixels.length; offset += 4) {
+        expect(pixels.readUInt8(offset), `${path} red`).toBe(0)
+        expect(pixels.readUInt8(offset + 1), `${path} green`).toBe(0)
+        expect(pixels.readUInt8(offset + 2), `${path} blue`).toBe(0)
+        const alpha = pixels.readUInt8(offset + 3)
+        if (alpha === 0) transparent += 1
+        else if (alpha === 255) opaque += 1
+        else antialiased += 1
+      }
+      expect(transparent, `${path} transparent pixels`).toBeGreaterThan(0)
+      expect(opaque, `${path} opaque pixels`).toBeGreaterThan(0)
+      expect(antialiased, `${path} antialiased pixels`).toBeGreaterThan(0)
+      const center = ((size >> 1) * size + (size >> 1)) * 4
+      expect(pixels.readUInt8(center + 3), `${path} center`).toBe(255)
+      expect(pixels.readUInt8(3), `${path} top-left`).toBe(0)
+    }
+  })
+
+  it('ships hardened runtime macOS entitlements', () => {
+    const path = 'build/entitlements.mac.plist'
+    expect(existsSync(join(root, path)), path).toBe(true)
+    const plist = readAsset(path).toString('utf8')
+    expect(plist).toMatch(/^<\?xml version="1\.0" encoding="UTF-8"\?>\r?\n/)
+    expect(plist).toContain('<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"')
+    expect(plist).toContain('<plist version="1.0">')
+    expect(plist).toContain('</plist>')
+    for (const key of [
+      'com.apple.security.cs.allow-jit',
+      'com.apple.security.cs.allow-unsigned-executable-memory',
+      'com.apple.security.cs.disable-library-validation'
+    ]) {
+      expect(plist, key).toMatch(new RegExp(`<key>${key.replaceAll('.', '\\.')}</key>\\s*<true/>`))
+    }
+    expect(plist).not.toContain('<false/>')
+  })
+
+  it('configures macOS, Linux, and protocol packaging metadata', async () => {
+    const config = await getConfig<Configuration>(
+      {
+        projectDir: root,
+        configFilename: 'electron-builder',
+        packageKey: 'build',
+        packageMetadata: null
+      },
+      'electron-builder.yml'
+    )
+    const result = config?.result
+    expect(result?.protocols).toEqual([{ name: 'StudyNext', schemes: ['studynext'] }])
+    expect(result?.extraResources).toEqual([
+      { from: 'out/mcp/studynext-mcp.cjs', to: 'mcp/studynext-mcp.cjs' },
+      { from: 'resources/tray.png', to: 'tray.png' },
+      { from: 'resources/icon.png', to: 'icon.png' }
+    ])
+    expect(result?.win?.extraResources).toEqual([
+      { from: 'resources/icon.ico', to: 'icon.ico' },
+      {
+        from: 'companion/reminder-go/dist/studynext-reminder.exe',
+        to: 'companion/studynext-reminder.exe'
+      }
+    ])
+    expect(result?.mac).toMatchObject({
+      icon: 'build/icon.icns',
+      category: 'public.app-category.education',
+      hardenedRuntime: true,
+      gatekeeperAssess: false,
+      entitlements: 'build/entitlements.mac.plist',
+      entitlementsInherit: 'build/entitlements.mac.plist',
+      extraResources: [
+        { from: 'resources/trayTemplate.png', to: 'trayTemplate.png' },
+        { from: 'resources/trayTemplate@2x.png', to: 'trayTemplate@2x.png' }
+      ],
+      target: [{ target: 'dmg', arch: ['arm64', 'x64'] }]
+    })
+    expect(result?.dmg?.artifactName).toBe('StudyNext-${version}-${arch}.dmg')
+    expect(result?.linux).toMatchObject({
+      icon: 'build/icons',
+      category: 'Education',
+      executableName: 'studynext',
+      desktop: {
+        entry: {
+          Name: 'StudyNext',
+          Comment: '本地优先的多平台桌面学习工作台',
+          StartupWMClass: 'StudyNext',
+          MimeType: 'x-scheme-handler/studynext;'
+        }
+      },
+      target: [
+        { target: 'AppImage', arch: ['x64'] },
+        { target: 'deb', arch: ['x64'] }
+      ]
+    })
+    expect(result?.appImage?.artifactName).toBe('StudyNext-${version}-x86_64.AppImage')
+    expect(result?.deb?.artifactName).toBe('StudyNext-${version}-amd64.deb')
+  })
+
   it('uses resolveAppWindowIcon in all four BrowserWindow sources', () => {
     const sources = [
       'src/main/index.ts',
@@ -247,7 +401,9 @@ describe('StudyNext icon assets', () => {
 
   it('skips setAppUserModelId during isolated test runs', () => {
     const main = readAsset('src/main/index.ts').toString('utf8')
-    expect(main).toContain('if (!isIsolatedRuntime()) app.setAppUserModelId(')
+    expect(main).toMatch(
+      /if \(process\.platform === ['"]win32['"] && !isIsolatedRuntime\(\)\)\s+app\.setAppUserModelId\(/
+    )
     expect(main).toContain('app.setAppUserModelId(app.isPackaged ? APP_ID : `${APP_ID}.dev`)')
   })
 

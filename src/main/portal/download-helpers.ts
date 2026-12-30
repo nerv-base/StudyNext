@@ -70,6 +70,23 @@ const PORTAL_ATTACHMENT_DOWNLOAD_PATH =
 
 const MAX_FILENAME_LENGTH = 140
 const WINDOWS_DEVICE_NAME = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i
+const DEFAULT_DOWNLOAD_USER_AGENT =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36'
+
+export function resolveDownloadUserAgent(): string {
+  try {
+    const raw = session.fromPartition(PORTAL_PARTITION).getUserAgent()
+    const cleaned = raw
+      .replace(/\s*Electron\/\S+/gi, '')
+      .replace(/\s*StudyNext\/\S+/gi, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+    if (cleaned) return cleaned
+  } catch {
+    // Fall through to the default Chrome UA when the portal session is unavailable.
+  }
+  return DEFAULT_DOWNLOAD_USER_AGENT
+}
 
 export function normalizeFilenameKey(
   name: string,
@@ -350,10 +367,7 @@ export function startNetDownloadTransfer(options: NetDownloadTransferOptions): v
     downloadRequests.set(id, { abort: () => fail('下载请求已中止') })
     request.on('error', failFromError)
     request.on('abort', () => fail('下载请求已中止'))
-    request.setHeader(
-      'User-Agent',
-      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36'
-    )
+    request.setHeader('User-Agent', resolveDownloadUserAgent())
     request.setHeader('Accept', '*/*')
     request.setHeader('Accept-Language', 'zh-CN,zh;q=0.9,en;q=0.8')
     if (new URL(target).hostname.toLowerCase().endsWith('cldisk.com')) {

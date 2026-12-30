@@ -131,6 +131,8 @@ export function AppShell({
         resolvedTheme={resolvedTheme}
         handleQuickToggleTheme={shortcuts.handleQuickToggleTheme}
         maximized={overlay.maximized}
+        platform={viewData.appInfo.platform}
+        fullscreen={overlay.fullscreen}
         zoomMenu={zoomMenu}
         sync={sync}
         unipus={unipusTopbar}

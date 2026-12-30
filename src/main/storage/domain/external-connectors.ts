@@ -95,6 +95,11 @@ export interface ConnectorSafeStorage {
   isEncryptionAvailable(): boolean
   encryptString(plainText: string): Buffer
   decryptString(encrypted: Buffer): string
+  getSelectedStorageBackend?: () => string
+}
+export interface ConnectorSecretStorageStatus {
+  available: boolean
+  backend: string
 }
 const TOKEN_PREFIX = 'enc:v1:'
 const AUTH_STATES = new Set(['unconfigured', 'logged_out', 'authenticated', 'expired', 'unknown'])
@@ -103,9 +108,48 @@ function resolveSafeStorage(storage?: ConnectorSafeStorage): ConnectorSafeStorag
   const s = storage ?? (electron as unknown as { safeStorage?: ConnectorSafeStorage }).safeStorage
   return s && typeof s.isEncryptionAvailable === 'function' ? s : null
 }
-export function encryptConnectorSecret(plain: string, storage?: ConnectorSafeStorage): string {
+export function getConnectorSecretStorageStatus(
+  storage?: ConnectorSafeStorage,
+  platform: NodeJS.Platform = process.platform
+): ConnectorSecretStorageStatus {
   const safe = resolveSafeStorage(storage)
-  if (!safe || !safe.isEncryptionAvailable()) {
+  const encryptionAvailable = Boolean(safe && safe.isEncryptionAvailable())
+  if (platform === 'linux') {
+    let backend: string | null = null
+    if (safe && typeof safe.getSelectedStorageBackend === 'function') {
+      try {
+        const selected = safe.getSelectedStorageBackend()?.trim()
+        if (selected) backend = selected
+      } catch {
+        backend = null
+      }
+    }
+    const resolvedBackend = backend ?? (encryptionAvailable ? 'linux_keyring' : 'unavailable')
+    // `basic_text` means Electron fell back to plaintext storage; never treat it
+    // as a usable secret store.
+    return {
+      available: encryptionAvailable && resolvedBackend !== 'basic_text',
+      backend: resolvedBackend
+    }
+  }
+  return encryptionAvailable
+    ? { available: true, backend: 'os_native' }
+    : { available: false, backend: 'unavailable' }
+}
+export function encryptConnectorSecret(
+  plain: string,
+  storage?: ConnectorSafeStorage,
+  platform: NodeJS.Platform = process.platform
+): string {
+  const safe = resolveSafeStorage(storage)
+  const status = getConnectorSecretStorageStatus(storage, platform)
+  if (!safe || !status.available) {
+    if (platform === 'linux') {
+      throw new UserFacingError(
+        'CONNECTOR_ENCRYPTION_UNAVAILABLE',
+        '当前 Linux 桌面未检测到系统密钥环（GNOME Keyring / KWallet），为保障安全不会明文保存令牌；请安装并解锁密钥环，或改用官方网页登录。'
+      )
+    }
     throw new UserFacingError(
       'CONNECTOR_ENCRYPTION_UNAVAILABLE',
       '当前系统加密服务不可用，无法安全保存令牌，请改用官方网页登录。'
@@ -119,7 +163,7 @@ export function decryptConnectorSecret(
 ): string | null {
   if (!stored || !stored.startsWith(TOKEN_PREFIX)) return null
   const safe = resolveSafeStorage(storage)
-  if (!safe || !safe.isEncryptionAvailable()) return null
+  if (!safe || !getConnectorSecretStorageStatus(storage).available) return null
   try {
     return safe.decryptString(Buffer.from(stored.slice(TOKEN_PREFIX.length), 'base64'))
   } catch {

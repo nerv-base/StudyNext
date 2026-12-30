@@ -1,6 +1,6 @@
 # StudyNext 架构设计
 
-本文描述 v0.8.0 的实现与信任边界。测试覆盖和实机验收见 [测试指南](TESTING.md)。
+本文描述 v0.8.2 的跨平台（Windows / macOS / Linux）实现与信任边界。测试覆盖和实机验收见 [测试指南](TESTING.md)。
 
 - [系统架构与目录职责](#系统架构与目录职责)
 - [数据模型、账号隔离与安全边界](#数据模型账号隔离与安全边界)
@@ -14,7 +14,7 @@
 
 ## 系统架构与目录职责
 
-Electron 45.3.0 + electron-vite 6 / Vite 8 构建主进程与 preload（CommonJS），React 19 + 模块化原生 CSS / lightningcss 渲染 UI。TypeScript 5.9 启用 `strict`、`noUncheckedIndexedAccess` 和 `exactOptionalPropertyTypes`。Windows x64 使用 electron-builder / NSIS 打包。
+Electron 45.3.0 + electron-vite 6 / Vite 8 构建主进程与 preload（CommonJS），React 19 + 模块化原生 CSS / lightningcss 渲染 UI。TypeScript 5.9 启用 `strict`、`noUncheckedIndexedAccess` 和 `exactOptionalPropertyTypes`。三端通过 electron-builder 打包：Windows x64（NSIS）、macOS arm64 / x64（DMG，预置 `hardenedRuntime: true` 与 `build/entitlements.mac.plist`）、Linux x64（AppImage + deb）；`scripts/prune-locales.cjs` 在 `afterPack` 同时裁剪 Windows/Linux `.pak` 与 macOS `.lproj` 语言资源。
 
 ```text
 ┌──────────────────────────────── Main process ────────────────────────────────┐
@@ -35,24 +35,24 @@ Electron 45.3.0 + electron-vite 6 / Vite 8 构建主进程与 preload（CommonJS
 
 Renderer 只能通过 preload 的 `window.studynext` 请求主进程能力，不直接访问平台接口。各平台各有独立持久分区，远程 `WebContentsView` 无 preload、启用沙箱和上下文隔离，关闭 Node 集成（含 Worker、子框架）与 `webviewTag`；打包版关闭远程视图的 DevTools。
 
-| 目录                                                              | 职责                                                                               |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `src/main/`                                                       | 生命周期、窗口、托盘、IPC 路由、启动及登出时的工作区切换                           |
-| `src/main/storage/`                                               | AppStore 门面、schema/迁移、领域仓储、工作区注册表                                 |
-| `src/main/integrations/`                                          | CSV/ICS/JSON 导入、同步状态、学习通与 U校园适配器                                  |
-| `src/main/integrations/jwxt/`                                     | 多校教务只读适配器注册表、模块合并与脱敏 DOM 骨架                                  |
-| `src/main/integrations/external/`                                 | 雨课堂 / Canvas LMS / 中国大学MOOC / 智慧树 / `.ics` 订阅连接器                    |
-| `src/main/portal/`                                                | 视图生命周期、导航与会话守卫、页面探测、登录闭环、作业暂存与读回校验               |
-| `src/main/materials/`                                             | 下载来源、批量编排、本地文件核验与 PDF 预览                                        |
-| `src/main/notifications/`                                         | 调度、退避、无头检查和 Windows 计划任务管理                                        |
-| `src/main/lib/`                                                   | 数据目录、应用更新、时间和错误处理                                                 |
-| `src/preload/`、`src/shared/`                                     | 类型化桥接；IPC 合约、Zod 校验、平台清单与统一同步、课表、导入导出和诊断等共享规则 |
-| `src/shared/platform-connector.ts`、`src/shared/platform-sync.ts` | 平台清单、能力声明、扩展连接器契约与多平台统一同步模型                             |
-| `src/renderer/src/`                                               | 应用壳、统一 IPC 客户端、Zustand Store、Hooks、页面、组件与 CSS Modules            |
-| `scripts/check-architecture.cjs`                                  | 架构守卫：TS/TSX ≤800 行、CSS Modules ≤500 行、存量棘轮与禁止新增全局 CSS          |
-| `src/mcp/`                                                        | 独立 stdio MCP / CLI；共享工具注册表和工作区读模型                                 |
-| `companion/reminder-go/`                                          | Windows 无头提醒伴侣                                                               |
-| `tests/unit/`、`tests/e2e/`                                       | Vitest 与 Playwright Electron                                                      |
+| 目录                                                              | 职责                                                                                                              |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `src/main/`                                                       | 生命周期、窗口、托盘、IPC 路由、启动及登出时的工作区切换                                                          |
+| `src/main/storage/`                                               | AppStore 门面、schema/迁移、领域仓储、工作区注册表                                                                |
+| `src/main/integrations/`                                          | CSV/ICS/JSON 导入、同步状态、学习通与 U校园适配器                                                                 |
+| `src/main/integrations/jwxt/`                                     | 多校教务只读适配器注册表、模块合并与脱敏 DOM 骨架                                                                 |
+| `src/main/integrations/external/`                                 | 雨课堂 / Canvas LMS / 中国大学MOOC / 智慧树 / `.ics` 订阅连接器                                                   |
+| `src/main/portal/`                                                | 视图生命周期、导航与会话守卫、页面探测、登录闭环、作业暂存与读回校验                                              |
+| `src/main/materials/`                                             | 下载来源、批量编排、本地文件核验与 PDF 预览                                                                       |
+| `src/main/notifications/`                                         | 调度、退避、无头检查和 Windows 计划任务管理                                                                       |
+| `src/main/lib/`                                                   | 数据目录、应用更新、跨平台窗口/菜单/XDG 自启（`platform-window.ts`/`app-menu.ts`/`autostart.ts`）、时间和错误处理 |
+| `src/preload/`、`src/shared/`                                     | 类型化桥接；IPC 合约、Zod 校验、平台清单与统一同步、课表、导入导出和诊断等共享规则                                |
+| `src/shared/platform-connector.ts`、`src/shared/platform-sync.ts` | 平台清单、能力声明、扩展连接器契约与多平台统一同步模型                                                            |
+| `src/renderer/src/`                                               | 应用壳、统一 IPC 客户端、Zustand Store、Hooks、页面、组件与 CSS Modules                                           |
+| `scripts/check-architecture.cjs`                                  | 架构守卫：TS/TSX ≤800 行、CSS Modules ≤500 行、存量棘轮与禁止新增全局 CSS                                         |
+| `src/mcp/`                                                        | 独立 stdio MCP / CLI；共享工具注册表和工作区读模型                                                                |
+| `companion/reminder-go/`                                          | Windows 无头提醒伴侣                                                                                              |
+| `tests/unit/`、`tests/e2e/`                                       | Vitest 与 Playwright Electron                                                                                     |
 
 ## 数据模型、账号隔离与安全边界
 
@@ -114,7 +114,7 @@ SQLite 使用 Electron 内置 `node:sqlite` 的 `DatabaseSync`，连接开启 `f
 - 只访问用户有权访问的数据；不调用未授权接口，不绕过权限、验证码、MFA、反爬或监考，也不伪造签到、成绩或学习记录。参考外部实现需遵守相应许可证；第三方实现的可用性不代表平台许可。
 - 密码仅在官方页输入、不由应用保存。平台凭据不进入 SQLite、默认 Session、Renderer、日志、测试夹具、诊断或备份。脱敏显示使用 `safeDisplayUrl()`，仅保留 origin 和 pathname，不记录 query、hash、userinfo 或表单内容。
 - 教务系统使用独立分区 `persist:studynext-jwxt`；扩展平台按 manifest 使用 `persist:studynext-<id>` 分区（`.ics` 订阅无登录分区），且扩展平台分区拒绝放行 `chaoxing.com` / `unipus.cn` 域名，避免串用主平台登录态。
-- Canvas Personal Access Token 使用 Electron `safeStorage`（OS 加密）以 `enc:v1:` 密文存入 `app_meta`；系统加密不可用时拒绝保存，明文不进入 SQLite、日志、诊断或备份。
+- Canvas Personal Access Token 使用 Electron `safeStorage`（OS 加密）以 `enc:v1:` 密文存入 `app_meta`；Linux 额外校验 `safeStorage.getSelectedStorageBackend()` 并严格拒绝 `basic_text` 明文回退，系统加密不可用时拒绝保存并通过 `appInfo.secretStorage` 引导用户解锁密钥环或改用隔离窗网页登录，明文不进入 SQLite、日志、诊断或备份。
 - 登录窗由 `src/main/portal/login-session-watcher.ts` 统一探测多框架登录门、识别登录成功、自动关窗并触发首次只读同步，覆盖教务与扩展平台。
 - `electron-builder.yml` 的 fuses 禁用 `runAsNode`、`enableNodeOptionsEnvironmentVariable`，启用 `enableCookieEncryption`、`onlyLoadAppFromAsar`。保留打包版 Playwright 校验所需的 Node 检查器参数和应用渲染器需要的 `file://` 支持。
 
@@ -258,7 +258,7 @@ IPC 合约集中在 `src/shared/ipc.ts`，类型在 `src/shared/types.ts`，prel
 - schedule：课表 RFC 5545 `.ics` 文件导出；
 - activities：只读课堂活动列表、单课/全课刷新、按课程忽略切换与扫描健康度查询；
 - settings：读取/更新、测试通知；
-- notifications：系统提醒状态、重新注册/修复、打开 Windows 系统通知设置（`ms-settings:notifications`）；
+- notifications：系统提醒状态、重新注册/修复、打开系统通知设置（Windows `ms-settings:notifications`、macOS `x-apple.systempreferences:com.apple.Notifications-Settings.extension`）；
 - imports：CSV、ICS、JSON 快照；
 - sync：状态、全量/手动同步、取消；
 - chaoxing 支持登录检查、官方登录确认、退出登录、同步、重试、进度、头像、cookie-only 课程成绩构成与 PDF 预览解析。
@@ -270,7 +270,7 @@ IPC 合约集中在 `src/shared/ipc.ts`，类型在 `src/shared/types.ts`，prel
 - backup：个人数据备份导出与非破坏合并导入（`backup:export` / `backup:import`，`studynext-backup-v1`，只读工作区在 `READ_ONLY_BLOCKED_CHANNELS` 中禁止导入）；
 - app 更新保留 `app:check-update` 的发布检查结果。`app:update-state`、`app:update-check`、`app:update-download`、`app:update-cancel` 和 `app:update-install` 操作主进程状态。`event:app-update-state` 将状态推送给顶栏和设置页。
 - diagnostics：零自由文本固定错误码脱敏诊断包导出（`diagnostics:export`）；
-- events：导航、提醒、聚焦任务、窗口最大化、Portal 状态。
+- events：导航、提醒、聚焦任务、窗口最大化、窗口全屏（`window:is-fullscreen` / `event:window-fullscreen`）、Portal 状态。
 
 IPC 合约、preload 接口和主进程 handler 一一对应；单元测试覆盖 Zod 输入校验。
 
@@ -332,15 +332,14 @@ IPC 合约、preload 接口和主进程 handler 一一对应；单元测试覆�
 
 - 打包版在渲染器就绪约五秒后按 `autoCheckUpdates` 静默查询最新 GitHub Release。隔离数据目录使用手动检查。下载和安装均由用户发起。
 - 主进程从 StudyNext 发布地址匿名获取文件，逐跳验证 HTTPS 下载地址和 GitHub CDN 域。SHA-256 优先使用有效 `release-manifest.json`，其次为 `SHA256SUMS.txt`、GitHub 资产摘要。缺少有效摘要时保留手动下载入口。
-- `release-manifest.json` 的 `extraResources` 记录打包目录中的 `resources/mcp/studynext-mcp.cjs` 和 `resources/companion/studynext-reminder.exe` 的大小与 SHA-256；`npm run verify:release` 核验这两项，并检查提醒伴侣的 MZ 头。
-- 安装包流式写入数据目录 `updates/` 下的 `.part` 文件，限制 500 MB 并推送节流进度。通过 MZ、已知大小及 SHA-256 校验后再重命名并记录验证元数据。复用缓存时按当前发布的摘要重新核验。启动时清理残留 `.part` 和已安装版本的缓存。
-- 安装前重新核验文件，并由 `PortalService.canSwitchAccount()` 保护作业编辑与附件上传。主进程持久化会话、停止提醒调度并关闭数据库，再以 `/S --updated --force-run` 启动独立 NSIS 进程。NSIS 接管覆盖安装和 StudyNext 的再次启动。
+- `release-manifest.json` 维持 `schemaVersion: 1`：顶层 `installer`、`blockmap` 与 `extraResources`（`resources/mcp/studynext-mcp.cjs`、`resources/companion/studynext-reminder.exe`）保持向后兼容旧 Windows 客户端；新增 `artifacts` 映射按平台/架构索引各端产物（`win32-x64`、`darwin-arm64`、`darwin-x64`、`linux-x64-appimage`、`linux-x64-deb`）。`npm run verify:release` 与 `scripts/release-integrity.cjs` 支持单端校验与 Release 阶段三端清单合并。
+- Windows 打包版继续支持应用内流式下载（数据目录 `updates/*.part`，500 MB 上限、MZ 头、大小与 SHA-256 校验）、安装前复验与 `PortalService.canSwitchAccount()` 保护，并在用户确认后以 `/S --updated --force-run` 静默覆盖安装。macOS 与 Linux 自动检测匹配当前平台与架构的最新版本并校验清单元信息，由用户前往 GitHub Releases 手动下载安装（`canAutoInstall: false`）。
 
 Windows 本地开发副本通过 `npm run sync:desktop` 镜像 `win-unpacked` 而不运行安装器，校验 `app.asar`；个人数据目录不参与同步。[命令、目标设置与目录限制](../README.md#同步-windows-本地副本)
 
 ## 提醒调度与 Windows 系统级 DDL 提醒
 
-打包版退出后，由 Windows Task Scheduler 优先启动 Go 伴侣（`resources/companion/studynext-reminder.exe`）；伴侣缺失时回退到 `StudyNext.exe --check-reminders`。运行依赖：
+打包版退出后，Windows 由 Task Scheduler 优先启动 Go 伴侣（`resources/companion/studynext-reminder.exe`）；伴侣缺失时回退到 `StudyNext.exe --check-reminders`。macOS 与 Linux 首期采用应用进程内 `ReminderScheduler` 实时调度、系统原生通知（不使用 Windows `toastXml`）与启动 10 分钟补发，不额外安装 `launchd` / `systemd` 常驻守护进程（macOS 关闭主窗口默认隐藏驻留菜单栏与 Dock 继续提醒，设置页提供跳转 macOS 通知设置入口）。Windows 系统级任务运行依赖：
 
 - 安装版应用（开发模式不注册 Task Scheduler 任务；`STUDYNEXT_TEST_BACKGROUND=1` 或非空白的 `STUDYNEXT_DATA_DIR` 会禁用桌面应用对计划任务的查询、注册和删除，包括安装/卸载时的提醒命令）。
 - 当前 Windows 用户存在可读取的 SID。
@@ -414,7 +413,7 @@ Windows 本地开发副本通过 `npm run sync:desktop` 镜像 `win-unpacked` �
 
 ## UI 架构概览
 
-- 顶层导航为 Studio 三标签：`今天`、`课程`、`作业`；标题栏同时提供全局搜索、缩放、通知、账号、设置与窗口控制。
+- 顶层导航为 Studio 三标签：`今天`、`课程`、`作业`；标题栏同时提供全局搜索、缩放、通知、账号、设置与窗口控制。Windows / Linux 使用无边框窗口与右侧自绘窗控；macOS 使用原生 `titleBarStyle: 'hiddenInset'`（左侧为红绿灯留白并在系统全屏时通过 `event:window-fullscreen` 自动收起），通过 `src/renderer/src/lib/platform.ts` 适配 `⌘` 快捷键提示与 `⌘,` 偏好设置快捷键；Linux 在 `tokens.css` 补充 `Noto Sans CJK SC` / `Source Han Sans SC` / `WenQuanYi Micro Hei` 字体回退。
 - 路由映射：`dashboard`/`calendar` → Dashboard/Calendar；`courses`/`study`/`materials` → CourseWorkspace；`tasks`/`records`/`exams` → Tasks；`notices` → Notices；`settings` → Settings。
 - 跨页状态通过 `src/renderer/src/stores/` 下的 Zustand 分域 Store（`workspace-store.ts`、`overlay-store.ts`、`sync-store.ts`）管理，渲染层统一经 `src/renderer/src/api/client.ts` 访问 `window.studynext`（ESLint `no-restricted-properties` 强制约束）；`src/renderer/src/App.tsx` 保持轻量组装，拆出 `app-shell/`、`hooks/useAppRuntimeBridge.ts`、`hooks/useAppNavigation.ts`、`hooks/useExternalConnectors.ts`、`hooks/useUnipus.ts`、`pages/dashboard/`、`pages/tasks/`、`pages/calendar/`、`pages/course-workspace/` 等子模块，返回栈保留课程、子标签与内容滚动位置。
 - 渲染器由 `WorkspaceCapabilities` 统一下传写权限；主进程 IPC 仍是授权边界。Portal 打开与资料异步完成以当前请求归属为准，过期结果不得改变可见页面。

@@ -4,9 +4,9 @@
 
 # StudyNext
 
-**把分散在八个平台里的课表、作业、考试、资料与笔记，收进一个本地优先的 Windows 窗口。**
+**把分散在八个平台里的课表、作业、考试、资料与笔记，收进一个本地优先的跨平台桌面窗口。**
 
-学习通 + 多校教务系统 + 6 大第三方学习平台，严格只读同步，数据只存在你自己的电脑上。
+学习通 + 多校教务系统 + 6 大第三方学习平台，严格只读同步，数据只存在你自己的电脑上；支持 Windows、macOS 与 Linux。
 
 <br>
 
@@ -21,6 +21,8 @@
 [![Stars](https://img.shields.io/github/stars/nerv-base/StudyNext?color=2563eb)](https://github.com/nerv-base/StudyNext/stargazers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-2563eb.svg)](LICENSE)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white)
+![macOS](https://img.shields.io/badge/macOS-12%2B-111111?logo=apple&logoColor=white)
+![Linux](https://img.shields.io/badge/Linux-AppImage%20%7C%20deb-FCC624?logo=linux&logoColor=black)
 ![Electron](https://img.shields.io/badge/Electron-45.3-47848F?logo=electron&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![SQLite](https://img.shields.io/badge/SQLite-node%3Asqlite-003B57?logo=sqlite&logoColor=white)
@@ -153,12 +155,12 @@
 - 官方成绩单与考场座位：同步官方成绩、加权 GPA、培养方案学分进度、考场校区 / 教室 / 座位号与考试安排；支持成绩与绩点隐私遮罩。
 - 记录与复盘：截止规划、提醒规则、成绩与教师批语、附件下载，以及提交后按课程自动重新同步；作业清单顶部突出当前优先任务，24 小时内截止的待交任务显示剩余时间线。
 
-**多平台账号工作区与 Windows DDL 提醒**
+**多平台账号工作区与三端 DDL 提醒**
 
 - 核心双底座 + 多平台同时接入：学习通与学校教务为核心，U校园 AI 版 5.0、雨课堂、Canvas LMS、中国大学MOOC、智慧树、在线 `.ics` 订阅统一在「设置 → 账号与同步」接入；支持多平台同时登录与独立隔离分区。
 - 顶栏一键聚合同步 / 取消：多平台同步进度汇流到顶栏与右下角进度胶囊，可一键取消所有进行中的同步；数据按来源隔离汇总与筛选。
 - 独立工作区：每个学习通 UID 对应独立 SQLite 数据库。「退出登录 / 切换账号」会清除当前会话并返回本机工作区，再次登录同一账号即可访问该账号的课程、任务与设置。
-- 退出后提醒：安装版可通过 Windows 任务计划程序与 Go 提醒伴侣发出到期提醒，前提是计划任务成功注册、当前用户已登录并允许通知；设置页显示下一次检查和错误状态。
+- DDL 提醒：Windows 安装版可通过任务计划程序与 Go 提醒伴侣在完全退出后提醒；macOS 与 Linux 首期在应用进程运行时实时提醒，并在重启时补发最近 10 分钟内错过的项目，不注册 `launchd` / `systemd` 常驻进程。
 - 通知直达：点击通知通过 `studynext://task/<id>` 打开对应任务，进程退出后也可冷启动激活。
 
 **一键脱敏反馈与开源共建**
@@ -170,7 +172,7 @@
 **本地备份、诊断与更新**
 
 - 个人数据备份：`studynext-backup-v1` JSON 一键导出，覆盖学习笔记、手动任务、归档状态与调休偏好；导入时按稳定 ID 非破坏合并，绝不含密码、Cookie、Token、学号或 Agent 写入权限。
-- 应用内版本更新：启动时可静默检查 GitHub Releases；顶栏与设置页显示新版本，Windows 打包版支持下载进度、SHA-256 校验与一键重启安装。
+- 应用内版本更新：启动时可静默检查 GitHub Releases；Windows 打包版支持下载进度、SHA-256 校验与确认后静默覆盖安装，macOS 与 Linux 自动检测新版本并跳转 GitHub Releases 下载页。
 - 导入与效率：CSV / ICS / JSON 学习快照手动导入；`Ctrl+K` 全局命令面板；宽窗口中选中结果即可预览截止时间、课程安排或笔记清单。
 
 </details>
@@ -206,11 +208,11 @@ StudyNext 坚持「本人官方会话 / 官方 Token + 严格只读 + 低频礼�
 ## 为什么可以放心用
 
 1. **只读，且只读到底。** 不刷课、不代签、不选课 / 评教 / 退课，不绕过验证码、MFA、监考或教师权限，也不伪造签到和学习记录。作业暂存仅准备本地草稿，最终提交由你在隔离的官方页面确认。
-2. **密码不进门。** 所有登录都在隔离的官方窗口里由你本人完成，StudyNext 不保存任何平台密码。Canvas Personal Access Token 经操作系统 `safeStorage` 加密后存储，系统加密不可用时直接拒绝保存。
-3. **数据在本机，按账号隔离。** 每个学习通 UID 对应独立 SQLite 工作区，位于 `%LOCALAPPDATA%\StudyNext`；覆盖升级与卸载不会删除个人数据，换机前可在「设置 → 数据与关于 → 个人数据备份与迁移」导出无敏 JSON 再导入合并。
+2. **密码不进门。** 所有登录都在隔离的官方窗口里由你本人完成，StudyNext 不保存任何平台密码。Canvas Personal Access Token 统一经 Electron `safeStorage` 加密；Linux 会检查 `getSelectedStorageBackend()` 并拒绝 `basic_text` 明文回退，系统密钥环不可用时拒绝保存并提示改用隔离窗网页登录。
+3. **数据在本机，按账号隔离。** 每个学习通 UID 对应独立 SQLite 工作区，默认数据目录为 Windows `%LOCALAPPDATA%\StudyNext`、macOS `~/Library/Application Support/StudyNext`、Linux `~/.config/StudyNext`（遵守 XDG），可用 `STUDYNEXT_DATA_DIR` 覆盖；覆盖升级与卸载不会删除个人数据，换机前可在「设置 → 数据与关于 → 个人数据备份与迁移」导出无敏 JSON 再导入合并。
 4. **反馈与诊断零隐私。** 脱敏 DOM 骨架与反馈环境胶囊只包含页面结构与枚举；诊断包只有固定错误码与聚合计数，不含课程名、任务标题、学号或本机路径。
 
-官方网页视图不能访问本地文件、数据库或应用 IPC；导航、预览与 CDN 下载受白名单约束，扩展平台严格限制为只读端点。关掉主窗口后，安装版仍可由 Windows 任务计划程序 + Go 提醒伴侣在后台发出 DDL 提醒，点击通知通过 `studynext://task/<id>` 直达对应任务。
+官方网页视图不能访问本地文件、数据库或应用 IPC；导航、预览与 CDN 下载受白名单约束，扩展平台严格限制为只读端点。Windows 安装版关窗可驻留托盘，完全退出后仍可由 Windows 任务计划程序 + Go 提醒伴侣发出 DDL 提醒；macOS 与 Linux 首期采用进程内实时调度 + 原生系统通知 + 重启补发最近 10 分钟内的提醒，不额外注册 `launchd` / `systemd` 常驻进程，macOS 设置页可直达系统通知设置。Linux 在未开启关窗驻留或系统托盘不可用时，关闭窗口会直接退出；点击通知通过 `studynext://task/<id>` 直达对应任务。
 
 实现细节见[架构与安全边界](docs/ARCHITECTURE.md#数据模型账号隔离与安全边界)。
 
@@ -236,15 +238,26 @@ StudyNext 是开源项目自建安装包，暂未购买商业代码签名证书�
 
 </details>
 
+> [!NOTE]
+> `v0.8.2` 已有 Release 仅包含 Windows 安装包；macOS 与 Linux 安装包将随下一正式版本发布。目前可从源码构建，也可通过 GitHub Actions 的 Release 工作流（`workflow_dispatch`）构建对应平台产物。
+
+**macOS 12+（Apple Silicon / Intel）**
+
+下一正式版将提供 `StudyNext-${version}-arm64.dmg`（Apple Silicon）与 `StudyNext-${version}-x64.dmg`（Intel），下载后打开 DMG 并将 `StudyNext.app` 拖入「应用程序」。macOS 构建已启用 `hardenedRuntime: true` 与 `build/entitlements.mac.plist`；Release 工作流在配置 Apple 证书/公证 Secrets 时自动签名公证，未配置时回退 ad-hoc 签名并在发布说明给出首次打开指引。若发布包未公证而被 Gatekeeper 拦截，请右键 `StudyNext.app` 选择「打开」，或前往「系统设置 → 隐私与安全性 → 仍要打开」；也可在终端执行 `xattr -cr /Applications/StudyNext.app`。
+
+**Linux x64（AppImage / deb）**
+
+下一正式版将提供 `StudyNext-${version}-x86_64.AppImage` 与 `StudyNext-${version}-amd64.deb`。AppImage 下载后先执行 `chmod +x StudyNext-${version}-x86_64.AppImage` 再运行；Debian / Ubuntu 可执行 `sudo apt install ./StudyNext-${version}-amd64.deb`。Linux 上 Canvas Token 依赖系统密钥环：若未安装并解锁 GNOME Keyring / KWallet，或 Electron `safeStorage` 仅回退 `basic_text`，应用会拒绝明文保存令牌，并在 Canvas 设置卡提示改用隔离窗网页登录。
+
 <details>
 <summary>💾 升级、卸载与换机数据备份说明</summary>
 
 <br>
 
-- 数据保存在本机 `%LOCALAPPDATA%\StudyNext`，每个账号使用独立 SQLite 工作区。
+- 默认数据目录：Windows `%LOCALAPPDATA%\StudyNext`、macOS `~/Library/Application Support/StudyNext`、Linux `~/.config/StudyNext`（遵守 XDG）；可用 `STUDYNEXT_DATA_DIR` 指定其他位置。每个账号使用独立 SQLite 工作区。
 - 覆盖升级与卸载**不会删除**个人数据。
 - 换机或重装前，在「设置 → 数据与关于 → 个人数据备份与迁移」导出 `.json`，再到新设备「导入并合并」。
-- 在设置的「数据与关于」中可关闭启动检查或手动检查；下载及重启安装由你确认。
+- Windows 支持应用内检查、下载、SHA-256 校验与确认后重启覆盖安装，也可关闭启动检查或手动检查；macOS 与 Linux 自动检测新版本后跳转 GitHub Releases 下载页（`canAutoInstall: false`）。
 
 </details>
 
@@ -314,17 +327,18 @@ node out/mcp/studynext-mcp.cjs query studynext_get_briefing '{}'
 
 **还在打磨**
 
+- [x] Windows / macOS / Linux 三端桌面架构、原生窗口/快捷键/托盘适配与三端打包构建（欢迎反馈 macOS / Linux 真机体验）
 - [ ] 更多高校真实教务模板共建适配（附脱敏骨架提 Issue 即可）
 - [ ] 更多主流学习平台按社区呼声推进（欢迎在平台建议 Issue 里投票）
-- [ ] macOS / Linux 体验调研 —— 想用的话在 Issues 留个言，让我知道有人等
 
 ## 开发者与本地构建
 
 ### 环境要求
 
-- Windows 10 / 11
+- Windows 10 / 11（x64）、macOS 12+（Apple Silicon / Intel）或 Linux（x64）
 - Node.js 22+
 - npm 10+
+- Go 1.24+（仅 Windows 构建 Go 离屏提醒伴侣时需要）
 
 ### 快速开始
 
@@ -357,7 +371,9 @@ npm run dev
 | `npm run test:e2e`       | 构建后运行 Playwright Electron E2E                        |
 | `npm run build`          | 类型检查 + 桌面端和 MCP 生产构建                          |
 | `npm run build:mcp`      | 构建独立 MCP / CLI                                        |
-| `npm run build:win`      | 构建 Windows NSIS 安装包到 `release/`                     |
+| `npm run build:win`      | 构建 Windows NSIS 安装包到 `release/`（含 Go 提醒伴侣）   |
+| `npm run build:mac`      | 构建 macOS arm64 + x64 DMG 到 `release/`                  |
+| `npm run build:linux`    | 构建 Linux x64 AppImage + deb 到 `release/`               |
 | `npm run verify:release` | 校验安装包、blockmap 与 release manifest                  |
 | `npm run format:check`   | 全仓 Prettier 检查                                        |
 
@@ -374,7 +390,7 @@ npm run dev
 | 数据     | Electron 内置 `node:sqlite`（`DatabaseSync`）                                        |
 | 进程边界 | main / preload（`contextBridge`）/ sandboxed renderer / 官方网页视图                 |
 | 测试     | Vitest 单元测试、Playwright Electron E2E                                             |
-| 打包     | electron-builder（Windows NSIS）                                                     |
+| 打包     | electron-builder（Windows NSIS / macOS DMG / Linux AppImage & deb）                  |
 
 **项目结构**
 

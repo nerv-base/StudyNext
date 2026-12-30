@@ -232,7 +232,7 @@ export class JwxtPortalController {
     const parent = this.options.getParentWindow()
     const window = new BrowserWindow({
       ...this.loginWindowOptions(),
-      ...(parent && !parent.isDestroyed() ? { parent } : {})
+      ...(process.platform !== 'darwin' && parent && !parent.isDestroyed() ? { parent } : {})
     })
     window.setMenuBarVisibility?.(false)
     this.loginWindow = window

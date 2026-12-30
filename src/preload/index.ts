@@ -427,8 +427,11 @@ const api: StudyNextApi = {
     close: () => ipcRenderer.send(IPC.windowClose),
     quit: () => ipcRenderer.send(IPC.windowQuit),
     isMaximized: () => ipcRenderer.invoke(IPC.windowIsMaximized) as Promise<boolean>,
+    isFullscreen: () => ipcRenderer.invoke(IPC.windowIsFullscreen) as Promise<boolean>,
     onMaximized: (callback: (event: WindowStateEvent) => void) =>
-      subscribe<WindowStateEvent>(IPC.eventWindowMaximized, callback)
+      subscribe<WindowStateEvent>(IPC.eventWindowMaximized, callback),
+    onFullscreen: (callback: (event: { fullscreen: boolean }) => void) =>
+      subscribe<{ fullscreen: boolean }>(IPC.eventWindowFullscreen, callback)
   },
   app: {
     onNavigate: (callback) => subscribe(IPC.eventNavigate, callback),

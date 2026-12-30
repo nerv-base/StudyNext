@@ -28,6 +28,8 @@ import { Modal } from './Modal'
 import { ConfirmDialog } from './ConfirmDialog'
 import { errorMessage, reminderOffsetLabel } from '../lib/format'
 import { createModuleCx } from '../lib/css-modules'
+import { isLinuxPlatform, isMacPlatform } from '../lib/platform'
+import { useWorkspaceStore } from '../stores/workspace-store'
 import styles from './TaskEditor.module.css'
 
 const cx = createModuleCx(styles)
@@ -58,6 +60,7 @@ export function TaskEditor({
   onClose,
   onSubmit
 }: TaskEditorProps) {
+  const platform = useWorkspaceStore((state) => state.data?.appInfo.platform)
   const [title, setTitle] = useState(task?.title ?? initialDraft?.title ?? '')
   const [description, setDescription] = useState(
     task?.description ?? initialDraft?.description ?? ''
@@ -341,8 +344,11 @@ export function TaskEditor({
                 <BellPlus size={13} /> 截止提醒
               </span>
               <span className={cx('field-hint')} style={{ marginTop: -2 }}>
-                应用运行期间由本地调度器实时提醒；安装版退出后也可由 Windows
-                任务计划程序继续检查，重新打开时会自动补发最近 10 分钟内错过的提醒。
+                {isMacPlatform(platform)
+                  ? '应用运行期间由本地调度器实时提醒；关闭窗口后仍留在后台继续检查，重新打开时会自动补发最近 10 分钟内错过的提醒。'
+                  : isLinuxPlatform(platform)
+                    ? '应用运行期间由本地调度器实时提醒；重新打开时会自动补发最近 10 分钟内错过的提醒。'
+                    : '应用运行期间由本地调度器实时提醒；安装版退出后也可由 Windows 任务计划程序继续检查，重新打开时会自动补发最近 10 分钟内错过的提醒。'}
               </span>
               <div className={cx('reminder-options')} style={{ marginTop: 4 }}>
                 {allOffsets.map((minutes) => (

@@ -72,8 +72,13 @@ export function RemindersSection({
     void update({ defaultReminderOffsets: next })
   }
 
+  const platform = appInfo.platform
+  const isMac = platform === 'darwin'
+  const isLinux = platform === 'linux'
+
   // 计划任务已失效但运行状态文案尚未提醒时，补充一句可操作的引导（避免与下方区块自相矛盾）。
   const needsReregisterHint =
+    platform === 'win32' &&
     systemReminderStatus.supported &&
     (!systemReminderStatus.registered || systemReminderStatus.needsReregister) &&
     !reminderRuntime.note.includes('重新注册')
@@ -122,7 +127,11 @@ export function RemindersSection({
             <div className={`setting-label ${layoutCx('setting-label')}`}>提醒运行状态</div>
             <div className={`setting-desc ${layoutCx('setting-desc')}`}>
               {!settings.notificationsEnabled ? (
-                'DDL 提醒已关闭，当前不会发送通知或触发 Windows 计划任务。'
+                isMac || isLinux ? (
+                  'DDL 提醒已关闭，当前不会发送通知。'
+                ) : (
+                  'DDL 提醒已关闭，当前不会发送通知或触发 Windows 计划任务。'
+                )
               ) : (
                 <>
                   {reminderRuntime.note}
@@ -153,97 +162,140 @@ export function RemindersSection({
             <BellRing size={13} /> 发送测试通知
           </button>
         </div>
-        <div
-          className={`setting-row setting-row-stack ${layoutCx('setting-row')} ${layoutCx('setting-row-stack')} ${cx('stack-row')}`}
-          data-testid="setting-row"
-        >
-          <div className={`setting-copy ${layoutCx('setting-copy')}`}>
-            <div className={`setting-label ${layoutCx('setting-label')}`}>Windows 系统级提醒</div>
-            <div className={`setting-desc ${layoutCx('setting-desc')}`}>
-              {!settings.notificationsEnabled
-                ? '系统通知已关闭，不会注册 Windows 检查任务。'
-                : !systemReminderStatus.supported
-                  ? '当前运行环境不支持系统级任务；打包后的 Windows 版本会启用。'
-                  : systemReminderStatus.registered
-                    ? `已注册计划任务：${systemReminderStatus.taskName ?? 'Windows 任务'}。`
-                    : '计划任务尚未注册，应用完全退出后可能无法提醒。'}
-              {settings.notificationsEnabled &&
-                systemReminderStatus.registered &&
-                systemReminderStatus.engine === 'go-companion' &&
-                '（Go 轻量化伴侣引擎）'}
-              {systemReminderStatus.nextRunAt
-                ? ` 下一次 Windows 检查：${formatOptionalDateTime(systemReminderStatus.nextRunAt)}。`
-                : ''}
-              {systemReminderStatus.lastCheckAt
-                ? ` 最近检查：${formatOptionalDateTime(systemReminderStatus.lastCheckAt)}。`
-                : ''}
-              {systemReminderStatus.lastDeliveryError
-                ? ` 通知发送失败：${systemReminderStatus.lastDeliveryError}`
-                : ''}
-              {systemReminderStatus.lastScheduleError
-                ? ` 计划任务错误：${systemReminderStatus.lastScheduleError}`
-                : ''}
-              {!systemReminderStatus.lastDeliveryError &&
-              !systemReminderStatus.lastScheduleError &&
-              systemReminderStatus.lastError
-                ? ` 最近错误：${systemReminderStatus.lastError}`
-                : ''}
+        {isMac || isLinux ? (
+          <div
+            className={`setting-row setting-row-stack ${layoutCx('setting-row')} ${layoutCx('setting-row-stack')} ${cx('stack-row')}`}
+            data-testid="setting-row"
+          >
+            <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+              <div className={`setting-label ${layoutCx('setting-label')}`}>
+                {isMac ? 'macOS 后台提醒与通知权限' : 'Linux 桌面提醒说明'}
+              </div>
+              <div className={`setting-desc ${layoutCx('setting-desc')}`}>
+                {isMac
+                  ? '关闭窗口后应用仍留在后台运行，DDL 提醒会实时弹出原生通知；重新打开时会补发最近 10 分钟内错过的项目。'
+                  : '应用运行期间会实时发送系统通知；重新打开时会补发最近 10 分钟内错过的项目。'}
+              </div>
+            </div>
+            {isMac ? (
+              <div
+                className={extrasCx('setting-actions')}
+                data-testid="setting-actions"
+                style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}
+              >
+                <button
+                  type="button"
+                  className="btn small"
+                  onClick={() => {
+                    void getStudyNextApi()
+                      .notifications.openSystemSettings()
+                      .then((opened) => {
+                        if (!opened) {
+                          notify('info', '当前环境不支持直接打开 macOS 通知设置。')
+                        }
+                      })
+                      .catch((error: unknown) => notify('error', errorMessage(error)))
+                  }}
+                >
+                  <ExternalLink size={13} /> 系统通知设置
+                </button>
+              </div>
+            ) : null}
+          </div>
+        ) : (
+          <div
+            className={`setting-row setting-row-stack ${layoutCx('setting-row')} ${layoutCx('setting-row-stack')} ${cx('stack-row')}`}
+            data-testid="setting-row"
+          >
+            <div className={`setting-copy ${layoutCx('setting-copy')}`}>
+              <div className={`setting-label ${layoutCx('setting-label')}`}>Windows 系统级提醒</div>
+              <div className={`setting-desc ${layoutCx('setting-desc')}`}>
+                {!settings.notificationsEnabled
+                  ? '系统通知已关闭，不会注册 Windows 检查任务。'
+                  : !systemReminderStatus.supported
+                    ? '当前运行环境不支持系统级任务；打包后的 Windows 版本会启用。'
+                    : systemReminderStatus.registered
+                      ? `已注册计划任务：${systemReminderStatus.taskName ?? 'Windows 任务'}。`
+                      : '计划任务尚未注册，应用完全退出后可能无法提醒。'}
+                {settings.notificationsEnabled &&
+                  systemReminderStatus.registered &&
+                  systemReminderStatus.engine === 'go-companion' &&
+                  '（Go 轻量化伴侣引擎）'}
+                {systemReminderStatus.nextRunAt
+                  ? ` 下一次 Windows 检查：${formatOptionalDateTime(systemReminderStatus.nextRunAt)}。`
+                  : ''}
+                {systemReminderStatus.lastCheckAt
+                  ? ` 最近检查：${formatOptionalDateTime(systemReminderStatus.lastCheckAt)}。`
+                  : ''}
+                {systemReminderStatus.lastDeliveryError
+                  ? ` 通知发送失败：${systemReminderStatus.lastDeliveryError}`
+                  : ''}
+                {systemReminderStatus.lastScheduleError
+                  ? ` 计划任务错误：${systemReminderStatus.lastScheduleError}`
+                  : ''}
+                {!systemReminderStatus.lastDeliveryError &&
+                !systemReminderStatus.lastScheduleError &&
+                systemReminderStatus.lastError
+                  ? ` 最近错误：${systemReminderStatus.lastError}`
+                  : ''}
+              </div>
+              <div
+                className={`settings-inline-note ${controlsCx('settings-inline-note')} ${cx('inline-note')}`}
+              >
+                计划任务注册成功只代表 Windows 已接受任务，不代表通知已经实际送达。
+              </div>
             </div>
             <div
-              className={`settings-inline-note ${controlsCx('settings-inline-note')} ${cx('inline-note')}`}
+              className={extrasCx('setting-actions')}
+              data-testid="setting-actions"
+              style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}
             >
-              计划任务注册成功只代表 Windows 已接受任务，不代表通知已经实际送达。
-            </div>
-          </div>
-          <div
-            className={extrasCx('setting-actions')}
-            data-testid="setting-actions"
-            style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}
-          >
-            <button
-              type="button"
-              className="btn small"
-              disabled={
-                systemReminderBusy ||
-                !systemReminderStatus.supported ||
-                !settings.notificationsEnabled
-              }
-              title={
-                settings.notificationsEnabled
-                  ? undefined
-                  : '请先在上方开启「启用系统通知」后再注册 Windows 计划任务'
-              }
-              onClick={() => void repairSystemReminder()}
-            >
-              <RefreshCw size={13} /> {systemReminderBusy ? '正在注册…' : '重新注册'}
-            </button>
-            {appInfo.platform === 'win32' ? (
               <button
                 type="button"
                 className="btn small"
-                onClick={() => {
-                  void getStudyNextApi()
-                    .notifications.openSystemSettings()
-                    .then((opened) => {
-                      if (!opened) {
-                        notify('info', '当前环境不支持直接打开 Windows 通知设置。')
-                      }
-                    })
-                    .catch((error: unknown) => notify('error', errorMessage(error)))
-                }}
+                disabled={
+                  systemReminderBusy ||
+                  !systemReminderStatus.supported ||
+                  !settings.notificationsEnabled
+                }
+                title={
+                  settings.notificationsEnabled
+                    ? undefined
+                    : '请先在上方开启「启用系统通知」后再注册 Windows 计划任务'
+                }
+                onClick={() => void repairSystemReminder()}
               >
-                <ExternalLink size={13} /> 系统通知设置
+                <RefreshCw size={13} /> {systemReminderBusy ? '正在注册…' : '重新注册'}
               </button>
-            ) : null}
+              {platform === 'win32' ? (
+                <button
+                  type="button"
+                  className="btn small"
+                  onClick={() => {
+                    void getStudyNextApi()
+                      .notifications.openSystemSettings()
+                      .then((opened) => {
+                        if (!opened) {
+                          notify('info', '当前环境不支持直接打开 Windows 通知设置。')
+                        }
+                      })
+                      .catch((error: unknown) => notify('error', errorMessage(error)))
+                  }}
+                >
+                  <ExternalLink size={13} /> 系统通知设置
+                </button>
+              ) : null}
+            </div>
           </div>
-        </div>
+        )}
         <div className={`setting-row ${layoutCx('setting-row')}`} data-testid="setting-row">
           <div className={`setting-copy ${layoutCx('setting-copy')}`}>
             <div className={`setting-label ${layoutCx('setting-label')}`}>提醒时间范围</div>
             <div className={`setting-desc ${layoutCx('setting-desc')}`}>
-              支持提前 {REMINDER_MIN_MINUTES} 分钟至 {Math.round(REMINDER_MAX_MINUTES / 1440)}{' '}
-              天。启用系统级提醒后，完全退出应用仍可由 Windows
-              任务计划程序检查；应用重启时会补发最近 10 分钟内错过的项目。
+              支持提前 {REMINDER_MIN_MINUTES} 分钟至 {Math.round(REMINDER_MAX_MINUTES / 1440)} 天。
+              {isMac || isLinux
+                ? '应用重启时会补发最近 10 分钟内错过的项目。'
+                : '启用系统级提醒后，完全退出应用仍可由 Windows 任务计划程序检查；应用重启时会补发最近 10 分钟内错过的项目。'}
             </div>
           </div>
         </div>

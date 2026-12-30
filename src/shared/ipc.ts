@@ -136,6 +136,7 @@ export const IPC = {
   windowClose: 'window:close',
   windowQuit: 'window:quit',
   windowIsMaximized: 'window:is-maximized',
+  windowIsFullscreen: 'window:is-fullscreen',
   appRendererReady: 'app:renderer-ready',
   appOpenDataDirectory: 'app:open-data-directory',
   appOpenExternal: 'app:open-external',
@@ -150,5 +151,6 @@ export const IPC = {
   eventReminder: 'event:reminder',
   eventFocusTask: 'event:focus-task',
   eventWindowMaximized: 'event:window-maximized',
+  eventWindowFullscreen: 'event:window-fullscreen',
   eventPortalState: 'event:portal-state'
 } as const

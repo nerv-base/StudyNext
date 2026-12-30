@@ -3,6 +3,8 @@ import { Laptop, Minus, Moon, Plus, RotateCcw, Sun } from 'lucide-react'
 import type { AppSettings, ThemeMode } from '@shared/types'
 import { UI_ZOOM_MAX, UI_ZOOM_MIN, UI_ZOOM_PRESETS, UI_ZOOM_STEP } from '@shared/constants'
 import { createModuleCx } from '../../lib/css-modules'
+import { formatShortcutLabel } from '../../lib/platform'
+import { useWorkspaceStore } from '../../stores/workspace-store'
 import controlStyles from './SettingsControls.module.css'
 import controlDisplayStyles from './SettingsControlsDisplay.module.css'
 import layoutStyles from './SettingsLayout.module.css'
@@ -61,6 +63,9 @@ function ThemeMiniPreview({ mode }: { mode: ThemeMode }): JSX.Element {
 
 /** 「外观」分区：主题模式与界面缩放。 */
 export function AppearanceSection({ settings, update }: AppearanceSectionProps): JSX.Element {
+  const platform = useWorkspaceStore((state) => state.data?.appInfo.platform)
+  const isWindows = platform === undefined || platform === 'win32'
+  const zoomShortcut = formatShortcutLabel('Ctrl +/-/0', platform)
   return (
     <section
       className={`settings-section ${layoutCx('settings-section')}`}
@@ -70,7 +75,11 @@ export function AppearanceSection({ settings, update }: AppearanceSectionProps):
     >
       <div className={`settings-section-head ${layoutCx('settings-section-head')}`}>
         <h2 id="settings-appearance-title">外观</h2>
-        <p>主题会立即应用；跟随系统会随 Windows 深浅色设置切换。</p>
+        <p>
+          {isWindows
+            ? '主题会立即应用；跟随系统会随 Windows 深浅色设置切换。'
+            : '主题会立即应用；跟随系统会随系统深浅色设置切换。'}
+        </p>
       </div>
       <div className={`settings-rows ${layoutCx('settings-rows')}`}>
         <div className={`setting-row ${layoutCx('setting-row')}`} data-testid="setting-row">
@@ -118,7 +127,7 @@ export function AppearanceSection({ settings, update }: AppearanceSectionProps):
           <div className={`setting-copy ${layoutCx('setting-copy')}`}>
             <div className={`setting-label ${layoutCx('setting-label')}`}>界面缩放比例</div>
             <div className={`setting-desc ${layoutCx('setting-desc')}`}>
-              自由调节全局界面大小，高分屏推荐 85%–95%；支持快捷键 Ctrl +/-/0 缩放。
+              {`自由调节全局界面大小，高分屏推荐 85%–95%；支持快捷键 ${zoomShortcut} 缩放。`}
             </div>
           </div>
           <div className={`zoom-setting-controls ${controlsCx('zoom-setting-controls')}`}>

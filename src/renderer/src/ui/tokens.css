@@ -7,7 +7,8 @@
   /* Fonts */
   --ds-font-ui:
     'Inter', 'HarmonyOS Sans SC', 'PingFang SC', 'Microsoft YaHei UI', 'Segoe UI Variable',
-    'Segoe UI', system-ui, -apple-system, sans-serif;
+    'Segoe UI', 'Noto Sans CJK SC', 'Source Han Sans SC', 'WenQuanYi Micro Hei', system-ui,
+    -apple-system, sans-serif;
   --ds-font-display: var(--ds-font-ui);
   --ds-font-sans: var(--ds-font-ui);
   --ds-font-mono: 'JetBrains Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;

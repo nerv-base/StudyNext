@@ -21,6 +21,8 @@ import {
 } from '@shared/feedback'
 import { createModuleCx } from '../lib/css-modules'
 import { errorMessage } from '../lib/format'
+import { formatShortcutLabel } from '../lib/platform'
+import { useWorkspaceStore } from '../stores/workspace-store'
 import styles from './FeedbackModal.module.css'
 import { Modal } from './Modal'
 import type { ToastKind } from './ToastStack'
@@ -76,6 +78,7 @@ export function FeedbackModal({
   jwxtConfigured = false,
   onOpenJwxtSkeleton
 }: FeedbackModalProps): JSX.Element {
+  const platform = useWorkspaceStore((state) => state.data?.appInfo.platform)
   const [category, setCategory] = useState<FeedbackCategory>('bug')
   const [title, setTitle] = useState('')
   const [detail, setDetail] = useState('')
@@ -128,7 +131,10 @@ export function FeedbackModal({
 
   const handleOpenGithub = async (): Promise<void> => {
     if (draft.urlBodyTruncated && (await copyToClipboard(draft.markdown))) {
-      notify('info', '已复制完整反馈内容并打开 GitHub，如正文较长可直接 Ctrl+V 粘贴')
+      notify(
+        'info',
+        `已复制完整反馈内容并打开 GitHub，如正文较长可直接 ${formatShortcutLabel('Ctrl+V', platform)} 粘贴`
+      )
     }
     try {
       await getStudyNextApi().app.openExternal(draft.githubUrl)

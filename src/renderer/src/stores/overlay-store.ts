@@ -69,6 +69,7 @@ export interface OverlayState {
   globalDownloadsOpen: boolean
   portalDownloadsOpen: boolean
   maximized: boolean
+  fullscreen: boolean
   updateState: AppUpdateState | null
   dismissedUpdateVersion: string | null
   setSelectedTaskId: Dispatch<SetStateAction<string | null>>
@@ -87,6 +88,7 @@ export interface OverlayState {
   setGlobalDownloadsOpen: Dispatch<SetStateAction<boolean>>
   setPortalDownloadsOpen: Dispatch<SetStateAction<boolean>>
   setMaximized: Dispatch<SetStateAction<boolean>>
+  setFullscreen: Dispatch<SetStateAction<boolean>>
   setUpdateState: Dispatch<SetStateAction<AppUpdateState | null>>
   setDismissedUpdateVersion: Dispatch<SetStateAction<string | null>>
   notify: (kind: ToastKind, message: string) => void
@@ -112,6 +114,7 @@ export const useOverlayStore = create<OverlayState>()((set) => ({
   globalDownloadsOpen: false,
   portalDownloadsOpen: false,
   maximized: false,
+  fullscreen: false,
   updateState: null,
   dismissedUpdateVersion: null,
   setSelectedTaskId: (action) =>
@@ -151,6 +154,8 @@ export const useOverlayStore = create<OverlayState>()((set) => ({
     })),
   setMaximized: (action) =>
     set((state) => ({ maximized: resolveStateAction(state.maximized, action) })),
+  setFullscreen: (action) =>
+    set((state) => ({ fullscreen: resolveStateAction(state.fullscreen, action) })),
   setUpdateState: (action) =>
     set((state) => ({ updateState: resolveStateAction(state.updateState, action) })),
   setDismissedUpdateVersion: (action) =>

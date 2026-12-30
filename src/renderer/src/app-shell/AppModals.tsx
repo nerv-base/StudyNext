@@ -38,6 +38,7 @@ import type { UseStudyNotesWorkflowResult } from '../hooks/useStudyNotesWorkflow
 import type { WorkspaceCapabilities } from '../lib/workspace-capabilities'
 import { formatDateTime, formatTime } from '../lib/format'
 import { createModuleCx } from '../lib/css-modules'
+import { formatShortcutLabel } from '../lib/platform'
 import { Portal } from '../pages/Portal'
 import type { AppNavigation, CourseFocusProps } from './AppMainView'
 import appShellStyles from './AppShell.module.css'
@@ -630,7 +631,7 @@ export function AppModals({
           wide
           frameless
           title="快速开始 · StudyNext"
-          subtitle="5 步掌握核心功能 · 随时可从账号菜单、设置或 Ctrl+K 重新打开"
+          subtitle={`5 步掌握核心功能 · 随时可从账号菜单、设置或 ${formatShortcutLabel('Ctrl+K', data.appInfo.platform)} 重新打开`}
           onClose={() => setQuickStartOpen(false)}
         >
           <QuickStartGuide
@@ -655,7 +656,9 @@ export function AppModals({
         </Modal>
       ) : null}
 
-      {shortcutsOpen ? <ShortcutsModal onClose={() => setShortcutsOpen(false)} /> : null}
+      {shortcutsOpen ? (
+        <ShortcutsModal onClose={() => setShortcutsOpen(false)} platform={data.appInfo.platform} />
+      ) : null}
 
       {feedbackOpen ? (
         <FeedbackModal

@@ -30,6 +30,7 @@
     "src/renderer/src/components/modal-focus.ts",
     "src/renderer/src/lib/note-drafts.ts",
     "src/renderer/src/lib/platform-filter.ts",
+    "src/renderer/src/lib/platform.ts",
     "src/renderer/src/lib/course-schedule-display.ts",
     "src/renderer/src/lib/task-editor-due.ts",
     "src/renderer/src/lib/task-filter-session.ts",

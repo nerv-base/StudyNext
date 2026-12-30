@@ -494,6 +494,60 @@ describe('AppUpdaterService', () => {
     expect(spawnImpl).not.toHaveBeenCalled()
   })
 
+  it.each([
+    ['darwin', 'arm64', 'StudyNext-0.6.0-arm64.dmg'],
+    ['darwin', 'x64', 'StudyNext-0.6.0-x64.dmg'],
+    ['linux', 'x64', 'StudyNext-0.6.0-x86_64.AppImage']
+  ] as const)(
+    'offers a precise manual download on %s-%s without auto install',
+    async (platform, arch, assetName) => {
+      const fetchImpl = createFetch({
+        [LATEST_RELEASE_API]: () => releaseResponse([releaseAsset(assetName)])
+      })
+      const { service, spawnImpl } = createService({ platform, arch, fetchImpl })
+      const state = await service.checkForUpdates()
+      expect(state).toMatchObject({
+        stage: 'available',
+        canAutoInstall: false,
+        message: `发现新版本 v${VERSION}（当前 v0.5.0），可前往 GitHub Release 页面下载 ${assetName}。`
+      })
+      await expect(service.downloadUpdate()).resolves.toMatchObject({
+        stage: 'error',
+        message: expect.stringContaining('手动下载')
+      })
+      await expect(service.installUpdateAndRestart()).resolves.toMatchObject({
+        ok: false,
+        message: expect.stringContaining('手动下载')
+      })
+      expect(spawnImpl).not.toHaveBeenCalled()
+    }
+  )
+
+  it('prefers the Linux AppImage and falls back to the deb package', async () => {
+    const fetchImpl = createFetch({
+      [LATEST_RELEASE_API]: () =>
+        releaseResponse([
+          releaseAsset('StudyNext-0.6.0-amd64.deb'),
+          releaseAsset('StudyNext-0.6.0-x86_64.AppImage')
+        ])
+    })
+    const { service } = createService({ platform: 'linux', arch: 'x64', fetchImpl })
+    const state = await service.checkForUpdates()
+    expect(state.canAutoInstall).toBe(false)
+    expect(state.message).toContain('StudyNext-0.6.0-x86_64.AppImage')
+
+    const debFetch = createFetch({
+      [LATEST_RELEASE_API]: () => releaseResponse([releaseAsset('StudyNext-0.6.0-amd64.deb')])
+    })
+    const { service: debService } = createService({
+      platform: 'linux',
+      arch: 'x64',
+      fetchImpl: debFetch
+    })
+    const debState = await debService.checkForUpdates()
+    expect(debState.message).toContain('StudyNext-0.6.0-amd64.deb')
+  })
+
   it.each(['0.4.0', VERSION])(
     'cleans stale updates while keeping newer installers (metadata %s)',
     async (metadataVersion) => {

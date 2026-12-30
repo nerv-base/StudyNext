@@ -1,6 +1,7 @@
 import type { JSX } from 'react'
 import { Keyboard } from 'lucide-react'
 import { createModuleCx } from '../lib/css-modules'
+import { isMacPlatform, modKeyLabel } from '../lib/platform'
 import { Modal } from './Modal'
 import styles from './ShortcutsModal.module.css'
 
@@ -48,20 +49,36 @@ const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
 
 interface ShortcutsModalProps {
   onClose: () => void
+  /** 当前运行平台；缺省按 win32 处理。 */
+  platform?: string
 }
 
 const cx = createModuleCx(styles)
 
-export function ShortcutsModal({ onClose }: ShortcutsModalProps): JSX.Element {
+export function ShortcutsModal({ onClose, platform }: ShortcutsModalProps): JSX.Element {
+  const isMac = isMacPlatform(platform)
+  const mod = modKeyLabel(platform)
+  const groups = SHORTCUT_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.map((item) => ({
+      ...item,
+      keys: item.keys.map((key) => (isMac && key === 'Ctrl' ? '⌘' : key)),
+      label: isMac ? item.label.replace(/Ctrl/g, '⌘') : item.label
+    }))
+  }))
   return (
     <Modal title="快捷键速查" onClose={onClose} wide>
       <div className={cx('shortcuts-modal-body')}>
         <p className={cx('shortcuts-modal-intro')}>
           <Keyboard size={14} aria-hidden="true" />
-          <span>在非输入状态下可直接按键触发，macOS 可用 ⌘ 替代 Ctrl。</span>
+          <span>
+            {isMac
+              ? '在非输入状态下可直接按键触发，macOS 使用 ⌘ 作为修饰键。'
+              : `在非输入状态下可直接按键触发，macOS 可用 ⌘ 替代 ${mod}。`}
+          </span>
         </p>
         <div className={cx('shortcuts-grid')}>
-          {SHORTCUT_GROUPS.map((group) => (
+          {groups.map((group) => (
             <section key={group.title} className={cx('shortcuts-group')}>
               <h3 className={cx('shortcuts-group-title')}>{group.title}</h3>
               <ul className={cx('shortcuts-list')}>

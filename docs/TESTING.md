@@ -8,7 +8,7 @@
 
 ## 当前版本基线与演进方向
 
-`package.json` 的版本为 **0.8.0**。实现范围见[架构与功能](ARCHITECTURE.md)，实际通过的批次见[验证记录](#当前验证基线与近期记录)。历史打包、自动化及部分真号验证不等于完整发布验收。
+`package.json` 的版本为 **0.8.2**。实现范围见[架构与功能](ARCHITECTURE.md)，实际通过的批次见[验证记录](#当前验证基线与近期记录)。历史打包、自动化及部分真号验证不等于完整发布验收。
 
 优先补齐[手工验收清单](#真机与真实账号手工验收清单)：干净 Windows 安装与卸载、应用内覆盖升级和通知/计划任务；学习通真实提交回读与异常恢复；U校园官方登录、续期和教材端到端；正方新教务真机 6 模块与扩展平台（雨课堂 / Canvas / MOOC / 智慧树 / `.ics`）实号只读验收。记录代码签名状态，不把未签名包或静默安装结果当作已验证 SmartScreen/交互安装体验。
 
@@ -50,7 +50,7 @@ Remove-Item Env:STUDYNEXT_TEST_BACKGROUND
 - E2E 使用 `--no-sandbox --disable-gpu --user-data-dir=<工作区内可写目录>`，`STUDYNEXT_DATA_DIR` 指向同一隔离目录。这些参数仅用于测试，不能作为生产配置。每个实例使用独立 profile；不接触真实 `%APPDATA%\StudyNext` / `%LOCALAPPDATA%\StudyNext`。
 - 设置了后台标记或非空白数据目录覆盖时，桌面进程不改开机启动、协议、计划任务或安装状态，也不自动检查更新；下载限制在隔离数据目录。进程内提醒默认保留应用内事件而不发系统通知。
 - E2E 使用演示数据、脱敏响应和模拟官方页面；不写入真实账号、密码、Cookie、Token 或其他个人数据。`tests/e2e/global-teardown.ts` 负责清理临时 profile；异常中断后可用 `npm run clean:tmp` 清理残留。
-- 登录/退出定向回归：先构建，再运行 `npx playwright test tests/e2e/account-workspace.spec.ts tests/e2e/account-restart.spec.ts tests/e2e/chaoxing-ui.spec.ts`。Windows CI 在构建后运行 MCP 和 Electron 冒烟子集，而非全量 E2E。
+- 登录/退出定向回归：先构建，再运行 `npx playwright test tests/e2e/account-workspace.spec.ts tests/e2e/account-restart.spec.ts tests/e2e/chaoxing-ui.spec.ts`。GitHub Actions CI 已升级为 `windows-latest`、`macos-latest` 与 `ubuntu-latest`（`xvfb-run`）三端矩阵，各端在构建后运行单测、MCP 冒烟、Electron E2E 冒烟子集，其中 macOS / Linux 额外执行 `build:mac:dir` / `build:linux:dir` 与 `scripts/verify-packaged.cjs` 打包冷启动冒烟校验。
 
 ### 单元测试矩阵（`tests/unit/`）
 
@@ -67,7 +67,7 @@ Vitest 配置位于 `vitest.config.mts`。覆盖的主要模块：
 - 本机 Agent Bridge。`agent-bridge` 使用回环 HTTP 验证鉴权、生命周期、请求限制、U校园同步、成绩缓存、作业详情不触发计时、凭据脱敏和下载事件。
 - Agent 审计回归覆盖 PDF 页数和跨格式字符数上限、PPTX 关系顺序、下载实时校验、备份权限隔离、脱敏索引与终态缓存、页内 `charOffset` 续读、笔记局部更新及渲染刷新重试。
 - 独立 MCP / CLI。`mcp-workspace-reader` 覆盖工作区选择、旧库缺表缺列、WAL 更新、双平台会话状态和读取前后文件一致性。`mcp-tools` 使用真实 SQLite 和基于模拟平台服务的回环 Bridge 验证跨平台查询、来源筛选、同步、下载、文本索引、Agent 笔记权限及离线降级。`mcp-stdio` 覆盖 JSON-RPC 握手、通知与取消、工具列表、调用和错误分帧。
-- UI/其他：`settings-scroll-spy`、`command-search`、`release-integrity`、`icon-assets`、`upload-events`、`ipc-sync-run`、`ipc-web-login`。
+- UI/其他：`settings-scroll-spy`、`command-search`、`release-integrity`、`icon-assets`、`prune-locales`、`verify-packaged`、`platform-main`、`platform-ui`、`upload-events`、`ipc-sync-run`、`ipc-web-login`。
 - v0.7.1 新增回归：`chapter-resource-preview.test.ts`（预览回退、请求合并与过时结果抑制）、`course-notebook-drafts.test.ts`（失败草稿、修订号与导出合并）、`external-link.test.ts`（外链打开失败反馈）、`portal-service.test.ts`（下载接管、文件所有权、并发与上传跟踪）、`unipus-course-routes.test.ts`（双壳校验与教材入口回退）。
 
 - 跨引擎提醒回归：Vitest 与 Go 覆盖投递租约恢复和并发去重；Vitest 同时覆盖领取前任务变更、失败事务回滚、异步通知失败和应用内事件隔离。
@@ -100,6 +100,13 @@ Vitest 配置位于 `vitest.config.mts`。覆盖的主要模块：
 ## 当前验证基线与近期记录
 
 以下为已有验证记录，不是对本次文档改动重跑的结果。更早版本变更见 [CHANGELOG.md](CHANGELOG.md)；旧测试流水见 Git 历史。哈希和计数仅对应当时的批次及产物。
+
+### 2026-12-30（Windows / macOS / Linux 多端支持落地 — 本机 Windows 全套门禁验证）
+
+- **静态门禁与架构守卫**：`npm run format:check`、`npm run lint`（0 警告）、`npm run typecheck` 与 `npm run check:arch`（**517 个文件**，含新增的跨平台主进程/渲染层模块与图标/打包校验单测）全部通过；Go 提醒伴侣 `go vet ./...` 与 5 个测试包全过，`build:companion` 编译 `studynext-reminder.exe`（7.67 MB）。
+- **单元测试与构建**：Vitest 全量 **136 个文件 / 2,395 项全部通过**（含新增的 `platform-main`、`platform-ui`、`verify-packaged`、`prune-locales` 与多端 `release-integrity` / `update-check` / `app-updater` / `icon-assets` 回归）；`npm run build` 与独立 MCP CLI `--list-tools`（17 个工具）通过。
+- **真实 Electron E2E（Windows）**：后台全量运行 140 项，**139/140 通过**；唯一一项 `visual-baseline.spec.ts` 的 `today-dark` 差异（3%）经核对 diff 图确认完全来自跨天真实日期变化（基线摄于周二 1 节课，实测为周三 2 节课），顶栏、主题、设置与窗口控件零像素回归。
+- **Windows 安装包与冷启动冒烟**：`npm run build:win` 生成 `StudyNext-Setup-0.8.2.exe`（117,440,597 字节，约 112.0 MB），`app.asar` 保持 **7.19 MB**；`npm run verify:release` **19/19** 全过，`node scripts/verify-packaged.cjs` 打包冷启动通过。三端云端 CI 实测见对应 GitHub Actions 流水记录。
 
 ### 2026-12-29（前端样式与架构债务根治 + Windows 图标修复验证）
 
@@ -162,6 +169,14 @@ Vitest 配置位于 `vitest.config.mts`。覆盖的主要模块：
 - [ ] 在设置「DDL 提醒」确认支持状态与当前用户任务名。建一条 7 分钟后截止任务、设提前 5 分钟，确认 Task Scheduler 一次性动作指向安装版 Go 伴侣（或无头回退）。
 - [ ] 完全退出应用，等定时触发（不是手动启动任务）；核对只通知一次，点击通过深链冷启动到正确任务。改期后旧任务移动或删除；卸载仅清理当前用户自有任务。
 - [ ] 覆盖无 SID/多用户、通知权限关闭、勿扰、休眠/唤醒、时钟/时区变化、SQLite 锁及多无头进程并发，核对恢复、状态与错误提示，不伪报发送成功。
+
+### macOS / Linux 真机手工验收
+
+- [ ] **macOS 首次打开与签名**：核对 Apple Silicon（`arm64`）与 Intel（`x64`）DMG 拖拽安装；未配置 Apple 公证 Secrets 时验证 Gatekeeper 右键打开 / `xattr -cr` 指引准确，接入 Apple Developer Secrets 后核对签名与公证通过。
+- [ ] **macOS 原生窗口、菜单与交互**：核对 `hiddenInset` 标题栏左上红绿灯不遮挡品牌图标、进入/退出系统全屏时左侧留白自动切换、右侧无多余自绘窗控；验证原生菜单栏与 `⌘C/V/X/A/Z/Q/W/,` / `⌘K` 快捷键、单色模板托盘图标在明/暗菜单栏下自动反色。
+- [ ] **macOS 后台驻留、通知与深链**：关闭主窗口后应用保留在 Dock 与菜单栏并继续触发 DDL 提醒，设置页「系统通知设置」可直达 macOS 通知偏好，点击通知或 `open studynext://task/<id>` 可唤醒对应任务；`⌘Q` 可彻底退出。
+- [ ] **Linux 安装运行与字体**：验证 `x86_64.AppImage`（`chmod +x` 后运行）与 `amd64.deb`（`apt install`）冷启动、窗口控件、中文字体渲染（无方块/乱码）与开机自启写入 `~/.config/autostart/studynext.desktop`（AppImage 模式下正确写入 `APPIMAGE` 路径）。
+- [ ] **Linux 托盘降级与密钥环安全边界**：在未安装 AppIndicator 托盘扩展的 GNOME 桌面确认关闭窗口直接退出而非假死后台；在未解锁/缺失系统密钥环（`safeStorage` 仅 `basic_text`）环境确认 Canvas API Token 被拒绝保存并显示明确引导，安装并解锁 GNOME Keyring / KWallet 后可正常加密保存。
 
 ### 学习通
 

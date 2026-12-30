@@ -186,7 +186,7 @@ export class UnipusPortalController {
     this.configureSession()
     const windowIcon = resolveAppWindowIcon()
     const window = new BrowserWindow({
-      parent,
+      ...(process.platform !== 'darwin' ? { parent } : {}),
       title: '登录 U校园',
       width: 1040,
       height: 760,

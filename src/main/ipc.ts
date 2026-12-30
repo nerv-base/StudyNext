@@ -7,6 +7,7 @@ import type { BootstrapData, UnipusLoginDetectedEvent } from '@shared/types'
 import { unipusLoginDetectedEventSchema } from '@shared/validation'
 import { createChaoxingAccountAccess } from './integrations/chaoxing/account-access'
 import { errorMessage, UserFacingError } from './lib/errors'
+import { formatReminderRuntimeNote } from './lib/platform-window'
 import {
   buildEffectiveSyncStatus,
   createActivitiesSnapshot,
@@ -223,15 +224,14 @@ export function registerIpc(options: RegisterIpcOptions): void {
       systemStatus.supported &&
       systemStatus.registered &&
       !systemStatus.needsReregister
-    const note = !settings.notificationsEnabled
-      ? 'DDL 提醒已关闭，当前不会发送通知或注册系统计划任务。'
-      : systemActive
-        ? '应用运行时由进程内调度器提醒；完全退出后由 Windows 任务计划程序启动无界面检查。'
-        : systemStatus.supported && systemStatus.needsReregister
-          ? '应用运行时由进程内调度器提醒；Windows 计划任务需要重新注册，修复前退出应用后可能无法提醒。'
-          : systemStatus.supported && !systemStatus.registered
-            ? '应用运行时由进程内调度器提醒；Windows 计划任务尚未注册成功，当前退出应用后不会触发提醒。'
-            : '提醒仅在 StudyNext 运行期间调度；完全退出应用后定时器停止，不会在退出后发送通知。重新启动时会检查并补发最近 10 分钟内错过的提醒。'
+    const note = formatReminderRuntimeNote({
+      platform: process.platform,
+      notificationsEnabled: settings.notificationsEnabled,
+      systemActive,
+      systemSupported: systemStatus.supported,
+      systemRegistered: systemStatus.registered,
+      needsReregister: systemStatus.needsReregister
+    })
     const bootstrap: BootstrapData = {
       ...stored,
       notices: stored.notices.length > 0 ? stored.notices : store.hasDemoData() ? notices : [],
@@ -278,6 +278,11 @@ export function registerIpc(options: RegisterIpcOptions): void {
   handle(IPC.windowIsMaximized, () => {
     const window = getWindow()
     return window ? window.isMaximized() : false
+  })
+
+  handle(IPC.windowIsFullscreen, () => {
+    const window = getWindow()
+    return window ? window.isFullScreen() : false
   })
 
   handle(IPC.appOpenDataDirectory, async () => {

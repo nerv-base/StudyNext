@@ -1049,8 +1049,10 @@ export interface OfficialEntryInput {
 export interface AppInfo {
   version: string
   platform: string
+  arch?: string
   dataPath: string
   isPackaged: boolean
+  secretStorage?: { available: boolean; backend: string }
   workspace: {
     id: string
     mode: 'account' | 'local' | 'readonly'
@@ -1458,7 +1460,9 @@ export interface StudyNextApi {
     close: () => void
     quit: () => void
     isMaximized: () => Promise<boolean>
+    isFullscreen: () => Promise<boolean>
     onMaximized: (callback: (event: WindowStateEvent) => void) => () => void
+    onFullscreen: (callback: (event: { fullscreen: boolean }) => void) => () => void
   }
   app: {
     onNavigate: (callback: (target: NavigateTarget) => void) => () => void

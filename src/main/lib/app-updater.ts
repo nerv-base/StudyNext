@@ -74,6 +74,7 @@ interface AppUpdaterOptions {
   userDataDir: string
   currentVersion: string
   platform: NodeJS.Platform
+  arch?: string
   isPackaged: boolean
   onStateChange: (state: AppUpdateState) => void
   beforeInstallAndQuit: () => Promise<void | (() => void)>
@@ -323,7 +324,10 @@ export class AppUpdaterService {
   }
 
   private async runCheck(): Promise<AppUpdateCheckResult> {
-    const result = await checkForGithubUpdate(this.options.currentVersion, this.fetchImpl)
+    const result = await checkForGithubUpdate(this.options.currentVersion, this.fetchImpl, {
+      platform: this.options.platform,
+      arch: this.options.arch ?? process.arch
+    })
     this.latestResult = result
     const releaseState = {
       latestVersion: result.latestVersion,

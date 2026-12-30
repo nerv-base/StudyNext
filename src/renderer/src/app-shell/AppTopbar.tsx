@@ -48,6 +48,7 @@ import type { AppNavigation, AppSync } from './AppMainView'
 import type { AppPanels } from './AppModals'
 import { getStudyNextApi } from '@renderer/api/client'
 import { createModuleCx } from '../lib/css-modules'
+import { formatShortcutLabel, isMacPlatform } from '../lib/platform'
 import appTopbarStyles from './AppTopbar.module.css'
 import appTopbarOverlayStyles from './AppTopbarOverlays.module.css'
 
@@ -105,6 +106,10 @@ interface AppTopbarProps {
   /** 顶栏一键翻转深/浅色：总是翻到与当前生效主题相反的明确主题。 */
   handleQuickToggleTheme: () => void
   maximized: boolean
+  /** 当前运行平台；缺省按 win32 处理以保持 Windows 视觉基线。 */
+  platform?: string
+  /** 是否处于系统全屏；仅 macOS 用于收起红绿灯留白。 */
+  fullscreen?: boolean
   zoomMenu: {
     zoomMenuOpen: boolean
     zoomMenuRef: RefObject<HTMLDivElement | null>
@@ -161,6 +166,8 @@ export function AppTopbar({
   resolvedTheme,
   handleQuickToggleTheme,
   maximized,
+  platform = 'win32',
+  fullscreen = false,
   zoomMenu: { zoomMenuOpen, zoomMenuRef, setZoomMenuOpen, handleSetUiZoom },
   sync: {
     isSyncingNow,
@@ -185,6 +192,8 @@ export function AppTopbar({
   setDismissedUpdateVersion
 }: AppTopbarProps): JSX.Element {
   const openCount = data.tasks.filter(isTaskActionable).length
+  const isMac = isMacPlatform(platform)
+  const searchShortcutLabel = formatShortcutLabel('Ctrl K', platform)
   const unreadNoticeCount = data.notices.filter((notice) => notice.read === false).length
   const accountName = data.chaoxing.displayName?.trim() || '学习通账号'
   const accountSchool = data.chaoxing.school?.trim() ?? ''
@@ -348,7 +357,12 @@ export function AppTopbar({
   return (
     <>
       <header
-        className={cx('titlebar', 'studio-topbar')}
+        className={cx(
+          'titlebar',
+          'studio-topbar',
+          isMac && 'is-macos',
+          isMac && fullscreen && 'is-fullscreen'
+        )}
         data-testid="studio-topbar"
         onDoubleClick={(event) => {
           if (event.target === event.currentTarget) api.window.toggleMaximize()
@@ -420,11 +434,11 @@ export function AppTopbar({
             data-testid="topbar-search-btn"
             onClick={() => setCommandOpen(true)}
             aria-label="全局搜索与命令"
-            title="全局搜索与命令（Ctrl K）"
+            title={`全局搜索与命令（${searchShortcutLabel}）`}
           >
             <Search size={13} />
             <span>搜索</span>
-            <kbd>Ctrl K</kbd>
+            <kbd>{searchShortcutLabel}</kbd>
           </button>
 
           <button
@@ -503,6 +517,7 @@ export function AppTopbar({
               menuRef={zoomMenuRef}
               onToggleOpen={() => setZoomMenuOpen((open) => !open)}
               onSetUiZoom={handleSetUiZoom}
+              platform={platform}
             />
           </div>
 
@@ -550,34 +565,38 @@ export function AppTopbar({
             <SettingsIcon size={14} />
           </button>
 
-          <span className={cx('studio-topbar-sep')} aria-hidden="true" />
+          {isMac ? null : (
+            <>
+              <span className={cx('studio-topbar-sep')} aria-hidden="true" />
 
-          <div className={cx('window-controls')}>
-            <button
-              type="button"
-              className={cx('window-control')}
-              aria-label="最小化"
-              onClick={() => api.window.minimize()}
-            >
-              <Minus size={14} />
-            </button>
-            <button
-              type="button"
-              className={cx('window-control')}
-              aria-label={maximized ? '还原窗口' : '最大化'}
-              onClick={() => api.window.toggleMaximize()}
-            >
-              {maximized ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
-            </button>
-            <button
-              type="button"
-              className={cx('window-control', 'close')}
-              aria-label="关闭"
-              onClick={() => api.window.close()}
-            >
-              <X size={15} />
-            </button>
-          </div>
+              <div className={cx('window-controls')}>
+                <button
+                  type="button"
+                  className={cx('window-control')}
+                  aria-label="最小化"
+                  onClick={() => api.window.minimize()}
+                >
+                  <Minus size={14} />
+                </button>
+                <button
+                  type="button"
+                  className={cx('window-control')}
+                  aria-label={maximized ? '还原窗口' : '最大化'}
+                  onClick={() => api.window.toggleMaximize()}
+                >
+                  {maximized ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+                </button>
+                <button
+                  type="button"
+                  className={cx('window-control', 'close')}
+                  aria-label="关闭"
+                  onClick={() => api.window.close()}
+                >
+                  <X size={15} />
+                </button>
+              </div>
+            </>
+          )}
         </div>
 
         <span

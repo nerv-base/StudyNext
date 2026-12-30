@@ -1,8 +1,9 @@
-"""Render StudyNext's Obsidian Titanium Halftone N and publish the Windows icon assets.
+"""Render StudyNext's Obsidian Titanium Halftone N and publish desktop icon assets.
 
 Usage:
     python scripts/generate-icons.py            # redraw the artwork, refresh every asset
     python scripts/generate-icons.py --reuse    # only rebuild build/ and resources/icon.ico from resources/icon.png
+    python scripts/generate-icons.py --cross-platform  # only write macOS/Linux assets, never Windows icons
 
 Requires Pillow and NumPy. The 256-unit artwork matches the renderer's BrandMark.
 Analytic signed distances are sampled on a 2048x2048 grid and reduced by
@@ -26,11 +27,24 @@ BUILD = ROOT / "build"
 ICON = RESOURCES / "icon.png"
 TRAY = RESOURCES / "tray.png"
 ICO_SIZES = (16, 24, 32, 48, 64, 128, 256)
+LINUX_SIZES = (16, 32, 48, 64, 128, 256, 512)
+ICNS_CHUNKS = (
+    (b"icp4", 16),
+    (b"icp5", 32),
+    (b"icp6", 64),
+    (b"ic07", 128),
+    (b"ic08", 256),
+    (b"ic09", 512),
+    (b"ic10", 1024),
+)
+CROSS_SIZES = tuple(sorted({size for _, size in ICNS_CHUNKS} | set(LINUX_SIZES)))
 
 CANVAS = 256
 MASTER = 2048
 SQUIRCLE_HALF = 120.0
 SQUIRCLE_POWER = 4.4
+TRAY_TEMPLATE_SCALE = 1.25
+TRAY_SUPERSAMPLE = 8
 
 
 def clamp(value, low=0.0, high=1.0):
@@ -341,6 +355,62 @@ def encode_ico(frames: dict[int, bytes]) -> bytes:
     return bytes(directory) + b"".join(payloads[size] for size in ICO_SIZES)
 
 
+def encode_icns(frames: dict[int, bytes]) -> bytes:
+    """Pack PNG-backed frames into a standard big-endian ICNS container."""
+    chunks = []
+    for chunk_type, size in ICNS_CHUNKS:
+        payload = frames[size]
+        chunks.append(chunk_type + struct.pack(">I", len(payload) + 8) + payload)
+    body = b"".join(chunks)
+    return b"icns" + struct.pack(">I", len(body) + 8) + body
+
+
+def segment_distance(x, y, ax, ay, bx, by):
+    """Vectorized unsigned distance from a grid to a line segment."""
+    dx, dy = bx - ax, by - ay
+    length_sq = dx * dx + dy * dy
+    if length_sq == 0:
+        return np.hypot(x - ax, y - ay)
+    t = np.clip(((x - ax) * dx + (y - ay) * dy) / length_sq, 0.0, 1.0)
+    return np.hypot(x - ax - t * dx, y - ay - t * dy)
+
+
+def tray_template_distance(x, y):
+    """Signed distance to the monochrome StudyNext N-prism mark in canvas units."""
+    cx = (x - CANVAS / 2) / TRAY_TEMPLATE_SCALE + CANVAS / 2
+    cy = (y - CANVAS / 2) / TRAY_TEMPLATE_SCALE + CANVAS / 2
+    left = segment_distance(cx, cy, 78.0, 76.0, 78.0, 182.0) - 17.5
+    right = segment_distance(cx, cy, 178.0, 74.0, 178.0, 180.0) - 17.5
+    diagonal = segment_distance(cx, cy, 78.0, 76.0, 178.0, 180.0) - 17.8
+    prism = (np.abs(cx - CANVAS / 2) + np.abs(cy - CANVAS / 2) - 30.0) / math.sqrt(2.0)
+    return np.minimum(np.minimum(left, right), np.minimum(diagonal, prism))
+
+
+def render_tray_template(size: int) -> bytes:
+    """Render a pure-black macOS template icon with antialiased alpha."""
+    resolution = size * TRAY_SUPERSAMPLE
+    axis = (np.arange(resolution, dtype=np.float32) + 0.5) * (CANVAS / resolution)
+    distance = tray_template_distance(axis[None, :], axis[:, None])
+    coverage_hi = np.clip(0.5 - distance * (resolution / CANVAS), 0.0, 1.0)
+    alpha = coverage_hi.reshape(size, TRAY_SUPERSAMPLE, size, TRAY_SUPERSAMPLE).mean(axis=(1, 3))
+    rgba = np.zeros((size, size, 4), dtype=np.uint8)
+    rgba[..., 3] = np.round(alpha * 255.0).astype(np.uint8)
+    return png_bytes(Image.fromarray(rgba))
+
+
+def publish_cross_platform(frames: dict[int, bytes]) -> None:
+    """Write the macOS ICNS, Linux PNG icon set, and monochrome tray templates."""
+    BUILD.mkdir(parents=True, exist_ok=True)
+    icons_dir = BUILD / "icons"
+    icons_dir.mkdir(parents=True, exist_ok=True)
+    RESOURCES.mkdir(parents=True, exist_ok=True)
+    for size in LINUX_SIZES:
+        (icons_dir / f"{size}x{size}.png").write_bytes(frames[size])
+    (BUILD / "icon.icns").write_bytes(encode_icns(frames))
+    (RESOURCES / "trayTemplate.png").write_bytes(render_tray_template(22))
+    (RESOURCES / "trayTemplate@2x.png").write_bytes(render_tray_template(44))
+
+
 def publish_icons(frames: dict[int, bytes]) -> None:
     """Write identical Windows ICO files and copy the canonical PNG into build/."""
     ico = encode_ico(frames)
@@ -352,32 +422,59 @@ def publish_icons(frames: dict[int, bytes]) -> None:
 
 
 def main() -> None:
-    if "--reuse" in sys.argv[1:]:
+    args = sys.argv[1:]
+    cross_only = "--cross-platform" in args
+    reuse = "--reuse" in args
+    sizes = CROSS_SIZES if cross_only else tuple(sorted(set(ICO_SIZES) | set(CROSS_SIZES)))
+
+    if reuse:
         canonical = ICON.read_bytes()
         with Image.open(BytesIO(canonical)) as icon:
             if icon.format != "PNG" or icon.size != (256, 256) or canonical[24:26] != b"\x08\x06":
                 raise SystemExit(f"{ICON} must be a 256x256 8-bit RGBA PNG")
             source = to_premultiplied(icon)
-        frames = {size: png_bytes(to_image(source, size)) for size in ICO_SIZES if size < 256}
-        frames[256] = canonical
+            source_icon = icon.convert("RGBA")
+        frames = {}
+        for size in sizes:
+            if size == 256:
+                frames[size] = canonical
+            elif size < 256:
+                frames[size] = png_bytes(to_image(source, size))
+            else:
+                frames[size] = png_bytes(
+                    source_icon.resize((size, size), Image.Resampling.LANCZOS)
+                )
+        publish_cross_platform(frames)
+        if cross_only:
+            print("Rebuilt cross-platform icons from resources/icon.png")
+            return
         publish_icons(frames)
-        print("Rebuilt build/icon.png, build/icon.ico and resources/icon.ico from resources/icon.png")
+        print(
+            "Rebuilt build/icon.png, build/icon.ico, resources/icon.ico and cross-platform icons "
+            "from resources/icon.png"
+        )
         return
 
     frames = {}
     for small in (False, True):
         master = render(small=small)
-        for size in ICO_SIZES:
+        for size in sizes:
             if (size <= 32) == small:
                 frames[size] = png_bytes(to_image(master, size))
         del master
+
+    publish_cross_platform(frames)
+    if cross_only:
+        print("Wrote build/icon.icns, build/icons/*.png and resources/trayTemplate*.png")
+        return
 
     ICON.write_bytes(frames[256])
     TRAY.write_bytes(frames[32])
     publish_icons(frames)
     print(
         "Wrote resources/icon.png, resources/tray.png, resources/icon.ico, "
-        "build/icon.png and build/icon.ico"
+        "build/icon.png, build/icon.ico, build/icon.icns, build/icons/*.png and "
+        "resources/trayTemplate*.png"
     )
 
 

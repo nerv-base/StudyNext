@@ -24,6 +24,7 @@ import { Modal } from '../../components/Modal'
 import type { ExternalConnectorsActions } from '../../hooks/useExternalConnectors'
 import { formatOptionalDateTime } from '../../lib/format'
 import { createModuleCx } from '../../lib/css-modules'
+import { useWorkspaceStore } from '../../stores/workspace-store'
 import type { WorkspaceCapabilities } from '../../lib/workspace-capabilities'
 import unipusStyles from '../../components/Unipus.module.css'
 import connectorStyles from './SettingsConnectors.module.css'
@@ -175,6 +176,7 @@ export function ExternalConnectorCard({
   onCollapse
 }: ExternalConnectorCardProps): JSX.Element {
   const [drafts, setDrafts] = useState<Record<string, string>>({})
+  const appInfo = useWorkspaceStore((state) => state.data?.appInfo)
   const [logoutOpen, setLogoutOpen] = useState(false)
   const [clearLocalData, setClearLocalData] = useState(false)
   const canWrite = capabilities?.canWriteSettings !== false
@@ -265,6 +267,10 @@ export function ExternalConnectorCard({
     if (id === 'canvas') {
       const saveCanvas = (): void =>
         save(() => (token() ? { baseUrl: base(), apiToken: token() } : { baseUrl: base() }))
+      const missingKeyring =
+        appInfo?.platform === 'linux' &&
+        Boolean(appInfo.secretStorage) &&
+        appInfo.secretStorage?.available === false
       return (
         <>
           <div className={cx('st-ext-form')}>
@@ -288,6 +294,12 @@ export function ExternalConnectorCard({
                 清除令牌
               </button>
             </div>
+          ) : null}
+          {missingKeyring ? (
+            <p className={cx('st-ext-notice')}>
+              当前 Linux 桌面未检测到系统密钥环（GNOME Keyring / KWallet），为保障安全不会明文保存
+              API 令牌；可安装并解锁密钥环，或直接使用「隔离窗网页登录」。
+            </p>
           ) : null}
         </>
       )

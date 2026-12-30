@@ -2,6 +2,8 @@ import type { JSX } from 'react'
 import { Bold, CheckSquare, Code2, FileCode2, Heading2, Quote, Table2 } from 'lucide-react'
 import type { NoteDraft } from '../../lib/note-drafts'
 import { createModuleCx } from '../../lib/css-modules'
+import { formatShortcutLabel } from '../../lib/platform'
+import { useWorkspaceStore } from '../../stores/workspace-store'
 import editorStyles from './NotebookEditor.module.css'
 
 const cx = createModuleCx(editorStyles)
@@ -19,6 +21,7 @@ export function NotebookToolbar({
   onInsertSnippet,
   onInsertCourseContext
 }: NotebookToolbarProps): JSX.Element {
+  const platform = useWorkspaceStore((state) => state.data?.appInfo.platform)
   return (
     <div
       className={cx('nb-toolbar')}
@@ -37,7 +40,7 @@ export function NotebookToolbar({
       <button
         type="button"
         className={cx('nb-tool-btn')}
-        title="加粗 (Ctrl+B)"
+        title={`加粗 (${formatShortcutLabel('Ctrl+B', platform)})`}
         onClick={() => onInsertSnippet('**', '**', '重点内容')}
       >
         <Bold size={13} />

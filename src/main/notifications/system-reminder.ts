@@ -14,10 +14,16 @@ const ELECTRON_REMINDER_ARGUMENTS = '--check-reminders'
 /** Windows Settings deep link for per-app notification permissions. */
 export const WINDOWS_NOTIFICATION_SETTINGS_URI = 'ms-settings:notifications'
 
+/** macOS System Settings deep link for per-app notification permissions. */
+export const MACOS_NOTIFICATION_SETTINGS_URI =
+  'x-apple.systempreferences:com.apple.Notifications-Settings.extension'
+
 export function resolveSystemNotificationSettingsUri(
   platform: NodeJS.Platform = process.platform
 ): string | null {
-  return platform === 'win32' ? WINDOWS_NOTIFICATION_SETTINGS_URI : null
+  if (platform === 'win32') return WINDOWS_NOTIFICATION_SETTINGS_URI
+  if (platform === 'darwin') return MACOS_NOTIFICATION_SETTINGS_URI
+  return null
 }
 
 export interface PowerShellResult {

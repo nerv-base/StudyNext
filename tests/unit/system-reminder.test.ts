@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   SystemReminderService,
+  MACOS_NOTIFICATION_SETTINGS_URI,
   WINDOWS_NOTIFICATION_SETTINGS_URI,
   buildQueryTaskScript,
   buildRegisterTaskScript,
@@ -31,13 +32,22 @@ afterEach(() => {
 })
 
 describe('system reminder scripts', () => {
-  it('resolves the Windows notification settings deep link only on win32', () => {
+  it('resolves per-platform notification settings deep links', () => {
     expect(WINDOWS_NOTIFICATION_SETTINGS_URI).toBe('ms-settings:notifications')
+    expect(MACOS_NOTIFICATION_SETTINGS_URI).toBe(
+      'x-apple.systempreferences:com.apple.Notifications-Settings.extension'
+    )
     expect(resolveSystemNotificationSettingsUri('win32')).toBe('ms-settings:notifications')
-    expect(resolveSystemNotificationSettingsUri('darwin')).toBeNull()
+    expect(resolveSystemNotificationSettingsUri('darwin')).toBe(
+      'x-apple.systempreferences:com.apple.Notifications-Settings.extension'
+    )
     expect(resolveSystemNotificationSettingsUri('linux')).toBeNull()
     expect(resolveSystemNotificationSettingsUri()).toBe(
-      process.platform === 'win32' ? WINDOWS_NOTIFICATION_SETTINGS_URI : null
+      process.platform === 'win32'
+        ? WINDOWS_NOTIFICATION_SETTINGS_URI
+        : process.platform === 'darwin'
+          ? MACOS_NOTIFICATION_SETTINGS_URI
+          : null
     )
   })
 

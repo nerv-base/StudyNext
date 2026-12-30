@@ -95,6 +95,20 @@ export function useAppShortcutsAndZoom({
         setShortcutsOpen(true)
         return
       }
+      // macOS 标准偏好设置快捷键 Cmd+,（其他平台不受影响）。
+      if (
+        event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !event.shiftKey &&
+        event.key === ',' &&
+        !inEditable &&
+        !hasOpenModal()
+      ) {
+        event.preventDefault()
+        navigate('settings')
+        return
+      }
       if ((event.ctrlKey || event.metaKey) && !event.altKey) {
         if (!event.shiftKey && !inEditable && !hasOpenModal()) {
           if (event.key === '1') {

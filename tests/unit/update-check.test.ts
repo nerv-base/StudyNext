@@ -134,6 +134,81 @@ describe('GitHub release update check', () => {
     )
   })
 
+  it('selects macOS dmg assets by architecture', () => {
+    const payload = {
+      tag_name: 'v0.6.0',
+      assets: [
+        asset(INSTALLER),
+        asset('StudyNext-0.6.0-arm64.dmg'),
+        asset('StudyNext-0.6.0-x64.dmg')
+      ]
+    }
+    const arm = parseGithubReleasePayload('0.5.0', payload, {
+      platform: 'darwin',
+      arch: 'arm64'
+    })
+    expect(arm.installerAsset?.name).toBe('StudyNext-0.6.0-arm64.dmg')
+    expect(arm.message).toBe(
+      '发现新版本 v0.6.0（当前 v0.5.0），可前往 GitHub Release 页面下载 StudyNext-0.6.0-arm64.dmg。'
+    )
+
+    const x64 = parseGithubReleasePayload('0.5.0', payload, {
+      platform: 'darwin',
+      arch: 'x64'
+    })
+    expect(x64.installerAsset?.name).toBe('StudyNext-0.6.0-x64.dmg')
+    expect(x64.message).toContain('StudyNext-0.6.0-x64.dmg')
+
+    const compatible = parseGithubReleasePayload(
+      '0.5.0',
+      { tag_name: 'v0.6.0', assets: [asset('StudyNext-beta-arm64.dmg')] },
+      { platform: 'darwin', arch: 'arm64' }
+    )
+    expect(compatible.installerAsset?.name).toBe('StudyNext-beta-arm64.dmg')
+  })
+
+  it('selects Linux AppImage first with a deb fallback', () => {
+    const both = parseGithubReleasePayload(
+      '0.5.0',
+      {
+        tag_name: 'v0.6.0',
+        assets: [asset('StudyNext-0.6.0-amd64.deb'), asset('StudyNext-0.6.0-x86_64.AppImage')]
+      },
+      { platform: 'linux', arch: 'x64' }
+    )
+    expect(both.installerAsset?.name).toBe('StudyNext-0.6.0-x86_64.AppImage')
+    expect(both.message).toContain('StudyNext-0.6.0-x86_64.AppImage')
+
+    const debOnly = parseGithubReleasePayload(
+      '0.5.0',
+      { tag_name: 'v0.6.0', assets: [asset('StudyNext-0.6.0-amd64.deb')] },
+      { platform: 'linux', arch: 'x64' }
+    )
+    expect(debOnly.installerAsset?.name).toBe('StudyNext-0.6.0-amd64.deb')
+    expect(debOnly.message).toContain('StudyNext-0.6.0-amd64.deb')
+
+    const none = parseGithubReleasePayload(
+      '0.5.0',
+      { tag_name: 'v0.6.0', assets: [asset(INSTALLER)] },
+      { platform: 'linux', arch: 'x64' }
+    )
+    expect(none.installerAsset).toBeNull()
+    expect(none.message).toBe('发现新版本 v0.6.0（当前 v0.5.0），可前往 GitHub Release 页面下载。')
+  })
+
+  it('forwards platform and architecture options through checkForGithubUpdate', async () => {
+    const result = await checkForGithubUpdate(
+      '0.5.0',
+      async () =>
+        Response.json({
+          tag_name: 'v0.6.0',
+          assets: [asset('StudyNext-0.6.0-arm64.dmg')]
+        }),
+      { platform: 'darwin', arch: 'arm64' }
+    )
+    expect(result.installerAsset?.name).toBe('StudyNext-0.6.0-arm64.dmg')
+  })
+
   it('resolves SHA-256 from manifest, then exact checksum entry, then asset digest', () => {
     const manifestHash = 'ab'.repeat(32)
     const checksumsHash = 'cd'.repeat(32)
@@ -181,6 +256,49 @@ describe('GitHub release update check', () => {
         assetDigestSha256: 'bad'
       })
     ).toBeNull()
+  })
+
+  it('resolves SHA-256 from manifest artifacts for non-Windows packages', () => {
+    const dmgName = 'StudyNext-0.6.0-arm64.dmg'
+    const manifestHash = '12'.repeat(32)
+    const digestHash = 'ef'.repeat(32)
+    const result = parseExpectedInstallerSha256({
+      installerName: dmgName,
+      expectedVersion: '0.6.0',
+      manifestPayload: {
+        schemaVersion: 1,
+        version: '0.6.0',
+        installer: { file: INSTALLER, sha256: 'ab'.repeat(32), size: 128 },
+        artifacts: {
+          'macos-arm64': { file: dmgName, sha256: manifestHash, size: 256 },
+          'windows-x64': { file: INSTALLER, sha256: 'cd'.repeat(32), size: 128 }
+        }
+      }
+    })
+    expect(result).toEqual({
+      sha256: manifestHash.toUpperCase(),
+      size: 256,
+      source: 'manifest'
+    })
+
+    const invalidArtifact = parseExpectedInstallerSha256({
+      installerName: dmgName,
+      expectedVersion: '0.6.0',
+      manifestPayload: {
+        schemaVersion: 1,
+        version: '0.6.0',
+        artifacts: {
+          broken: { file: dmgName, sha256: 'bad', size: 256 },
+          missingSize: { file: dmgName, sha256: manifestHash, size: 0 }
+        }
+      },
+      assetDigestSha256: digestHash
+    })
+    expect(invalidArtifact).toEqual({
+      sha256: digestHash.toUpperCase(),
+      size: null,
+      source: 'digest'
+    })
   })
 
   it('handles 404 no_release, 429 rate limit, and network errors without throwing', async () => {

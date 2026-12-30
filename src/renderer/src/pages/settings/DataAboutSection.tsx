@@ -22,6 +22,7 @@ import { UpdateDownloadProgress } from '../../components/AppUpdateBanner'
 import type { ToastKind } from '../../components/ToastStack'
 import { createModuleCx } from '../../lib/css-modules'
 import { errorMessage } from '../../lib/format'
+import { formatPlatformDisplay } from '../../lib/platform'
 import controlStyles from './SettingsControls.module.css'
 import controlDisplayStyles from './SettingsControlsDisplay.module.css'
 import layoutStyles from './SettingsLayout.module.css'
@@ -164,7 +165,8 @@ export function DataAboutSection({
           <div className={`info-box ${controlsCx('info-box')}`}>
             <span>运行平台</span>
             <strong>
-              {appInfo.platform} · {appInfo.isPackaged ? '安装版' : '开发版'}
+              {formatPlatformDisplay(appInfo.platform, appInfo.arch)} ·{' '}
+              {appInfo.isPackaged ? '安装版' : '开发版'}
             </strong>
           </div>
           <div className={`info-box ${controlsCx('info-box')}`} style={{ gridColumn: '1 / -1' }}>

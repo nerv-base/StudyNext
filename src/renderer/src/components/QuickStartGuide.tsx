@@ -34,6 +34,7 @@ import {
   type QuickStartStepId
 } from '@shared/quick-start'
 import { Badge, Button, type ButtonVariant } from '../ui/primitives'
+import { formatShortcutLabel } from '../lib/platform'
 import { requestSettingsSectionFocus } from '../pages/settings/helpers'
 import { BrandMark } from './BrandMark'
 import { AtmosphereLabScene } from './quick-start/AtmosphereLabScene'
@@ -42,6 +43,7 @@ import { CourseStudioScene } from './quick-start/CourseStudioScene'
 import { HomeworkShieldScene } from './quick-start/HomeworkShieldScene'
 import { LivingTodayScene } from './quick-start/LivingTodayScene'
 import styles from './QuickStartGuide.module.css'
+import { useWorkspaceStore } from '../stores/workspace-store'
 
 const s: Record<string, string> = styles
 const cx = (...parts: (string | false | null | undefined)[]): string =>
@@ -146,6 +148,9 @@ export function QuickStartGuide({
   onToggleTheme,
   onClose
 }: QuickStartGuideProps): JSX.Element {
+  const platform = useWorkspaceStore((state) => state.data?.appInfo.platform)
+  const searchShortcut = formatShortcutLabel('Ctrl+K', platform)
+  const searchKeycap = formatShortcutLabel('Ctrl K', platform)
   const [activeStepId, setActiveStepId] = useState<QuickStartStepId>(initialStepId)
   const [phase, setPhase] = useState(0)
   const [beatEpoch, setBeatEpoch] = useState(0)
@@ -304,7 +309,7 @@ export function QuickStartGuide({
         : null
     }
     return onOpenCommandPalette
-      ? cta('试试 Ctrl+K 搜索', <Search size={13} />, () => {
+      ? cta(`试试 ${searchShortcut} 搜索`, <Search size={13} />, () => {
           if (isModal) onClose?.()
           onOpenCommandPalette()
         })
@@ -470,7 +475,7 @@ export function QuickStartGuide({
                 >
                   <Search size={11} aria-hidden="true" />
                   搜索
-                  <kbd>Ctrl K</kbd>
+                  <kbd>{searchKeycap}</kbd>
                 </button>
                 <button
                   type="button"
@@ -497,7 +502,8 @@ export function QuickStartGuide({
             <div className={cx('qs-dock-side')}>{renderStepAction()}</div>
 
             <div className={cx('qs-dock-beats')} aria-label="动画演示进度控制">
-              {SCENE_BEATS[activeStep.id].map((label, idx) => {
+              {SCENE_BEATS[activeStep.id].map((rawLabel, idx) => {
+                const label = formatShortcutLabel(rawLabel, platform)
                 const isCurrent = idx === phase
                 return (
                   <button

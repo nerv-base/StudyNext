@@ -1,3 +1,16 @@
+export type UpdateCheckPlatform =
+  | 'aix'
+  | 'android'
+  | 'darwin'
+  | 'freebsd'
+  | 'haiku'
+  | 'linux'
+  | 'openbsd'
+  | 'sunos'
+  | 'win32'
+  | 'cygwin'
+  | 'netbsd'
+
 export interface AppUpdateAssetInfo {
   name: string
   downloadUrl: string
@@ -294,7 +307,66 @@ function positiveInteger(value: unknown): number | null {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0 ? value : null
 }
 
-function parseReleaseAssets(assets: unknown[], version: string) {
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+function selectInstallerAsset(
+  safeAssets: AppUpdateAssetInfo[],
+  version: string,
+  platform: UpdateCheckPlatform,
+  arch: string
+): AppUpdateAssetInfo | null {
+  if (platform === 'win32') {
+    const installers = safeAssets.filter((asset) => INSTALLER_NAME.test(asset.name))
+    return (
+      safeAssets.find((asset) => asset.name === `StudyNext-Setup-${version}.exe`) ??
+      (installers.length === 1 ? (installers[0] ?? null) : null)
+    )
+  }
+  if (platform === 'darwin') {
+    const exact = safeAssets.find((asset) => asset.name === `StudyNext-${version}-${arch}.dmg`)
+    if (exact) return exact
+    const pattern = new RegExp(`^StudyNext-.*-${escapeRegExp(arch)}\\.dmg$`, 'i')
+    return safeAssets.find((asset) => pattern.test(asset.name)) ?? null
+  }
+  if (platform === 'linux') {
+    const x64 = arch === 'x64' || arch === 'x86_64'
+    const appImageNames = x64
+      ? [`StudyNext-${version}-x86_64.AppImage`, `StudyNext-${version}-x64.AppImage`]
+      : [`StudyNext-${version}-${arch}.AppImage`]
+    const appImagePattern = new RegExp(
+      x64
+        ? '^StudyNext-.*-(?:x86_64|x64)\\.AppImage$'
+        : `^StudyNext-.*-${escapeRegExp(arch)}\\.AppImage$`,
+      'i'
+    )
+    const appImage =
+      safeAssets.find((asset) => appImageNames.includes(asset.name)) ??
+      safeAssets.find((asset) => appImagePattern.test(asset.name))
+    if (appImage) return appImage
+    const debNames = x64
+      ? [`StudyNext-${version}-amd64.deb`, `StudyNext-${version}-x64.deb`]
+      : [`StudyNext-${version}-${arch}.deb`]
+    const debPattern = new RegExp(
+      x64 ? '^StudyNext-.*-(?:amd64|x64)\\.deb$' : `^StudyNext-.*-${escapeRegExp(arch)}\\.deb$`,
+      'i'
+    )
+    return (
+      safeAssets.find((asset) => debNames.includes(asset.name)) ??
+      safeAssets.find((asset) => debPattern.test(asset.name)) ??
+      null
+    )
+  }
+  return null
+}
+
+function parseReleaseAssets(
+  assets: unknown[],
+  version: string,
+  platform: UpdateCheckPlatform,
+  arch: string
+) {
   const safeAssets = assets.flatMap((value): AppUpdateAssetInfo[] => {
     const asset = asRecord(value)
     if (typeof asset?.name !== 'string' || !isSafeGithubAssetUrl(asset.browser_download_url)) {
@@ -311,11 +383,8 @@ function parseReleaseAssets(assets: unknown[], version: string) {
       }
     ]
   })
-  const installers = safeAssets.filter((asset) => INSTALLER_NAME.test(asset.name))
   return {
-    installerAsset:
-      safeAssets.find((asset) => asset.name === `StudyNext-Setup-${version}.exe`) ??
-      (installers.length === 1 ? (installers[0] ?? null) : null),
+    installerAsset: selectInstallerAsset(safeAssets, version, platform, arch),
     manifestAsset: safeAssets.find((asset) => asset.name === 'release-manifest.json') ?? null,
     checksumsAsset:
       safeAssets.find((asset) => asset.name.toLowerCase() === 'sha256sums.txt') ?? null
@@ -343,6 +412,17 @@ export function parseExpectedInstallerSha256({
     if (installer?.file === installerName && sha256 && size !== null) {
       return { sha256, size, source: 'manifest' }
     }
+    const artifacts = asRecord(manifest.artifacts)
+    if (artifacts) {
+      for (const value of Object.values(artifacts)) {
+        const artifact = asRecord(value)
+        const artifactSha = normalizeSha256(artifact?.sha256)
+        const artifactSize = positiveInteger(artifact?.size)
+        if (artifact?.file === installerName && artifactSha && artifactSize !== null) {
+          return { sha256: artifactSha, size: artifactSize, source: 'manifest' }
+        }
+      }
+    }
   }
 
   for (const line of checksumsText?.split(/\r?\n/) ?? []) {
@@ -358,8 +438,11 @@ export function parseExpectedInstallerSha256({
 
 export function parseGithubReleasePayload(
   currentVersion: string,
-  payload: unknown
+  payload: unknown,
+  options: { platform?: UpdateCheckPlatform; arch?: string } = {}
 ): AppUpdateCheckResult {
+  const platform = options.platform ?? 'win32'
+  const arch = options.arch ?? 'x64'
   if (!payload || typeof payload !== 'object') {
     return {
       status: 'error',
@@ -396,6 +479,15 @@ export function parseGithubReleasePayload(
   const notesPreview = formatReleaseNotesPreview(rawBody)
 
   const updateAvailable = compareSemver(currentVersion, normalizedLatest) < 0
+  const assets = Array.isArray(record.assets)
+    ? parseReleaseAssets(record.assets, normalizedLatest, platform, arch)
+    : null
+  const installerAsset = assets?.installerAsset ?? null
+  const message = !updateAvailable
+    ? `当前已是最新版本 v${currentVersion}。`
+    : platform !== 'win32' && installerAsset
+      ? `发现新版本 v${normalizedLatest}（当前 v${currentVersion}），可前往 GitHub Release 页面下载 ${installerAsset.name}。`
+      : `发现新版本 v${normalizedLatest}（当前 v${currentVersion}），可前往 GitHub Release 页面下载。`
   return {
     status: updateAvailable ? 'update_available' : 'up_to_date',
     currentVersion,
@@ -403,9 +495,7 @@ export function parseGithubReleasePayload(
     releaseUrl,
     publishedAt,
     notesPreview,
-    message: updateAvailable
-      ? `发现新版本 v${normalizedLatest}（当前 v${currentVersion}），可前往 GitHub Release 页面下载。`
-      : `当前已是最新版本 v${currentVersion}。`,
-    ...(Array.isArray(record.assets) ? parseReleaseAssets(record.assets, normalizedLatest) : {})
+    message,
+    ...(assets ?? {})
   }
 }

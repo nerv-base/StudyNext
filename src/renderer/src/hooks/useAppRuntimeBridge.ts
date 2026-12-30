@@ -74,6 +74,7 @@ export function useAppRuntimeBridge({
   const setGlobalDownloadsOpen = useOverlayStore((state) => state.setGlobalDownloadsOpen)
   const setPortalDownloadsOpen = useOverlayStore((state) => state.setPortalDownloadsOpen)
   const setMaximized = useOverlayStore((state) => state.setMaximized)
+  const setFullscreen = useOverlayStore((state) => state.setFullscreen)
   const setUpdateState = useOverlayStore((state) => state.setUpdateState)
   const setDismissedUpdateVersion = useOverlayStore((state) => state.setDismissedUpdateVersion)
   const clearToastTimers = useOverlayStore((state) => state.clearToastTimers)
@@ -254,10 +255,16 @@ export function useAppRuntimeBridge({
       notify('info', `DDL 提醒：${event.taskTitle}（${reminderOffsetLabel(event.offsetMinutes)}）`)
     })
     const unsubMaximized = api.window.onMaximized((event) => setMaximized(event.maximized))
+    // 全屏状态：可选链兼容不含该方法的最小测试 mock。
+    const offFullscreen = api.window.onFullscreen?.(({ fullscreen }) => setFullscreen(fullscreen))
     void api.window
       .isMaximized()
       .then(setMaximized)
       .catch(() => undefined)
+    const initialFullscreen = api.window.isFullscreen?.()
+    if (initialFullscreen) {
+      void initialFullscreen.then(setFullscreen).catch(() => undefined)
+    }
     // Tell main the listeners are live. A notification can arrive before
     // React has mounted its subscriptions; main keeps the task ID pending
     // until this handshake instead of sending it into the void.
@@ -265,8 +272,9 @@ export function useAppRuntimeBridge({
     return () => {
       unsubReminder()
       unsubMaximized()
+      offFullscreen?.()
     }
-  }, [api, notify, setMaximized])
+  }, [api, notify, setFullscreen, setMaximized])
 
   useEffect(() => {
     const taskId = pendingMissingFocusRef.current

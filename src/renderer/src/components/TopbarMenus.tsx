@@ -17,6 +17,7 @@ import {
 import type { ThemeMode } from '@shared/types'
 import { UI_ZOOM_MAX, UI_ZOOM_MIN, UI_ZOOM_PRESETS, UI_ZOOM_STEP } from '@shared/constants'
 import { createModuleCx } from '../lib/css-modules'
+import { formatShortcutLabel } from '../lib/platform'
 import menuStyles from './TopbarMenus.module.css'
 import popoverStyles from './TopbarPopovers.module.css'
 
@@ -53,6 +54,8 @@ export interface TopbarZoomMenuProps {
   menuRef: React.MutableRefObject<HTMLDivElement | null>
   onToggleOpen: () => void
   onSetUiZoom: (nextZoom: number) => void
+  /** 当前运行平台；缺省按 win32 处理。 */
+  platform?: string
 }
 
 export function TopbarZoomMenu({
@@ -60,8 +63,11 @@ export function TopbarZoomMenu({
   open,
   menuRef,
   onToggleOpen,
-  onSetUiZoom
+  onSetUiZoom,
+  platform
 }: TopbarZoomMenuProps): JSX.Element {
+  const zoomTitle = `调整界面缩放比例（${formatShortcutLabel('Ctrl + / Ctrl - / Ctrl 0', platform)}）`
+  const zoomHint = `快捷键 ${formatShortcutLabel('Ctrl - / Ctrl + / Ctrl 0', platform)}`
   return (
     <div className={menuCx('titlebar-zoom-wrap')} ref={menuRef}>
       <button
@@ -75,7 +81,7 @@ export function TopbarZoomMenu({
         onClick={onToggleOpen}
         aria-label={`界面缩放比例 ${Math.round(uiZoom * 100)}%`}
         aria-expanded={open}
-        title="调整界面缩放比例（Ctrl + / Ctrl - / Ctrl 0）"
+        title={zoomTitle}
       >
         <ZoomIn size={11} />
         <span>{Math.round(uiZoom * 100)}%</span>
@@ -136,7 +142,7 @@ export function TopbarZoomMenu({
               )
             })}
           </div>
-          <div className={menuCx('titlebar-zoom-hint')}>快捷键 Ctrl - / Ctrl + / Ctrl 0</div>
+          <div className={menuCx('titlebar-zoom-hint')}>{zoomHint}</div>
         </div>
       ) : null}
     </div>

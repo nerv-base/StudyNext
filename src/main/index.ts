@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import {
@@ -15,14 +16,9 @@ import {
 } from 'electron'
 import { APP_ID, APP_NAME } from '@shared/constants'
 import { IPC } from '@shared/ipc'
-import {
-  buildReminderToastXml,
-  parseTaskActivationArgument,
-  TASK_ACTIVATION_PROTOCOL
-} from '@shared/task-activation'
+import { parseTaskActivationArgument, TASK_ACTIVATION_PROTOCOL } from '@shared/task-activation'
 import type {
   AppInfo,
-  AppNotice,
   AppSettings,
   ChaoxingLogoutResult,
   NavigateTarget,
@@ -64,6 +60,18 @@ import { registerIpc, sendUnipusLoginDetected } from './ipc'
 import { AppUpdaterService } from './lib/app-updater'
 import { errorMessage, UserFacingError } from './lib/errors'
 import { resolveAppWindowIcon } from './lib/app-icon'
+import { installAppMenu } from './lib/app-menu'
+import { applyLaunchAtLogin } from './lib/autostart'
+import { buildDemoNotices } from './lib/demo-notices'
+import { showAndWaitForNotification } from './lib/notification-wait'
+import {
+  buildHeadlessReminderNotificationOptions,
+  buildMainWindowPlatformOptions,
+  formatTestNotificationBody,
+  resolveTrayIconConfig,
+  shouldHideMainWindowOnClose,
+  shouldQuitOnMainWindowClosed
+} from './lib/platform-window'
 import {
   isIsolatedRuntime,
   shouldShowOsReminderNotification,
@@ -72,9 +80,11 @@ import {
 } from './lib/runtime-isolation'
 import { ensureUserDataDirectory, userDataPathCandidates } from './lib/user-data'
 import { loadWindowState, trackWindowState } from './window-state'
+import { getConnectorSecretStorageStatus } from './storage/domain/external-connectors'
 
 let mainWindow: BrowserWindow | null = null
 let tray: Tray | null = null
+let trayAvailable = false
 let store: StudyNextStore | null = null
 let scheduler: NotificationScheduler | null = null
 let systemReminderService: SystemReminderService | null = null
@@ -102,7 +112,16 @@ const uninstallSystemReminders = process.argv.includes('--uninstall-reminders')
 const startupFocusTaskId = parseTaskActivationArgument(process.argv)
 
 app.setName(APP_NAME)
-if (!isIsolatedRuntime()) app.setAppUserModelId(app.isPackaged ? APP_ID : `${APP_ID}.dev`)
+if (process.platform === 'win32' && !isIsolatedRuntime())
+  app.setAppUserModelId(app.isPackaged ? APP_ID : `${APP_ID}.dev`)
+
+app.on('open-url', (event, url) => {
+  event.preventDefault()
+  const taskId = parseTaskActivationArgument([url])
+  if (!taskId) return
+  if (app.isReady() && store) focusTaskInWindow(taskId)
+  else pendingFocusTaskId = taskId
+})
 
 function registerProtocolClient(): boolean {
   if (!shouldRegisterProtocolHandler()) return false
@@ -239,52 +258,30 @@ function showHeadlessReminderNotification(event: ReminderFiredEvent): Promise<No
   const course = event.courseName ? `【${event.courseName}】` : ''
   // Protocol activation, not a click callback: the headless process exits
   // before the user can interact with the Windows Action Center.
-  const notification = new Notification({
-    toastXml: buildReminderToastXml({
+  const iconFilePath = resourcePath('icon.png')
+  const notification = new Notification(
+    buildHeadlessReminderNotificationOptions({
+      platform: process.platform,
       title: `学习提醒 · ${formatReminderOffset(event.offsetMinutes)}`,
       body: `${course}《${event.taskTitle}》将于 ${dueLabel} 截止`,
       taskId: event.taskId,
-      iconPath: pathToFileURL(resourcePath('icon.png')).toString()
+      iconFilePath,
+      iconFileUrl: pathToFileURL(iconFilePath).toString()
     })
-  })
+  )
+  if (process.platform !== 'win32')
+    notification.on('click', () => focusTaskFromNotification(event.taskId))
   return showAndWaitForNotification(notification)
-}
-
-function showAndWaitForNotification(
-  notification: Notification,
-  signal?: AbortSignal
-): Promise<Notification> {
-  return new Promise((resolve, reject) => {
-    if (signal?.aborted) {
-      reject(new Error('系统通知等待已取消'))
-      return
-    }
-    const settle = (error?: unknown): void => {
-      clearTimeout(timer)
-      notification.removeListener('show', onShow)
-      notification.removeListener('failed', onFailed)
-      signal?.removeEventListener('abort', onAbort)
-      if (error === undefined) resolve(notification)
-      else reject(error)
-    }
-    const onShow = (): void => settle()
-    const onAbort = (): void => settle(new Error('系统通知等待已取消'))
-    const onFailed = (_event: Electron.Event, error: string): void =>
-      settle(new Error(error || '系统通知创建失败'))
-    const timer = setTimeout(() => settle(new Error('系统通知未在预期时间内显示')), 4_000)
-    notification.once('show', onShow)
-    notification.once('failed', onFailed)
-    signal?.addEventListener('abort', onAbort, { once: true })
-    try {
-      notification.show()
-    } catch (error) {
-      settle(error instanceof Error ? error : new Error(String(error)))
-    }
-  })
 }
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+function focusTaskFromNotification(taskId: string): void {
+  showMainWindow()
+  sendNavigate('tasks')
+  mainWindow?.webContents.send('event:focus-task', taskId)
 }
 
 function resolveUserDataPath(): string {
@@ -372,6 +369,12 @@ async function initialize(): Promise<void> {
   workspaceManager = workspaces
   store = startup.store
   portal = new PortalService(store, () => mainWindow)
+  installAppMenu({
+    platform: process.platform,
+    onShowWindow: showMainWindow,
+    onNavigateSettings: () => sendNavigate('settings'),
+    onQuit: () => app.quit()
+  })
 
   const notices = buildDemoNotices()
   const sync = new SyncService(store)
@@ -488,6 +491,7 @@ async function initialize(): Promise<void> {
     userDataDir: dataPath,
     currentVersion: app.getVersion(),
     platform: process.platform,
+    arch: process.arch,
     isPackaged: shouldMutateHostOsIntegrations({ isPackaged: app.isPackaged }),
     onStateChange: (state) => {
       if (mainWindow && !mainWindow.isDestroyed()) {
@@ -523,8 +527,10 @@ async function initialize(): Promise<void> {
   const appInfo: AppInfo = {
     version: app.getVersion(),
     platform: process.platform,
+    arch: process.arch,
     dataPath,
     isPackaged: app.isPackaged,
+    secretStorage: getConnectorSecretStorageStatus(),
     workspace: {
       id: startupWorkspace.id,
       mode:
@@ -847,10 +853,9 @@ function createMainWindow(): void {
           paintWhenInitiallyHidden: true
         }
       : {}),
-    frame: false,
+    ...buildMainWindowPlatformOptions({ platform: process.platform, windowIcon }),
     title: APP_NAME,
     backgroundColor: initialDark ? '#0b0d11' : '#f1f0ec',
-    ...(windowIcon ? { icon: windowIcon } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: true,
@@ -862,7 +867,7 @@ function createMainWindow(): void {
       ...(backgroundTestMode ? { backgroundThrottling: false } : {})
     }
   })
-  mainWindow.setMenuBarVisibility(false)
+  if (process.platform !== 'darwin') mainWindow.setMenuBarVisibility(false)
   stopWindowStateTracking = trackWindowState(
     mainWindow,
     join(app.getPath('userData'), 'window-state.json')
@@ -895,9 +900,23 @@ function createMainWindow(): void {
   mainWindow.on('unmaximize', () => {
     mainWindow?.webContents.send('event:window-maximized', { maximized: false })
   })
+  mainWindow.on('enter-full-screen', () => {
+    mainWindow?.webContents.send(IPC.eventWindowFullscreen, { fullscreen: true })
+  })
+  mainWindow.on('leave-full-screen', () => {
+    mainWindow?.webContents.send(IPC.eventWindowFullscreen, { fullscreen: false })
+  })
 
   mainWindow.on('close', (event) => {
-    if (!isQuitting && !installingUpdate && store?.getSettings().closeToTray) {
+    if (
+      shouldHideMainWindowOnClose({
+        platform: process.platform,
+        isQuitting,
+        installingUpdate,
+        closeToTray: store?.getSettings().closeToTray === true,
+        trayAvailable
+      })
+    ) {
       event.preventDefault()
       mainWindow?.hide()
     }
@@ -908,7 +927,7 @@ function createMainWindow(): void {
     stopWindowStateTracking?.()
     stopWindowStateTracking = null
     mainWindow = null
-    if (!isQuitting) app.quit()
+    if (shouldQuitOnMainWindowClosed({ platform: process.platform, isQuitting })) app.quit()
   })
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
@@ -943,14 +962,26 @@ function createMainWindow(): void {
 
 function createTray(): void {
   if (tray || backgroundTestMode) return
-  const image = nativeImage.createFromPath(resourcePath('tray.png'))
-  tray = new Tray(image.isEmpty() ? nativeImage.createEmpty() : image)
-  tray.setToolTip(`${APP_NAME} · 学习安排一目了然`)
-  tray.on('click', () => {
-    if (mainWindow?.isVisible()) mainWindow.hide()
-    else showMainWindow()
-  })
-  refreshTrayMenu()
+  try {
+    const icon = resolveTrayIconConfig({
+      platform: process.platform,
+      resourcePath,
+      exists: existsSync
+    })
+    const image = nativeImage.createFromPath(icon.path)
+    if (icon.isTemplate) image.setTemplateImage(true)
+    tray = new Tray(image.isEmpty() ? nativeImage.createEmpty() : image)
+    trayAvailable = true
+    tray.setToolTip(`${APP_NAME} · 学习安排一目了然`)
+    tray.on('click', () => {
+      if (mainWindow?.isVisible()) mainWindow.hide()
+      else showMainWindow()
+    })
+    refreshTrayMenu()
+  } catch (error) {
+    trayAvailable = false
+    console.warn(`[tray] 系统托盘不可用：${errorMessage(error)}`)
+  }
 }
 
 function refreshTrayMenu(): void {
@@ -1082,11 +1113,16 @@ function applySettings(settings: AppSettings): void {
       mainWindow.webContents.setZoomFactor(settings.uiZoom)
     }
   }
-  if (shouldMutateHostOsIntegrations({ isPackaged: app.isPackaged })) {
-    app.setLoginItemSettings({
+  try {
+    applyLaunchAtLogin({
+      platform: process.platform,
+      isPackaged: app.isPackaged,
+      isolated: isIsolatedRuntime(),
       openAtLogin: settings.launchAtLogin,
-      args: ['--hidden']
+      execPath: process.execPath
     })
+  } catch (error) {
+    console.warn(`[autostart] ${errorMessage(error)}`)
   }
   refreshTrayMenu()
 }
@@ -1113,11 +1149,7 @@ async function showReminderNotification(
     body: `${event.courseName ? `【${event.courseName}】` : ''}《${event.taskTitle}》将于 ${dueLabel} 截止`,
     icon: resourcePath('icon.png')
   })
-  notification.on('click', () => {
-    showMainWindow()
-    sendNavigate('tasks')
-    mainWindow?.webContents.send('event:focus-task', event.taskId)
-  })
+  notification.on('click', () => focusTaskFromNotification(event.taskId))
   await showAndWaitForNotification(notification, signal)
 }
 
@@ -1125,70 +1157,16 @@ function showTestNotification(): void {
   if (!Notification.isSupported()) {
     throw new Error('当前系统不支持桌面通知')
   }
-  const body = systemReminderService?.getStatus().supported
-    ? '通知可用。应用运行期间实时提醒，完全退出后由 Windows 任务计划程序继续检查到期任务。'
-    : '通知可用。应用运行期间自动调度提醒，重新打开时会补发最近 10 分钟内错过的提醒。'
+  const body = formatTestNotificationBody({
+    platform: process.platform,
+    systemSupported: Boolean(systemReminderService?.getStatus().supported)
+  })
   const notification = new Notification({
     title: 'StudyNext 通知测试',
     body,
     icon: resourcePath('icon.png')
   })
   notification.show()
-}
-
-function buildDemoNotices(): AppNotice[] {
-  const now = Date.now()
-  const items: Array<{
-    id: string
-    title: string
-    body: string
-    category: AppNotice['category']
-    hoursAgo: number
-  }> = [
-    {
-      id: 'demo-notice-1',
-      title: '数据结构：实验三已发布',
-      body: '实验三「图的最短路径」已发布，截止时间以任务中心为准。',
-      category: 'course',
-      hoursAgo: 2
-    },
-    {
-      id: 'demo-notice-2',
-      title: '计算机网络：第二章小测提醒',
-      body: '小测将在课程页面开放，请提前检查网络与设备。',
-      category: 'course',
-      hoursAgo: 7
-    },
-    {
-      id: 'demo-notice-3',
-      title: '数字媒体设计：海报提案要求更新',
-      body: '老师补充了色彩规范与提交格式，请查看任务详情。',
-      category: 'notice',
-      hoursAgo: 26
-    },
-    {
-      id: 'demo-notice-4',
-      title: '概率论：期中考试考场安排',
-      body: '考场为理学楼 205，可携带一张 A4 手写公式纸。',
-      category: 'notice',
-      hoursAgo: 50
-    },
-    {
-      id: 'demo-notice-5',
-      title: 'StudyNext 演示数据',
-      body: '当前课程、任务与通知均为本地演示数据，不代表学习通真实数据。',
-      category: 'system',
-      hoursAgo: 72
-    }
-  ]
-  return items.map((item) => ({
-    id: item.id,
-    title: item.title,
-    body: item.body,
-    category: item.category,
-    publishedAt: new Date(now - item.hoursAgo * 60 * 60 * 1000).toISOString(),
-    isDemo: true
-  }))
 }
 
 function resourcePath(fileName: string): string {

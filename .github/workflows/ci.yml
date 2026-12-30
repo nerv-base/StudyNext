@@ -9,8 +9,12 @@ permissions:
 
 jobs:
   verify:
-    name: Verify (Windows, Node 22)
-    runs-on: windows-latest
+    name: Verify (${{ matrix.os }}, Node 22)
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -28,34 +32,27 @@ jobs:
           cache-dependency-path: companion/reminder-go/go.sum
 
       - name: Clear ELECTRON_RUN_AS_NODE
-        shell: pwsh
+        shell: bash
         run: |
-          Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
-          "ELECTRON_RUN_AS_NODE=" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          unset ELECTRON_RUN_AS_NODE
+          echo "ELECTRON_RUN_AS_NODE=" >> "$GITHUB_ENV"
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Go companion tests & build
-        shell: pwsh
-        run: |
-          Push-Location companion/reminder-go
-          go test -v ./...
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Pop-Location
-          npm run build:companion
-
-      - name: Check formatting
-        run: npm run format:check
+      - name: Go companion tests
+        working-directory: companion/reminder-go
+        run: go test -v ./...
 
       - name: Architecture guardrail
         run: npm run check:arch
 
-      - name: Lint
-        run: npm run lint
-
       - name: Typecheck
         run: npm run typecheck
+
+      - name: Build Go companion (Windows)
+        if: matrix.os == 'windows-latest'
+        run: npm run build:companion
 
       - name: Unit tests
         run: npm test -- --maxWorkers=2
@@ -66,7 +63,16 @@ jobs:
       - name: MCP standalone CLI smoke test
         run: node out/mcp/studynext-mcp.cjs --list-tools
 
-      - name: E2E smoke tests (background Electron)
+      - name: Check formatting (Windows)
+        if: matrix.os == 'windows-latest'
+        run: npm run format:check
+
+      - name: Lint (Windows)
+        if: matrix.os == 'windows-latest'
+        run: npm run lint
+
+      - name: E2E smoke tests (Windows)
+        if: matrix.os == 'windows-latest'
         env:
           STUDYNEXT_TEST_BACKGROUND: '1'
         run: >-
@@ -75,3 +81,66 @@ jobs:
           tests/e2e/unipus-portal.spec.ts tests/e2e/account-workspace.spec.ts
           tests/e2e/legacy-readonly.spec.ts tests/e2e/jwxt-readonly.spec.ts
           tests/e2e/external-connectors.spec.ts
+
+      - name: E2E smoke tests (macOS)
+        if: matrix.os == 'macos-latest'
+        env:
+          STUDYNEXT_TEST_BACKGROUND: '1'
+        run: >-
+          npx playwright test tests/e2e/app.spec.ts tests/e2e/overdue-archive.spec.ts
+          tests/e2e/checkpoint4b-fix.spec.ts tests/e2e/ux-improvements.spec.ts
+          tests/e2e/unipus-portal.spec.ts tests/e2e/account-workspace.spec.ts
+          tests/e2e/legacy-readonly.spec.ts tests/e2e/jwxt-readonly.spec.ts
+          tests/e2e/external-connectors.spec.ts
+
+      - name: Build packaged macOS app
+        if: matrix.os == 'macos-latest'
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run build:mac:dir
+
+      - name: Packaged smoke test (macOS)
+        if: matrix.os == 'macos-latest'
+        env:
+          STUDYNEXT_TEST_BACKGROUND: '1'
+        run: node scripts/verify-packaged.cjs
+
+      - name: Upload macOS packaged screenshot
+        if: ${{ always() && matrix.os == 'macos-latest' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: packaged-darwin
+          path: test-results/packaged-darwin.png
+          if-no-files-found: warn
+
+      - name: E2E smoke tests (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        env:
+          STUDYNEXT_TEST_BACKGROUND: '1'
+        run: >-
+          xvfb-run --auto-servernum --server-args="-screen 0 1440x900x24"
+          npx playwright test tests/e2e/app.spec.ts tests/e2e/overdue-archive.spec.ts
+          tests/e2e/checkpoint4b-fix.spec.ts tests/e2e/ux-improvements.spec.ts
+          tests/e2e/unipus-portal.spec.ts tests/e2e/account-workspace.spec.ts
+          tests/e2e/legacy-readonly.spec.ts tests/e2e/jwxt-readonly.spec.ts
+          tests/e2e/external-connectors.spec.ts
+
+      - name: Build unpacked Linux app
+        if: matrix.os == 'ubuntu-latest'
+        run: npm run build:linux:dir
+
+      - name: Packaged smoke test (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        env:
+          STUDYNEXT_TEST_BACKGROUND: '1'
+        run: >-
+          xvfb-run --auto-servernum --server-args="-screen 0 1440x900x24"
+          node scripts/verify-packaged.cjs
+
+      - name: Upload Linux packaged screenshot
+        if: ${{ always() && matrix.os == 'ubuntu-latest' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: packaged-linux
+          path: test-results/packaged-linux.png
+          if-no-files-found: warn

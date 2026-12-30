@@ -8,6 +8,8 @@ import {
 } from '@shared/schedule-rules'
 import type { ToastKind } from '../../components/ToastStack'
 import { createModuleCx } from '../../lib/css-modules'
+import { isLinuxPlatform, isMacPlatform } from '../../lib/platform'
+import { useWorkspaceStore } from '../../stores/workspace-store'
 import controlStyles from './SettingsControls.module.css'
 import controlDisplayStyles from './SettingsControlsDisplay.module.css'
 import layoutStyles from './SettingsLayout.module.css'
@@ -37,6 +39,9 @@ export function BehaviorSection({
   notify,
   readOnly
 }: BehaviorSectionProps): JSX.Element {
+  const platform = useWorkspaceStore((state) => state.data?.appInfo.platform)
+  const isMac = isMacPlatform(platform)
+  const isLinux = isLinuxPlatform(platform)
   const [adjustmentDate, setAdjustmentDate] = useState('')
   const [adjustmentKind, setAdjustmentKind] = useState<ScheduleAdjustmentKind>('holiday')
   const [adjustmentWeekday, setAdjustmentWeekday] = useState<ScheduleWeekday>(1)
@@ -117,10 +122,14 @@ export function BehaviorSection({
         <div className={`setting-row ${layoutCx('setting-row')}`} data-testid="setting-row">
           <div className={`setting-copy ${layoutCx('setting-copy')}`}>
             <div className={`setting-label ${layoutCx('setting-label')}`}>
-              关闭窗口时最小化到托盘
+              {isMac ? '关闭窗口时隐藏到菜单栏与 Dock' : '关闭窗口时最小化到托盘'}
             </div>
             <div className={`setting-desc ${layoutCx('setting-desc')}`}>
-              关闭后应用仍在运行，DDL 提醒可继续触发；可从托盘菜单彻底退出。
+              {isMac
+                ? '关闭后应用仍留在后台运行，DDL 提醒可继续触发；点击 Dock 或菜单栏图标即可恢复，按 ⌘Q 彻底退出。'
+                : isLinux
+                  ? '关闭后应用仍在运行，DDL 提醒可继续触发；可从托盘菜单彻底退出。若当前桌面未启用托盘扩展，关闭窗口将直接退出。'
+                  : '关闭后应用仍在运行，DDL 提醒可继续触发；可从托盘菜单彻底退出。'}
             </div>
           </div>
           <button
@@ -139,7 +148,11 @@ export function BehaviorSection({
           <div className={`setting-copy ${layoutCx('setting-copy')}`}>
             <div className={`setting-label ${layoutCx('setting-label')}`}>开机时启动</div>
             <div className={`setting-desc ${layoutCx('setting-desc')}`}>
-              登录 Windows 后自动启动；设置只在打包版本中注册系统登录项。
+              {isMac
+                ? '登录 macOS 后自动启动；设置只在打包版本中注册系统登录项。'
+                : isLinux
+                  ? '登录系统后自动启动；打包版本通过 XDG Autostart 自动注册。'
+                  : '登录 Windows 后自动启动；设置只在打包版本中注册系统登录项。'}
             </div>
           </div>
           <button

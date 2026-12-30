@@ -2,7 +2,7 @@
 
 ## 1. 项目概述
 
-StudyNext 是非官方 Windows 桌面学习工作台，以学习通与多校教务系统为核心底座，并在「设置 → 账号与同步」统一支持 U校园 AI 版 5.0、雨课堂、Canvas LMS、中国大学MOOC、智慧树与在线 `.ics` 日历订阅多平台同时接入。课程、课表、章节、作业、考试、通知、资料、学习笔记和 DDL 提醒聚合在本地工作区。已同步的数据可离线查看；CSV、ICS 和 JSON 快照提供手动导入入口。产品入口、安装方法和界面见 [README.md](README.md)。
+StudyNext 是非官方跨平台（Windows / macOS / Linux）桌面学习工作台，以学习通与多校教务系统为核心底座，并在「设置 → 账号与同步」统一支持 U校园 AI 版 5.0、雨课堂、Canvas LMS、中国大学MOOC、智慧树与在线 `.ics` 日历订阅多平台同时接入。课程、课表、章节、作业、考试、通知、资料、学习笔记和 DDL 提醒聚合在本地工作区。已同步的数据可离线查看；CSV、ICS 和 JSON 快照提供手动导入入口。产品入口、安装方法和界面见 [README.md](README.md)。
 
 ## 2. 安全、隐私与进程信任边界
 
@@ -16,48 +16,49 @@ StudyNext 是非官方 Windows 桌面学习工作台，以学习通与多校教�
 
 ## 3. 技术栈与目录
 
-Electron 45.3.0、electron-vite 6、Vite 8、React 19、TypeScript 5.9、Zustand 5、CSS Modules 和 lightningcss。主进程与 preload 输出 CommonJS；SQLite 使用 Electron 内置 `node:sqlite` 的 `DatabaseSync`。TypeScript 开启 `strict`、`noUncheckedIndexedAccess` 和 `exactOptionalPropertyTypes`，`@shared` 与 `@renderer` 分别指向 `src/shared` 和 `src/renderer/src`。Windows 安装包由 electron-builder 以 NSIS 构建，产物位于 `release/`。
+Electron 45.3.0、electron-vite 6、Vite 8、React 19、TypeScript 5.9、Zustand 5、CSS Modules 和 lightningcss。主进程与 preload 输出 CommonJS；SQLite 使用 Electron 内置 `node:sqlite` 的 `DatabaseSync`。TypeScript 开启 `strict`、`noUncheckedIndexedAccess` 和 `exactOptionalPropertyTypes`，`@shared` 与 `@renderer` 分别指向 `src/shared` 和 `src/renderer/src`。安装包由 electron-builder 构建（Windows x64 NSIS、macOS arm64/x64 DMG、Linux x64 AppImage 与 deb），产物位于 `release/`。
 
-| 路径                                        | 职责                                                             |
-| ------------------------------------------- | ---------------------------------------------------------------- |
-| `src/main/index.ts`                         | 生命周期、窗口、托盘、原生通知、启动参数                         |
-| `src/main/ipc.ts`                           | IPC 路由、输入校验、错误转换                                     |
-| `src/main/logout-workspace.ts`              | 退出学习通会话、恢复安全工作区与受控重启                         |
-| `src/main/startup-workspace.ts`             | 启动时选择/迁移工作区                                            |
-| `src/main/storage/store.ts`                 | schema、迁移、DAO、演示数据、通知投递 claim                      |
-| `src/main/storage/workspaces.ts`            | 每账号独立 SQLite 工作区注册表与备份                             |
-| `src/main/notifications/scheduler.ts`       | 提醒候选计算、去重投递、启动补发                                 |
-| `src/main/notifications/headless.ts`        | `--check-reminders` 无头提醒检查                                 |
-| `src/main/notifications/system-reminder.ts` | Windows Task Scheduler 注册/查询/删除                            |
-| `src/main/notifications/retry-policy.ts`    | 通知失败退避策略                                                 |
-| `src/main/integrations/import.ts`           | CSV/ICS 解析与导入                                               |
-| `src/main/integrations/snapshot.ts`         | JSON 学习快照解析、去重、课程/章节/任务导入                      |
-| `src/main/integrations/sync.ts`             | 同步状态机、快照状态、旧 Provider 接口                           |
-| `src/main/integrations/sync-status.ts`      | 同步状态持久化与文案映射                                         |
-| `src/main/integrations/chaoxing/`           | Web Session 适配器、解析器、下载                                 |
-| `src/main/materials/`                       | 资料下载来源解析与本地文件核验                                   |
-| `src/main/portal/`                          | URL 白名单、WebContentsView 生命周期、安全状态、下载与上传事件   |
-| `src/shared/`                               | 领域类型、常量、纯函数、IPC 合约                                 |
-| `src/renderer/src/api/`                     | 渲染层唯一 preload IPC 访问入口（`client.ts`）                   |
-| `src/renderer/src/stores/`                  | Zustand 分域状态 Store（`workspace`、`overlay`、`sync`）         |
-| `src/renderer/src/pages/`                   | 页面级 UI 与对应组件 CSS Modules：今天/课程/作业/通知/设置       |
-| `src/renderer/src/components/`              | 可复用 UI、任务详情、命令面板、下载队列及对应 CSS Modules        |
-| `src/renderer/src/ui/`                      | 全局设计 token（`tokens.css`）、基础层（`base.css`）与 UI 原语   |
-| `tests/unit/`                               | 纯逻辑、SQLite、调度、导入、安全单测                             |
-| `tests/e2e/`                                | 真实 Electron 启动、CRUD、持久化与双主题视觉基线截图             |
-| `src/main/integrations/unipus/`             | U校园会话验证、只读同步与平台数据解析                            |
-| `src/main/integrations/jwxt/`               | 正方/强智/青果/树维四大家族教务只读适配器、注册表与脱敏 DOM 骨架 |
-| `src/main/integrations/external/`           | 5 大扩展学习平台只读适配器、隔离门户与自动登录闭环               |
-| `scripts/check-architecture.cjs`            | 架构行数棘轮、CSS Modules 卫生与禁止新增全局 CSS 守卫            |
-| `src/mcp/`                                  | 独立 stdio MCP / CLI 与工具注册表                                |
-| `companion/reminder-go/`                    | Windows 无头 DDL 提醒伴侣                                        |
+| 路径                                        | 职责                                                                                  |
+| ------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `src/main/index.ts`                         | 生命周期、窗口、托盘、原生通知、启动参数                                              |
+| `src/main/lib/`                             | 跨平台窗口/菜单/自启（`platform-window.ts`/`app-menu.ts`/`autostart.ts`）、更新与路径 |
+| `src/main/ipc.ts`                           | IPC 路由、输入校验、错误转换                                                          |
+| `src/main/logout-workspace.ts`              | 退出学习通会话、恢复安全工作区与受控重启                                              |
+| `src/main/startup-workspace.ts`             | 启动时选择/迁移工作区                                                                 |
+| `src/main/storage/store.ts`                 | schema、迁移、DAO、演示数据、通知投递 claim                                           |
+| `src/main/storage/workspaces.ts`            | 每账号独立 SQLite 工作区注册表与备份                                                  |
+| `src/main/notifications/scheduler.ts`       | 提醒候选计算、去重投递、启动补发                                                      |
+| `src/main/notifications/headless.ts`        | `--check-reminders` 无头提醒检查                                                      |
+| `src/main/notifications/system-reminder.ts` | Windows Task Scheduler 注册/查询/删除                                                 |
+| `src/main/notifications/retry-policy.ts`    | 通知失败退避策略                                                                      |
+| `src/main/integrations/import.ts`           | CSV/ICS 解析与导入                                                                    |
+| `src/main/integrations/snapshot.ts`         | JSON 学习快照解析、去重、课程/章节/任务导入                                           |
+| `src/main/integrations/sync.ts`             | 同步状态机、快照状态、旧 Provider 接口                                                |
+| `src/main/integrations/sync-status.ts`      | 同步状态持久化与文案映射                                                              |
+| `src/main/integrations/chaoxing/`           | Web Session 适配器、解析器、下载                                                      |
+| `src/main/materials/`                       | 资料下载来源解析与本地文件核验                                                        |
+| `src/main/portal/`                          | URL 白名单、WebContentsView 生命周期、安全状态、下载与上传事件                        |
+| `src/shared/`                               | 领域类型、常量、纯函数、IPC 合约                                                      |
+| `src/renderer/src/api/`                     | 渲染层唯一 preload IPC 访问入口（`client.ts`）                                        |
+| `src/renderer/src/stores/`                  | Zustand 分域状态 Store（`workspace`、`overlay`、`sync`）                              |
+| `src/renderer/src/pages/`                   | 页面级 UI 与对应组件 CSS Modules：今天/课程/作业/通知/设置                            |
+| `src/renderer/src/components/`              | 可复用 UI、任务详情、命令面板、下载队列及对应 CSS Modules                             |
+| `src/renderer/src/ui/`                      | 全局设计 token（`tokens.css`）、基础层（`base.css`）与 UI 原语                        |
+| `tests/unit/`                               | 纯逻辑、SQLite、调度、导入、安全单测                                                  |
+| `tests/e2e/`                                | 真实 Electron 启动、CRUD、持久化与双主题视觉基线截图                                  |
+| `src/main/integrations/unipus/`             | U校园会话验证、只读同步与平台数据解析                                                 |
+| `src/main/integrations/jwxt/`               | 正方/强智/青果/树维四大家族教务只读适配器、注册表与脱敏 DOM 骨架                      |
+| `src/main/integrations/external/`           | 5 大扩展学习平台只读适配器、隔离门户与自动登录闭环                                    |
+| `scripts/check-architecture.cjs`            | 架构行数棘轮、CSS Modules 卫生与禁止新增全局 CSS 守卫                                 |
+| `src/mcp/`                                  | 独立 stdio MCP / CLI 与工具注册表                                                     |
+| `companion/reminder-go/`                    | Windows 无头 DDL 提醒伴侣                                                             |
 
 ## 4. 核心功能与数据模型
 
 - **同步**：`ChaoxingSessionService` 核验实时 UID，适配器优先用隔离会话的结构化只读请求，按需回退 DOM/HTML；打开页面不等于同步成功。旧 `ChaoxingAuthorizedAdapter.isConfigured()` 返回 `false`，与 Web Session 独立。
 - **数据合并**：唯一区分来源及外部 ID，章节和学习点还区分课程。未知值不覆盖有效缓存，导入数据不冒充实时同步，只有完整成功推进 `lastCompleteSyncAt`。
 - **课程与作业**：课程空间汇总章节、学习点、资料、成绩、课堂活动和笔记。作业的平台状态与本地状态分开；官方页由用户确认提交，应用检测结果并补读。
-- **提醒**：桌面 `ReminderScheduler` 与安装版的 Windows 无头调度共享投递状态；Go 伴侣优先。改期需撤销旧投递，勿因多引擎检查而重复发送。
+- **提醒与三端行为**：Windows 桌面 `ReminderScheduler` 与安装版无头调度（Task Scheduler + Go 伴侣优先）共享投递状态；macOS / Linux 首期采用进程内实时调度、原生系统通知与重启 10 分钟补发，不注册 `launchd` / `systemd` 常驻进程。改期需撤销旧投递，勿因多引擎检查而重复发送。macOS 使用 `hiddenInset` 标题栏、原生应用/编辑菜单、关窗隐藏驻留与 `open-url` 深链；Linux 支持 XDG Autostart、无托盘安全降级，并严格拒绝 `safeStorage` 的 `basic_text` 明文回退。
 - **多平台**：多校教务、U校园与 5 大扩展平台（雨课堂、Canvas LMS、中国大学MOOC、智慧树、在线 `.ics` 订阅）按来源隔离接入与核验，Canvas Token 经 `safeStorage` 加密存储，数据按来源汇总。17 工具只读 MCP（含显式授权的教务学业摘要）离线只读，实时操作经工作区匹配的 Bridge。桌面开发副本见 [sync:desktop 用法](README.md#同步-windows-本地副本)。
 
 深入维护见[平台同步与功能矩阵](docs/ARCHITECTURE.md#平台集成与功能能力)、[IPC / Bridge / MCP](docs/ARCHITECTURE.md#ipc-契约本机-agent-bridge-与独立-mcp--cli)及[提醒调度](docs/ARCHITECTURE.md#提醒调度与-windows-系统级-ddl-提醒)。
@@ -76,6 +77,8 @@ npm run test:e2e
 npm run build
 npm run build:mcp
 npm run build:win
+npm run build:mac
+npm run build:linux
 npm run sync:desktop
 npm run verify:release
 ```

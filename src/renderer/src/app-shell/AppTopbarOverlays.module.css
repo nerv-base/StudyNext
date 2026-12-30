@@ -122,6 +122,12 @@
 }
 
 /* Window controls */
+.is-macos {
+  padding-left: 78px;
+}
+.is-macos.is-fullscreen {
+  padding-left: 18px;
+}
 .window-controls {
   height: 100%;
   display: flex;

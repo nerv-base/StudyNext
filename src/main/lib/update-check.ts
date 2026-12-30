@@ -7,7 +7,8 @@ const CHECK_TIMEOUT_MS = 8_000
 /** Read the latest public release without sending credentials or device identifiers. */
 export async function checkForGithubUpdate(
   currentVersion: string,
-  fetchImpl: typeof fetch = fetch
+  fetchImpl: typeof fetch = fetch,
+  options?: { platform?: NodeJS.Platform; arch?: string }
 ): Promise<AppUpdateCheckResult> {
   let response: Response
   try {
@@ -74,7 +75,7 @@ export async function checkForGithubUpdate(
 
   try {
     const payload: unknown = await response.json()
-    return parseGithubReleasePayload(currentVersion, payload)
+    return parseGithubReleasePayload(currentVersion, payload, options)
   } catch {
     return {
       status: 'error',
