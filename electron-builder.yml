@@ -78,6 +78,7 @@ mac:
 dmg:
   artifactName: StudyNext-${version}-${arch}.dmg
 linux:
+  maintainer: StudyNext Contributors <xiaomai1011work@gmail.com>
   icon: build/icons
   category: Education
   executableName: studynext
