@@ -10,7 +10,7 @@
 
 <br>
 
-[![⬇️ 下载 Windows v0.8.2](https://img.shields.io/badge/%E2%AC%87%EF%B8%8F_%E4%B8%8B%E8%BD%BD_Windows_v0.8.2-2563EB?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/nerv-base/StudyNext/releases/download/v0.8.2/StudyNext-Setup-0.8.2.exe)
+[![⬇️ 下载 StudyNext v0.9.0](https://img.shields.io/badge/%E2%AC%87%EF%B8%8F_%E4%B8%8B%E8%BD%BD_StudyNext_v0.9.0-2563EB?style=for-the-badge)](https://github.com/nerv-base/StudyNext/releases/tag/v0.9.0)
 [![🧩 适配我的学校教务](https://img.shields.io/badge/%F0%9F%A7%A9_%E9%80%82%E9%85%8D%E6%88%91%E7%9A%84%E5%AD%A6%E6%A0%A1%E6%95%99%E5%8A%A1-1E293B?style=for-the-badge)](https://github.com/nerv-base/StudyNext/issues/new?template=jwxt_adapter.yml)
 [![✨ 提议新平台 / 反馈](https://img.shields.io/badge/%E2%9C%A8_%E6%8F%90%E8%AE%AE%E6%96%B0%E5%B9%B3%E5%8F%B0_%2F_%E5%8F%8D%E9%A6%88-0284C7?style=for-the-badge)](https://github.com/nerv-base/StudyNext/issues/new?template=platform_request.yml)
 
@@ -218,9 +218,9 @@ StudyNext 坚持「本人官方会话 / 官方 Token + 严格只读 + 低频礼�
 
 ## 30 秒开始使用
 
-**Windows 10 / 11 x64** · [**下载 StudyNext v0.8.2 安装包**](https://github.com/nerv-base/StudyNext/releases/download/v0.8.2/StudyNext-Setup-0.8.2.exe)
+**Windows 10 / 11 x64** · [**下载 StudyNext v0.9.0 安装包**](https://github.com/nerv-base/StudyNext/releases/download/v0.9.0/StudyNext-Setup-0.9.0.exe)
 
-1. **装**：双击 `StudyNext-Setup-0.8.2.exe`，默认用户级安装，无需管理员权限，会自动创建桌面与开始菜单快捷方式。
+1. **装**：双击 `StudyNext-Setup-0.9.0.exe`，默认用户级安装，无需管理员权限，会自动创建桌面与开始菜单快捷方式。
 2. **连**：跟着 5 幕实景《快速开始》走一遍，点「连接学习通」，或前往「设置 → 账号与同步」接入学校教务系统与第三方平台。所有登录均在隔离的官方窗口内由你本人完成。
 3. **用**：应用自动只读同步已接入平台，顶栏可一键聚合同步或取消。可在「设置 → DDL 提醒」确认通知权限与系统提醒状态，在「设置 → 教务系统」按需开启成绩隐私遮罩。
 
@@ -231,23 +231,20 @@ StudyNext 坚持「本人官方会话 / 官方 Token + 严格只读 + 低频礼�
 
 StudyNext 是开源项目自建安装包，暂未购买商业代码签名证书。首次运行若出现「Windows 已保护你的电脑」：
 
-1. 用 `Get-FileHash .\StudyNext-Setup-0.8.2.exe -Algorithm SHA256` 与 Release 页公布的 SHA-256 对比。
+1. 用 `Get-FileHash .\StudyNext-Setup-0.9.0.exe -Algorithm SHA256` 与 Release 页公布的 SHA-256 对比。
 2. 仅在来源可信且哈希一致时继续；不一致则不要运行。
 
 [GitHub Releases](https://github.com/nerv-base/StudyNext/releases/latest) 提供最新版本、发布说明、SHA256 校验和与 `release-manifest.json`。
 
 </details>
 
-> [!NOTE]
-> `v0.8.2` 已有 Release 仅包含 Windows 安装包；macOS 与 Linux 安装包将随下一正式版本发布。目前可从源码构建，也可通过 GitHub Actions 的 Release 工作流（`workflow_dispatch`）构建对应平台产物。
+**macOS 12+（Apple Silicon / Intel）** · [**Apple Silicon (M 系列) DMG**](https://github.com/nerv-base/StudyNext/releases/download/v0.9.0/StudyNext-0.9.0-arm64.dmg) · [**Intel (x64) DMG**](https://github.com/nerv-base/StudyNext/releases/download/v0.9.0/StudyNext-0.9.0-x64.dmg)
 
-**macOS 12+（Apple Silicon / Intel）**
+下载对应芯片的 `.dmg`，打开后将 `StudyNext.app` 拖入「应用程序」。构建已启用 `hardenedRuntime: true` 与 `build/entitlements.mac.plist`；若当前版本尚未接入 Apple 公证而在首次打开时被 Gatekeeper 拦截，请右键 `StudyNext.app` 选择「打开」，或前往「系统设置 → 隐私与安全性 → 仍要打开」；也可在终端执行 `xattr -cr /Applications/StudyNext.app`。
 
-下一正式版将提供 `StudyNext-${version}-arm64.dmg`（Apple Silicon）与 `StudyNext-${version}-x64.dmg`（Intel），下载后打开 DMG 并将 `StudyNext.app` 拖入「应用程序」。macOS 构建已启用 `hardenedRuntime: true` 与 `build/entitlements.mac.plist`；Release 工作流在配置 Apple 证书/公证 Secrets 时自动签名公证，未配置时回退 ad-hoc 签名并在发布说明给出首次打开指引。若发布包未公证而被 Gatekeeper 拦截，请右键 `StudyNext.app` 选择「打开」，或前往「系统设置 → 隐私与安全性 → 仍要打开」；也可在终端执行 `xattr -cr /Applications/StudyNext.app`。
+**Linux x64（AppImage / deb）** · [**下载 AppImage**](https://github.com/nerv-base/StudyNext/releases/download/v0.9.0/StudyNext-0.9.0-x86_64.AppImage) · [**下载 Debian / Ubuntu .deb**](https://github.com/nerv-base/StudyNext/releases/download/v0.9.0/StudyNext-0.9.0-amd64.deb)
 
-**Linux x64（AppImage / deb）**
-
-下一正式版将提供 `StudyNext-${version}-x86_64.AppImage` 与 `StudyNext-${version}-amd64.deb`。AppImage 下载后先执行 `chmod +x StudyNext-${version}-x86_64.AppImage` 再运行；Debian / Ubuntu 可执行 `sudo apt install ./StudyNext-${version}-amd64.deb`。Linux 上 Canvas Token 依赖系统密钥环：若未安装并解锁 GNOME Keyring / KWallet，或 Electron `safeStorage` 仅回退 `basic_text`，应用会拒绝明文保存令牌，并在 Canvas 设置卡提示改用隔离窗网页登录。
+AppImage 下载后先执行 `chmod +x StudyNext-0.9.0-x86_64.AppImage` 再运行；Debian / Ubuntu 可执行 `sudo apt install ./StudyNext-0.9.0-amd64.deb`（精简 Linux 环境建议确保系统已安装 `fonts-noto-cjk` 等中文字体包）。Linux 上 Canvas Token 依赖系统密钥环：若未安装并解锁 GNOME Keyring / KWallet，或 Electron `safeStorage` 仅回退 `basic_text`，应用会拒绝明文保存令牌，并在 Canvas 设置卡提示改用隔离窗网页登录。
 
 <details>
 <summary>💾 升级、卸载与换机数据备份说明</summary>

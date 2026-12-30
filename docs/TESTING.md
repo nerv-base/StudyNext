@@ -8,7 +8,7 @@
 
 ## 当前版本基线与演进方向
 
-`package.json` 的版本为 **0.8.2**。实现范围见[架构与功能](ARCHITECTURE.md)，实际通过的批次见[验证记录](#当前验证基线与近期记录)。历史打包、自动化及部分真号验证不等于完整发布验收。
+`package.json` 的版本为 **0.9.0**。实现范围见[架构与功能](ARCHITECTURE.md)，实际通过的批次见[验证记录](#当前验证基线与近期记录)。历史打包、自动化及部分真号验证不等于完整发布验收。
 
 优先补齐[手工验收清单](#真机与真实账号手工验收清单)：干净 Windows 安装与卸载、应用内覆盖升级和通知/计划任务；学习通真实提交回读与异常恢复；U校园官方登录、续期和教材端到端；正方新教务真机 6 模块与扩展平台（雨课堂 / Canvas / MOOC / 智慧树 / `.ics`）实号只读验收。记录代码签名状态，不把未签名包或静默安装结果当作已验证 SmartScreen/交互安装体验。
 
@@ -106,7 +106,8 @@ Vitest 配置位于 `vitest.config.mts`。覆盖的主要模块：
 - **静态门禁与架构守卫**：`npm run format:check`、`npm run lint`（0 警告）、`npm run typecheck` 与 `npm run check:arch`（**517 个文件**，含新增的跨平台主进程/渲染层模块与图标/打包校验单测）全部通过；Go 提醒伴侣 `go vet ./...` 与 5 个测试包全过，`build:companion` 编译 `studynext-reminder.exe`（7.67 MB）。
 - **单元测试与构建**：Vitest 全量 **136 个文件 / 2,395 项全部通过**（含新增的 `platform-main`、`platform-ui`、`verify-packaged`、`prune-locales` 与多端 `release-integrity` / `update-check` / `app-updater` / `icon-assets` 回归）；`npm run build` 与独立 MCP CLI `--list-tools`（17 个工具）通过。
 - **真实 Electron E2E（Windows）**：后台全量运行 140 项，**139/140 通过**；唯一一项 `visual-baseline.spec.ts` 的 `today-dark` 差异（3%）经核对 diff 图确认完全来自跨天真实日期变化（基线摄于周二 1 节课，实测为周三 2 节课），顶栏、主题、设置与窗口控件零像素回归。
-- **Windows 安装包与冷启动冒烟**：`npm run build:win` 生成 `StudyNext-Setup-0.8.2.exe`（117,440,597 字节，约 112.0 MB），`app.asar` 保持 **7.19 MB**；`npm run verify:release` **19/19** 全过，`node scripts/verify-packaged.cjs` 打包冷启动通过。三端云端 CI 实测见对应 GitHub Actions 流水记录。
+- **Windows 安装包与冷启动冒烟**：`npm run build:win` 生成安装包，`app.asar` 保持 **7.19 MB**；`npm run verify:release` **19/19** 全过，`node scripts/verify-packaged.cjs` 打包冷启动通过。
+- **云端三端 GitHub Actions 实测（Run `52692604835`）**：`windows-latest`、`macos-latest` 与 `ubuntu-latest` 全部通过（Go 单测、架构守卫、Typecheck、2,395 项单测、MCP 17 工具冒烟、三端 Electron E2E 冒烟，以及 macOS / Linux 真实打包与 `verify-packaged.cjs` 冷启动冒烟及截图留档）。
 
 ### 2026-12-29（前端样式与架构债务根治 + Windows 图标修复验证）
 

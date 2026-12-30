@@ -2,6 +2,25 @@
 
 > 本文件记录版本级变更。历史条目中的测试数字是当时基线；当前基线与测试命令见 [TESTING.md](TESTING.md)。
 
+## v0.9.0 — 2026-12-30
+
+### Windows / macOS / Linux 三端多平台支持
+
+- **macOS 原生桌面体验**：新增 `titleBarStyle: 'hiddenInset'` 红绿灯标题栏留白与系统全屏自适应收起（`window:is-fullscreen` / `event:window-fullscreen`）、原生应用与编辑菜单（`⌘C/V/X/A/Z/Q/W/,`）、全界面 `⌘` 快捷键提示、关窗隐藏驻留菜单栏与 Dock（`⌘Q` 彻底退出）、`open-url` 深链（`studynext://task/<id>`）、明/暗自适应单色菜单栏模板图标（`trayTemplate.png` / `@2x.png`）与 `.icns` 应用图标。
+- **macOS 双架构打包与公证预置**：支持构建 Apple Silicon（`StudyNext-0.9.0-arm64.dmg`）与 Intel（`StudyNext-0.9.0-x64.dmg`）双 DMG，内置 `hardenedRuntime: true` 与 `build/entitlements.mac.plist`；Release 工作流支持接入 Apple Developer Secrets 自动签名与公证，未配置时回退 ad-hoc 签名并附首次打开指引。
+- **Linux 桌面适配与密钥环防明文底线**：支持 `StudyNext-0.9.0-x86_64.AppImage` 与 `StudyNext-0.9.0-amd64.deb` 双安装包、16–512px PNG 图标集、XDG 开机自启（`~/.config/autostart/studynext.desktop`，自动识别 `APPIMAGE` 路径并防符号链接越界）、无托盘桌面环境安全降级（不假死滞留后台）及中文字体回退（`Noto Sans CJK SC` / `Source Han Sans SC` / `WenQuanYi Micro Hei`）；Canvas Token 显式校验 `safeStorage.getSelectedStorageBackend()` 并严格拒绝 `basic_text` 明文回退，未解锁密钥环时拒绝保存并引导改用隔离窗网页登录。
+- **三端提醒策略、版本更新与 CI / Release 自动化**：Windows 完整保留 Task Scheduler + Go 离屏提醒伴侣 + 软件内静默覆盖安装零回归；macOS / Linux 首期采用进程内实时调度、原生系统通知与重启 10 分钟补发（不额外注册孤儿 `launchd` / `systemd` 服务；macOS 设置页直达系统通知偏好），并在检测到新版本时跳转 GitHub Releases 下载页；`release-manifest.json` 保持 `schemaVersion: 1` 向后兼容旧 Windows 客户端并扩展多平台 `artifacts` 映射与 `SHA256SUMS.txt`；GitHub Actions CI 与 Release 升级为 `windows-latest` / `macos-latest` / `ubuntu-latest` 三端矩阵并含真实打包冷启动冒烟校验。
+
+### 安装包瘦身与仓库迁移
+
+- **Electron 打包大幅瘦身**：主进程内联运行时依赖，运行时 `dependencies` 仅保留 `unpdf`，`app.asar` 从约 57.35 MB 压减至约 7.2 MB；新增 `scripts/prune-locales.cjs`（`afterPack` 钩子）同时裁剪 Windows / Linux `.pak` 与 macOS `.lproj` 语言资源，并开启最大压缩率。
+- **官方仓库迁移至 `nerv-base/StudyNext`**：全面更新应用内版本检查、问题反馈链接、文档、构建脚本与发布元数据，老版本覆盖升级保留完整本地工作区数据。
+
+### 前端 CSS Modules 架构债务清零与 Windows 图标修复
+
+- **彻底清零历史全局 CSS**：删除 22 张旧全局样式表与 `layers.css`，全局样式仅保留 `tokens.css` 与 `base.css`，全仓 95 份组件样式迁移至局部作用域 `*.module.css`；渲染层 `window.studynext` 100% 收口至 `src/renderer/src/api/client.ts` 并引入 Zustand 分域 Store；`scripts/check-architecture.cjs` 锁死零渲染层豁免、零 `!important` 与零属性选择器绕过，并补齐 14 张亮/暗双主题视觉基线。
+- **Windows 图标与任务栏同步修复**：修复 ICO DIB 帧编码与多窗口图标一致性，隔离 E2E AUMID 并加固 `sync:desktop` 快捷方式同步。
+
 ## v0.8.2 — 2026-12-21
 
 ### 学习通安全验证闭环修复
