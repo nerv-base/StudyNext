@@ -2,7 +2,6 @@ const { createHash } = require('node:crypto')
 const { closeSync, existsSync, openSync, readFileSync, readSync, statSync } = require('node:fs')
 const { join } = require('node:path')
 const { gunzipSync } = require('node:zlib')
-const { blake2b } = require('@noble/hashes/blake2.js')
 
 const MANIFEST_NAME = 'release-manifest.json'
 const READ_CHUNK_SIZE = 1024 * 1024
@@ -170,6 +169,7 @@ function inspectBlockmap(installerPath, blockmapPath) {
   let offset = 0
   let minBlock = Number.POSITIVE_INFINITY
   let maxBlock = 0
+  const { blake2b } = require('@noble/hashes/blake2.js')
   const fd = openSync(installerPath, 'r')
   try {
     for (let index = 0; index < file.sizes.length; index += 1) {
