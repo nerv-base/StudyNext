@@ -8,6 +8,7 @@ import type {
   AppUpdateState,
   BootstrapData,
   ChaoxingSessionStatus,
+  ChaoxingSyncMode,
   Course,
   NavigateTarget,
   StudyNextApi,
@@ -84,7 +85,11 @@ export interface AppSync {
   handleTopSync: () => void
   handleSyncRun: (options?: { silent?: boolean }) => Promise<SyncRunResult>
   handleChaoxingCheck: () => Promise<ChaoxingSessionStatus>
-  handleChaoxingSync: (force?: boolean, options?: { silent?: boolean }) => Promise<ManualSyncResult>
+  handleChaoxingSync: (
+    force?: boolean,
+    options?: { silent?: boolean; mode?: ChaoxingSyncMode }
+  ) => Promise<ManualSyncResult>
+  handleChaoxingDeepSync: () => void
   handleCancelSync: () => Promise<boolean>
   /** 顶栏「取消同步」：同时取消学习通、U校园与教务系统（仅取消进行中的那一侧）。 */
   handleTopCancelSync: () => void
@@ -217,6 +222,7 @@ interface AppMainViewProps {
   handleOpenActivity: NonNullable<ComponentProps<typeof Dashboard>['onOpenActivity']>
   handleToggleFavorite: (id: string, current: boolean) => Promise<void>
   handleChaoxingRetryCourse: (course: Course) => Promise<void>
+  onEnsureCourseFresh?: ((courseId: string) => void) | undefined
   handleTogglePoint: (point: StudyPoint, completed: boolean) => Promise<void>
   /** 单条通知标记已读（主进程持久化）。 */
   onMarkNoticeRead?: ((id: string) => Promise<void>) | undefined
@@ -361,6 +367,7 @@ export function AppMainView({
   handleOpenActivity,
   handleToggleFavorite,
   handleChaoxingRetryCourse,
+  onEnsureCourseFresh,
   handleTogglePoint,
   onMarkNoticeRead,
   onMarkAllNoticesRead,
@@ -570,6 +577,7 @@ export function AppMainView({
           void openPortalUrlWithFeedback(url, message ?? '已在官方页面打开')
         }}
         onRetryCourse={handleChaoxingRetryCourse}
+        onEnsureCourseFresh={onEnsureCourseFresh}
         onTogglePoint={handleTogglePoint}
         onOpenChapter={handleOpenChapterInPortal}
         onOpenResource={handleOpenResourceInPortal}
@@ -722,7 +730,9 @@ export function AppMainView({
         onUpdateSettings={handleSettingsUpdate}
         onSyncRun={() => handleSyncRun({ silent: true })}
         onChaoxingCheck={handleChaoxingCheck}
-        onChaoxingSync={(force) => handleChaoxingSync(force, { silent: true })}
+        onChaoxingSync={(force, options) =>
+          handleChaoxingSync(force, options ? { silent: true, ...options } : { silent: true })
+        }
         onCancelSync={handleCancelSync}
         accountBusy={accountBusy}
         onConnectChaoxing={() => void handleStartLogin()}

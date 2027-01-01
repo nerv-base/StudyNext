@@ -2,6 +2,7 @@ import type {
   AnanasPdfPreviewDto,
   ChaoxingAvatarUpdatedEvent,
   ChaoxingSessionStatus,
+  ChaoxingSyncMode,
   CourseScoreOverviewDto,
   SyncDataUpdatedEvent,
   SyncOperationKind,
@@ -16,9 +17,20 @@ import type { SyncNavigationGuard, SyncNavigationResult } from '../../portal/ser
 import { ChaoxingAccessError, ChaoxingSessionAdapter } from './adapter'
 import type { ChaoxingAdapterLike, ChaoxingPullOptions } from './adapter'
 import { fetchCourseScoreOverview } from './service/course-scores'
+import {
+  buildColdCourseSkip,
+  buildCourseContentSkipPredicates,
+  buildRecoveryPacingOptions,
+  buildSmartTaskDetailSkip,
+  clearIncrementalSyncCaches,
+  collectKnownNoticeExternalIds,
+  isCourseContentFresh,
+  recordIncrementalPullTimestamps,
+  resolveChaoxingSyncMode
+} from './service/incremental'
 import { persistResult } from './service/persistence'
 import { appendDetail, buildDetail, persistStatus, readStatus } from './service/status'
-import { buildTerminalTaskDetailSkip, createStreamingPersister } from './service/streaming'
+import { createStreamingPersister } from './service/streaming'
 import { persistTaskDetail } from './service/task-detail'
 
 export { buildDetail }
@@ -55,13 +67,7 @@ export interface ChaoxingOwnedOperation {
   commit: () => void
 }
 
-/**
- * 管理“用户本人 Web Session”的连接状态与手动同步。
- *
- * - 状态只保存非敏感摘要（昵称、学校、时间、计数），不保存 Cookie/Token。
- * - authenticated 的唯一依据是受保护资源请求成功，而不是 URL 路径。
- * - 401/403/登录页/安全验证页都会终止同步，不重试、不绕过。
- */
+/** 管理“用户本人 Web Session”状态与手动同步；只存非敏感摘要，鉴权以受保护请求成功为唯一依据。 */
 export class ChaoxingSessionService {
   private status: ChaoxingSessionStatus
   private activeOp: {
@@ -80,10 +86,7 @@ export class ChaoxingSessionService {
   } | null = null
   private nextOpId = 0
   private lastPullAt = 0
-  /**
-   * 操作绑定的鉴权证据：只有“同一个 op 自己刚做完 check()”才允许跳过会话检查。
-   * 单独的 check() 绝不给未来的 sync() 发放跳过令牌（避免账号切换/旧 UID 窗口）。
-   */
+  /** 操作绑定的鉴权证据：单独的 check() 绝不给未来的 sync() 发放跳过令牌。 */
   private activeAuthOpId: string | null = null
   private lastVerifiedAuth: {
     opId: string
@@ -126,17 +129,11 @@ export class ChaoxingSessionService {
     // 必须一并丢弃，不能把旧账号的 UID 带到新账号。
     this.adapter.resetSessionState?.()
   }
-  /**
-   * 仅供“上传前实时身份校验”使用：只有在本次 `check()` 请求中由平台返回
-   * 且确认仍处于登录态时才有值，绝不复用 `status.studentId` 之类的缓存字段。
-   */
+  /** 仅供“上传前实时身份校验”：只信本次 check() 返回的 UID，绝不复用缓存字段。 */
   getLastLiveCheckUid(): string | null {
     return this.lastLiveCheckUid
   }
-  /**
-   * 只有“同一操作、同一代次、TTL 内”的鉴权结果才能跳过 pull 内部的 /base 检查。
-   * 返回该次鉴权确认的 UID（可能为 null），供适配器做账号一致性校验。
-   */
+  /** 同一操作、同一代次、TTL 内的鉴权结果才能跳过 pull 内部的 /base 检查。 */
   private hasFreshVerifiedAuth(
     opId: string,
     generation: number
@@ -148,10 +145,7 @@ export class ChaoxingSessionService {
     if (Date.now() - verified.at >= RECENT_AUTH_CHECK_TTL_MS) return null
     return { verified: true, uid: verified.uid }
   }
-  /**
-   * 课表 TTL 缓存：只有上次课表确实写入过、本地课程仍带课表、且课程集合未变化时才跳过。
-   * force 全量同步永不跳过。
-   */
+  /** 课表 TTL 缓存：上次确实写入、本地仍有课表且课程集合未变时才跳过；force 永不跳过。 */
   private shouldSkipScheduleFetch(
     force: boolean,
     liveCourseExternalIds?: readonly string[]
@@ -179,22 +173,27 @@ export class ChaoxingSessionService {
     if (!storedSig) return false
     return storedSig === buildCourseSignature(liveCourseExternalIds)
   }
-  /**
-   * 常规同步（!force）的增量选项。所有跳过都保持结果等价：
-   * 只在“本操作刚验证过的登录态 / 未过期的课表 / 已结算且详情不变的作业”上生效。
-   * force 全量同步永远重新读取全部内容。
-   */
-  private buildPullOptions(force: boolean, opId: string, generation: number): ChaoxingPullOptions {
+  private buildPullOptions(
+    mode: ChaoxingSyncMode,
+    opId: string,
+    generation: number,
+    recoveryPacing: Pick<ChaoxingPullOptions, 'requestPacingMs' | 'requestJitterMs'>
+  ): ChaoxingPullOptions {
     const auth = this.hasFreshVerifiedAuth(opId, generation)
-    const shouldSkipTaskDetail = force ? undefined : buildTerminalTaskDetailSkip(this.store)
-    return {
+    const base: ChaoxingPullOptions = {
       skipSessionCheck: auth !== null,
       ...(auth ? { verifiedUid: auth.uid } : {}),
-      skipScheduleFetch: force
-        ? false
-        : (courseExternalIds: readonly string[]) =>
-            this.shouldSkipScheduleFetch(false, courseExternalIds),
-      ...(shouldSkipTaskDetail ? { shouldSkipTaskDetail } : {})
+      ...recoveryPacing
+    }
+    if (mode === 'deep') return { ...base, skipScheduleFetch: false }
+    return {
+      ...base,
+      skipScheduleFetch: (courseExternalIds: readonly string[]) =>
+        this.shouldSkipScheduleFetch(false, courseExternalIds),
+      shouldSkipTaskDetail: buildSmartTaskDetailSkip(this.store),
+      ...buildCourseContentSkipPredicates(this.store),
+      shouldSkipCourse: buildColdCourseSkip(this.store),
+      knownNoticeExternalIds: collectKnownNoticeExternalIds(this.store)
     }
   }
   private createStreamingPersister(
@@ -255,9 +254,7 @@ export class ChaoxingSessionService {
     return this.getStatus()
   }
 
-  /**
-   * Web 登录验证与同步共用操作槽。首次 await 前占用操作槽，并使用同一 opId 与代次校验。
-   */
+  /** Web 登录验证与同步共用操作槽：首次 await 前占用，并用同一 opId 与代次校验。 */
   beginOwnedOperation(kind: SyncOperationKind, operationId?: string): ChaoxingOwnedOperation {
     if (this.sessionResetting) {
       throw new UserFacingError('CHAOXING_SESSION_CLEARING', '正在清除学习通会话，请稍候')
@@ -304,11 +301,7 @@ export class ChaoxingSessionService {
     }
   }
 
-  /**
-   * 同步槽必须由同一 owner 从鉴权阶段一路持有到 pull 结束。
-   * syncWithAuthCheck 会在 preflight 仍存在时以同一 opId 调用 sync；
-   * 其他任何 preflight/active 组合都必须拒绝，避免不同操作共享同一会话。
-   */
+  /** 同步槽由同一 owner 从鉴权持有到 pull 结束；其他 preflight/active 组合一律拒绝。 */
   private assertSyncSlotAvailable(kind: SyncOperationKind, operationId?: string): void {
     if (this.activeOp) {
       throw new UserFacingError('CHAOXING_SYNC_BUSY', '同步正在进行，请稍候或先取消当前同步')
@@ -366,14 +359,12 @@ export class ChaoxingSessionService {
     }
   }
 
-  /**
-   * 清除 Portal 会话前调用：先让旧代次失效、取消未提交操作并阻断新操作，
-   * 再执行真正耗时的 session.clearStorageData()/clearCache()。
-   */
+  /** 清除 Portal 会话前调用：先让旧代次失效并取消未提交操作，再执行耗时清理。 */
   beginSessionReset(): ChaoxingSessionStatus {
     this.sessionResetting = true
     this.workspaceGeneration += 1
     this.avatarRequestId += 1
+    if (!this.store.readOnly) clearIncrementalSyncCaches(this.store)
     this.resetVerifiedAuth()
     this.preflightOp?.controller.abort()
     this.activeOp?.controller.abort()
@@ -414,11 +405,7 @@ export class ChaoxingSessionService {
     return this.getStatus()
   }
 
-  /**
-   * 统一账号切换失效入口。
-   * 在任何异步等待开始前同步递增代次并取消适配器，确保旧任务后续的
-   * 持久化、状态更新和事件都不会再落到新账号状态上。
-   */
+  /** 统一账号切换失效入口：异步等待前递增代次并取消适配器，旧任务不得再落地。 */
   beginAccountSwitch(): ChaoxingSessionStatus {
     this.workspaceGeneration += 1
     this.abortTaskDetailRequests()
@@ -467,17 +454,14 @@ export class ChaoxingSessionService {
     )
   }
 
-  /**
-   * 设置页“检查同步”的入口：鉴权检查本身也必须是一个可取消操作。
-   * 旧实现先单独 await check()，取消信号在鉴权阶段没有活动操作可绑定，
-   * 鉴权完成后仍会继续 pull；这里用 preflight op 覆盖整个鉴权窗口。
-   */
+  /** 设置页“检查同步”入口：用 preflight op 覆盖整个鉴权窗口，鉴权阶段也可取消。 */
   async syncWithAuthCheck(
     force = false,
     options: {
       beforePull?: (signal: AbortSignal) => Promise<void>
       operationId?: string
       operationKind?: SyncOperationKind
+      mode?: ChaoxingSyncMode
     } = {}
   ): Promise<ChaoxingSessionStatus> {
     this.throwIfSessionResetting()
@@ -568,10 +552,7 @@ export class ChaoxingSessionService {
     return status
   }
 
-  /**
-   * 原子返回本次实时鉴权请求的会话状态与平台返回的 UID。
-   * 两者严格来自同一次 `adapter.checkSession()` 响应，绝不会受并发 `check()` 覆盖。
-   */
+  /** 原子返回本次实时鉴权状态与平台 UID；两者严格来自同一次 adapter.checkSession() 响应。 */
   async checkLiveIdentity(
     signal?: AbortSignal
   ): Promise<{ status: ChaoxingSessionStatus; liveUid: string | null }> {
@@ -731,13 +712,17 @@ export class ChaoxingSessionService {
       beforePull?: (signal: AbortSignal) => Promise<void>
       operationId?: string
       operationKind?: SyncOperationKind
+      mode?: ChaoxingSyncMode
     } = {}
   ): Promise<ChaoxingSessionStatus> {
     this.throwIfSessionResetting()
+    // 本轮开头的状态是唯一还能读到上一次封锁证据的时机（下面会先改成“正在读取”）。
+    const previousStatus = this.getStatus()
     const kind = options.operationKind ?? 'manual_sync'
+    const mode = resolveChaoxingSyncMode(force, options.mode)
     this.assertSyncSlotAvailable(kind, options.operationId)
     if (
-      !force &&
+      mode === 'auto' &&
       this.lastPullAt > 0 &&
       Date.now() - this.lastPullAt < SHORT_CACHE_MS &&
       this.status.authState === 'authenticated' &&
@@ -819,7 +804,12 @@ export class ChaoxingSessionService {
         throw new ChaoxingAccessError('CANCELLED', '同步已取消')
       }
       const result = await this.adapter.pull(op.controller.signal, {
-        ...this.buildPullOptions(force, op.id, generation),
+        ...this.buildPullOptions(
+          mode,
+          op.id,
+          generation,
+          buildRecoveryPacingOptions(previousStatus)
+        ),
         onChunk: streaming.onChunk
       })
       if (generation !== this.workspaceGeneration) {
@@ -846,6 +836,7 @@ export class ChaoxingSessionService {
             buildCourseSignature(result.courses.map((course) => course.externalId))
           )
         }
+        recordIncrementalPullTimestamps(this.store, result, now)
         const partial = result.errors.length > 0 || result.warnings.length > 0
         const message = partial
           ? `同步完成，${counts.courses} 门课程、${counts.tasks} 项作业、${counts.chapters} 个章节、${counts.exams} 场考试、${counts.notices} 条通知、${counts.materials} 个资料；部分数据读取失败`
@@ -1013,15 +1004,31 @@ export class ChaoxingSessionService {
     options: {
       beforePull?: (signal: AbortSignal) => Promise<void>
       operationId?: string
+      scanResources?: boolean
+      onlyIfStaleMs?: number
     } = {}
   ): Promise<ChaoxingSessionStatus> {
     this.throwIfSessionResetting()
+    const previousStatus = this.getStatus()
     if (this.activeOp || this.preflightOp) {
       throw new UserFacingError('CHAOXING_RETRY_BUSY', '同步正在进行，请稍后自动重试')
     }
     const course = this.store.getCourse(courseId)
     if (!course || course.source !== 'chaoxing' || !course.externalId) {
       throw new UserFacingError('CHAOXING_RETRY_FAILED', '该课程不是学习通同步课程，无法重试')
+    }
+    if (
+      options.onlyIfStaleMs !== undefined &&
+      options.onlyIfStaleMs > 0 &&
+      isCourseContentFresh(this.store, course.externalId, options.onlyIfStaleMs)
+    ) {
+      return {
+        ...this.getStatus(),
+        lastRunCached: true,
+        lastRunStage: 'done',
+        lastRunCommitted: false,
+        lastOperationState: 'cached'
+      }
     }
     if (!this.adapter.pullCourse) {
       throw new UserFacingError('CHAOXING_RETRY_FAILED', '当前适配器不支持单课程重试')
@@ -1095,6 +1102,8 @@ export class ChaoxingSessionService {
       const pullOptions: ChaoxingPullOptions = {
         skipSessionCheck: auth !== null,
         ...(auth ? { verifiedUid: auth.uid } : {}),
+        ...buildRecoveryPacingOptions(previousStatus),
+        scanResources: options.scanResources ?? true,
         onChunk: streaming.onChunk
       }
       const result = await this.adapter.pullCourse(
@@ -1120,6 +1129,7 @@ export class ChaoxingSessionService {
           0
         )
         const now = new Date().toISOString()
+        recordIncrementalPullTimestamps(this.store, result, now)
         const partial = result.errors.length > 0 || result.warnings.length > 0
         const detail = buildDetail(result)
         const nextStatus: ChaoxingSessionStatus = {
@@ -1228,11 +1238,7 @@ export class ChaoxingSessionService {
       : resultStatus
   }
 
-  /**
-   * Portal 恢复失败的事实必须让用户看到，但两件事不能发生：
-   * - 已提交的 committedResult 是不可变回执，不能在恢复阶段被回写；
-   * - 会话代次已变化（清理 / 账号切换）时不得写入新账号的状态。
-   */
+  /** Portal 恢复失败必须让用户看到，但不得回写已提交回执或跨代次写入新账号状态。 */
   private recordNavigationRestoreNote(
     navigationResult: SyncNavigationResult | null,
     committed: boolean,

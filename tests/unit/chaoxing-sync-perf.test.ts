@@ -445,6 +445,103 @@ describe('学习通同步并发原语', () => {
       expect([...order.slice(0, 4)].sort((a, b) => a - b)).toEqual([0, 1, 2, 3])
     })
 
+    it('按最小间隔与抖动串行化启动时间，同时允许多个请求在途', async () => {
+      vi.useFakeTimers()
+      try {
+        vi.setSystemTime(new Date('2026-01-01T00:00:00.000Z'))
+        const base = Date.now()
+        const starts: number[] = []
+        const releases: Array<() => void> = []
+        const limiter = createConcurrencyLimiter(2, {
+          minIntervalMs: 20,
+          jitterMs: 10,
+          random: () => 0.5
+        })
+        const run = (value: number): Promise<number> =>
+          limiter.run(async () => {
+            starts.push(Date.now())
+            await new Promise<void>((resolve) => releases.push(resolve))
+            return value
+          })
+
+        const first = run(1)
+        const second = run(2)
+        const third = run(3)
+        expect(starts).toEqual([base])
+        expect(limiter.active).toBe(1)
+        expect(limiter.queued).toBe(2)
+
+        await vi.advanceTimersByTimeAsync(24)
+        expect(starts).toEqual([base])
+        await vi.advanceTimersByTimeAsync(1)
+        expect(starts).toEqual([base, base + 25])
+        expect(limiter.active).toBe(2)
+
+        releases[0]?.()
+        await vi.advanceTimersByTimeAsync(24)
+        expect(starts).toHaveLength(2)
+        await vi.advanceTimersByTimeAsync(1)
+        expect(starts).toEqual([base, base + 25, base + 50])
+
+        releases[1]?.()
+        releases[2]?.()
+        await expect(Promise.all([first, second, third])).resolves.toEqual([1, 2, 3])
+        expect(vi.getTimerCount()).toBe(0)
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
+    it('等待启动间隔时取消会立即拒绝、清理定时器且不占用槽位', async () => {
+      vi.useFakeTimers()
+      try {
+        const releases: Array<() => void> = []
+        const limiter = createConcurrencyLimiter(2, { minIntervalMs: 100, jitterMs: 0 })
+        const first = limiter.run(async () => {
+          await new Promise<void>((resolve) => releases.push(resolve))
+          return 1
+        })
+        const controller = new AbortController()
+        let cancelledRan = false
+        const cancelled = limiter.run(
+          async () => {
+            cancelledRan = true
+            return 2
+          },
+          controller.signal,
+          () => new ChaoxingAccessError('CANCELLED', '同步已取消')
+        )
+
+        await vi.advanceTimersByTimeAsync(10)
+        expect(limiter.active).toBe(1)
+        expect(limiter.queued).toBe(1)
+        controller.abort()
+        await expect(cancelled).rejects.toMatchObject({ code: 'CANCELLED' })
+        expect(cancelledRan).toBe(false)
+        expect(limiter.active).toBe(1)
+        expect(limiter.queued).toBe(0)
+
+        let thirdRan = false
+        const third = limiter.run(async () => {
+          thirdRan = true
+          await new Promise<void>((resolve) => releases.push(resolve))
+          return 3
+        })
+        expect(limiter.queued).toBe(1)
+        await vi.advanceTimersByTimeAsync(89)
+        expect(thirdRan).toBe(false)
+        await vi.advanceTimersByTimeAsync(1)
+        expect(thirdRan).toBe(true)
+        expect(limiter.active).toBe(2)
+
+        for (const release of releases) release()
+        await expect(Promise.all([first, third])).resolves.toEqual([1, 3])
+        expect(vi.getTimerCount()).toBe(0)
+      } finally {
+        vi.useRealTimers()
+      }
+    })
+
     it('并发上限至少为 1，并在任务失败后仍释放槽位', async () => {
       const limiter = createConcurrencyLimiter(0)
       expect(limiter.limit).toBe(1)
@@ -752,7 +849,8 @@ function makeHarness(config: HarnessConfig = {}): Harness {
     config.examPageProvider,
     config.chapterPageProvider,
     config.noticePageProvider,
-    config.materialPageProvider
+    config.materialPageProvider,
+    { defaultRequestPacingMs: 0, defaultRequestJitterMs: 0 }
   )
   return {
     requests,
@@ -808,7 +906,7 @@ const SKIP_SESSION: ChaoxingPullOptions = { skipSessionCheck: true, skipSchedule
 
 describe('学习通同步纯 HTTP 快路径', () => {
   describe('课表', () => {
-    it('拉取 1..maxWeek 全部周次（跨过 4 周空档），并保持 4 周分块并发', async () => {
+    it('拉取 1..maxWeek 全部周次（跨过 4 周空档），并保持 2 周分块并发', async () => {
       let active = 0
       let maxActive = 0
       // 第 3~6 周为空档：旧实现的“连续 4 空周提前停止”会错过后面的第 7、8 周。
@@ -857,7 +955,7 @@ describe('学习通同步纯 HTTP 快路径', () => {
       expect(scheduleRequests[0]?.form).toEqual({})
       const weeks = scheduleRequests.slice(1).map((input) => input.form?.week)
       expect(weeks).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'])
-      expect(maxActive).toBe(4)
+      expect(maxActive).toBe(2)
       expect(result.schedule?.lessons).toHaveLength(1)
       expect(result.schedule?.lessons[0]?.weekNumbers).toEqual([1, 2, 7, 8])
       expect(result.courses[0]?.schedule[0]?.weeks).toBe('1-2,7-8')
@@ -1009,6 +1107,20 @@ describe('学习通同步纯 HTTP 快路径', () => {
       expect(result.notices?.map((notice) => notice.title)).toEqual(['通知一', '通知二'])
       expect(noticePageProvider).not.toHaveBeenCalled()
       expect(result.warnings).toEqual([])
+    })
+
+    it('遇到已知通知后立即停止翻页', async () => {
+      const harness = makeHarness({ courses: [COURSES[0] as CourseFixture] })
+      const result = await harness.pull(undefined, {
+        ...SKIP_SESSION,
+        knownNoticeExternalIds: new Set(['n1'])
+      })
+      const noticeRequests = harness.inputs(NOTICE_URL)
+      expect(noticeRequests).toHaveLength(1)
+      expect(
+        noticeRequests.map((input) => (input.jsonBody as { lastValue: number }).lastValue)
+      ).toEqual([0])
+      expect(result.notices?.map((notice) => notice.title)).toEqual(['通知一'])
     })
 
     it('纯 HTTP 返回非 JSON 时回退 Portal 通知页', async () => {
@@ -1196,7 +1308,7 @@ describe('学习通同步纯 HTTP 快路径', () => {
       expect(items.find((item) => item.externalId === 'material:12')?.folderPath).toBe(
         '课件 / 第一章'
       )
-      expect(maxActive).toBeLessThanOrEqual(3)
+      expect(maxActive).toBeLessThanOrEqual(2)
       expect(result.warnings).toEqual([])
     })
 
@@ -1272,7 +1384,7 @@ describe('学习通同步纯 HTTP 快路径', () => {
       expect(folderRequests.map((input) => new URL(input.url).searchParams.get('dataId'))).toEqual(
         folderIds.slice(0, 15)
       )
-      expect(maxActive).toBe(3)
+      expect(maxActive).toBe(2)
       expect(result.warnings.join(' ')).toContain('仅展开前 15 个子文件夹')
     })
 
@@ -1331,11 +1443,13 @@ describe('学习通同步纯 HTTP 快路径', () => {
         workItems: items
       })
       const skipped: string[] = []
+      const skippedTitles: Array<string | undefined> = []
       const result = await harness.pull(undefined, {
         ...SKIP_SESSION,
-        shouldSkipTaskDetail: (externalId, platformStatusKind) => {
+        shouldSkipTaskDetail: (externalId, platformStatusKind, title) => {
           if (platformStatusKind === 'done') {
             skipped.push(externalId)
+            skippedTitles.push(title)
             return true
           }
           return false
@@ -1359,6 +1473,82 @@ describe('学习通同步纯 HTTP 快路径', () => {
       expect(detailedTask?.detailRead).toBe(true)
       expect(detailedTask?.score).toBe('90')
       expect(skipped).toHaveLength(21)
+      expect(skippedTitles).toContain('跳过作业0')
+    })
+
+    it('作业详情直接走 net_request，避免 302 重定向造成双请求', async () => {
+      const harness = makeHarness({
+        courses: [COURSES[0] as CourseFixture],
+        workItems: [{ workId: '88', title: '重定向作业', status: '未提交' }]
+      })
+      await harness.pull(undefined, SKIP_SESSION)
+      await harness.adapter.fetchTaskDetail(
+        'https://mooc1.chaoxing.com/mooc2/work/doHomeWork?workId=99'
+      )
+      const detailRequests = harness.inputs('/mooc2/work/doHomeWork')
+      expect(detailRequests).toHaveLength(2)
+      expect(detailRequests.every((input) => input.transport === 'net_request')).toBe(true)
+    })
+
+    it('课程、章节与资料跳过钩子不发送对应请求并记录跳过 ID', async () => {
+      const harness = makeHarness({ courses: COURSES.slice(0, 3) })
+      const calls = {
+        courses: [] as string[],
+        chapters: [] as string[],
+        materials: [] as string[]
+      }
+      const result = await harness.pull(undefined, {
+        ...SKIP_SESSION,
+        shouldSkipCourse: (externalId) => {
+          calls.courses.push(externalId)
+          return externalId === '1001:2001'
+        },
+        shouldSkipCourseChapters: (externalId) => {
+          calls.chapters.push(externalId)
+          return externalId === '1002:2002'
+        },
+        shouldSkipCourseMaterials: (externalId) => {
+          calls.materials.push(externalId)
+          return externalId === '1003:2003'
+        }
+      })
+
+      const taskMiddleRequests = harness.inputs('/visit/stucoursemiddle')
+      const chapterRequests = harness.inputs(CHAPTER_URL)
+      const materialRequests = harness
+        .inputs(ROOT_MATERIAL_URL)
+        .filter((input) => new URL(input.url).searchParams.get('dataId') === '0')
+      expect(
+        taskMiddleRequests.filter(
+          (input) => new URL(input.url).searchParams.get('courseid') === '1001'
+        )
+      ).toHaveLength(0)
+      expect(
+        chapterRequests.filter(
+          (input) => new URL(input.url).searchParams.get('courseid') === '1002'
+        )
+      ).toHaveLength(0)
+      expect(
+        materialRequests.filter(
+          (input) => new URL(input.url).searchParams.get('courseid') === '1003'
+        )
+      ).toHaveLength(0)
+      expect(
+        chapterRequests.filter(
+          (input) => new URL(input.url).searchParams.get('courseid') === '1003'
+        )
+      ).toHaveLength(1)
+      expect(
+        materialRequests.filter(
+          (input) => new URL(input.url).searchParams.get('courseid') === '1002'
+        )
+      ).toHaveLength(1)
+      expect([...calls.courses].sort()).toEqual(['1001:2001', '1002:2002', '1003:2003'])
+      expect([...calls.chapters].sort()).toEqual(['1002:2002', '1003:2003'])
+      expect([...calls.materials].sort()).toEqual(['1002:2002', '1003:2003'])
+      expect(result.skippedCourseExternalIds).toEqual(['1001:2001'])
+      expect(result.skippedChapterCourseExternalIds).toEqual(['1002:2002'])
+      expect(result.skippedMaterialCourseExternalIds).toEqual(['1003:2003'])
     })
 
     it.each([
@@ -1565,21 +1755,21 @@ describe('流式同步管道（ChaoxingPullChunk）', () => {
         )
       ).toBe(true)
     }
-    // 课程 1 的章节不能排在课程 2 的作业之后：慢课程不阻塞其它课程。
+    // 课程 1 的章节不能排在课程 2 的章节之后：慢课程不阻塞其它课程。
     const courseOneChapters = chunks.findIndex(
       (chunk) => chunk.kind === 'course_chapters' && chunk.courseExternalId === '1001:2001'
     )
-    const courseTwoTasks = chunks.findIndex(
-      (chunk) => chunk.kind === 'course_tasks' && chunk.courseExternalId === '1002:2002'
+    const courseTwoChapters = chunks.findIndex(
+      (chunk) => chunk.kind === 'course_chapters' && chunk.courseExternalId === '1002:2002'
     )
     expect(courseOneChapters).toBeGreaterThanOrEqual(0)
-    expect(courseTwoTasks).toBeGreaterThanOrEqual(0)
-    expect(courseOneChapters).toBeLessThan(courseTwoTasks)
+    expect(courseTwoChapters).toBeGreaterThanOrEqual(0)
+    expect(courseOneChapters).toBeLessThan(courseTwoChapters)
     // 所有 chunk 都在 pull() resolve 之前送达。
     expect(emittedBeforeResolve.every((value) => value)).toBe(true)
-    // 流式并发也不能突破全局 4 在途上限。
+    // 流式并发也不能突破全局 2 在途上限。
     expect(harness.maxActiveCount()).toBeGreaterThan(1)
-    expect(harness.maxActiveCount()).toBeLessThanOrEqual(4)
+    expect(harness.maxActiveCount()).toBeLessThanOrEqual(2)
     expect(harness.activeCount()).toBe(0)
     // 返回值仍然是确定性的完整结果。
     expect(result.courses).toHaveLength(3)
@@ -1605,6 +1795,29 @@ describe('流式同步管道（ChaoxingPullChunk）', () => {
     expect(result.materials).toHaveLength(1)
   })
 
+  it('pullCourse 仅在 scanResources 为 true 时扫描 knowledge/cards', async () => {
+    const makeCourseHarness = (): Harness =>
+      makeHarness({
+        courses: [COURSES[0] as CourseFixture],
+        chapter: () => ok(chapterHtml('第一章'))
+      })
+
+    const skipped = makeCourseHarness()
+    const skippedResult = await skipped.adapter.pullCourse('1001:2001', undefined, {
+      skipSessionCheck: true,
+      scanResources: false
+    })
+    expect(skippedResult.chapters).toHaveLength(1)
+    expect(skipped.inputs('/knowledge/cards')).toHaveLength(0)
+
+    const scanned = makeCourseHarness()
+    const scannedResult = await scanned.adapter.pullCourse('1001:2001', undefined, {
+      skipSessionCheck: true
+    })
+    expect(scannedResult.chapters).toHaveLength(1)
+    expect(scanned.inputs('/knowledge/cards').length).toBeGreaterThan(0)
+  })
+
   it('onChunk 回调抛错不会影响本轮同步', async () => {
     const harness = makeHarness({ courses: [COURSES[0] as CourseFixture] })
     const result = await harness.pull(undefined, {
@@ -1619,7 +1832,7 @@ describe('流式同步管道（ChaoxingPullChunk）', () => {
 })
 
 describe('请求级全局限流（FIX 1）', () => {
-  it('课程 × 详情嵌套并发下，在途 HTTP 请求全局不超过 4', async () => {
+  it('课程 × 详情嵌套并发下，在途 HTTP 请求全局不超过 2', async () => {
     const harness = makeHarness({
       courses: COURSES,
       workItems: Array.from({ length: 8 }, (_, index) => ({
@@ -1632,11 +1845,11 @@ describe('请求级全局限流（FIX 1）', () => {
     const result = await harness.pull(undefined, SKIP_SESSION)
     expect(result.tasks).toHaveLength(COURSES.length * 8)
     expect(harness.maxActiveCount()).toBeGreaterThan(1)
-    expect(harness.maxActiveCount()).toBeLessThanOrEqual(4)
+    expect(harness.maxActiveCount()).toBeLessThanOrEqual(2)
     expect(harness.activeCount()).toBe(0)
   })
 
-  it('Cookie 接口（gas/clazz）也共用同一个 4 请求上限', async () => {
+  it('Cookie 接口（gas/clazz）也共用同一个 2 请求上限', async () => {
     const harness = makeHarness({
       courses: COURSES,
       chapter: () => ok('<div>章节结构需要登录后查看</div>'),
@@ -1646,7 +1859,7 @@ describe('请求级全局限流（FIX 1）', () => {
     })
     const result = await harness.pull(undefined, SKIP_SESSION)
     expect(harness.inputs('/gas/clazz').length).toBeGreaterThan(0)
-    expect(harness.maxActiveCount()).toBeLessThanOrEqual(4)
+    expect(harness.maxActiveCount()).toBeLessThanOrEqual(2)
     expect(result.chapters?.length).toBe(COURSES.length)
   })
 })
@@ -1703,6 +1916,38 @@ describe('致命错误熔断兄弟分支（FIX 2）', () => {
       middle: () => ok('', 401)
     })
     await expect(harness.pull(undefined, SKIP_SESSION)).rejects.toMatchObject({ code: 'EXPIRED' })
+  })
+
+  it('作业详情 HTTP 429 触发致命 BLOCKED 并停止后续详情请求', async () => {
+    const harness = makeHarness({
+      courses: [COURSES[0] as CourseFixture],
+      workItems: [
+        { workId: '61', title: '触发限流', status: '未提交' },
+        { workId: '62', title: '同波请求', status: '未提交' },
+        { workId: '63', title: '不应继续请求', status: '未提交' }
+      ],
+      detail: () => ok('', 429)
+    })
+    await expect(harness.pull(undefined, SKIP_SESSION)).rejects.toMatchObject({
+      code: 'BLOCKED',
+      message: '学习通触发请求频率限制（HTTP 429），已暂停自动同步，请稍后再试'
+    })
+    expect(harness.inputs('/mooc2/work/doHomeWork')).toHaveLength(2)
+    expect(harness.activeCount()).toBe(0)
+  })
+
+  it.each([
+    { label: 'HTTP 429', response: () => ok('', 429) },
+    { label: 'WAF 页面', response: () => ok('<html>antispiderShowVerify</html>') }
+  ])('Cookie API $label 传播 blocked 并立即中止 pull', async ({ response }) => {
+    const harness = makeHarness({
+      courses: [COURSES[0] as CourseFixture],
+      chapter: () => ok('<div>章节结构需要登录后查看</div>'),
+      gear: response
+    })
+    await expect(harness.pull(undefined, SKIP_SESSION)).rejects.toMatchObject({ code: 'BLOCKED' })
+    expect(harness.inputs('/gas/clazz')).toHaveLength(1)
+    expect(harness.activeCount()).toBe(0)
   })
 })
 
@@ -1978,8 +2223,15 @@ describe('UID 绑定与会话重置（FIX 4）', () => {
         return ok('{}')
       }
     }
-    const adapter = new ChaoxingSessionAdapter(client as unknown as SessionHttpClient, async () =>
-      courseListHtml([COURSES[0] as CourseFixture])
+    const adapter = new ChaoxingSessionAdapter(
+      client as unknown as SessionHttpClient,
+      async () => courseListHtml([COURSES[0] as CourseFixture]),
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { defaultRequestPacingMs: 0, defaultRequestJitterMs: 0 }
     )
     await adapter.pull(undefined, { ...base, verifiedUid: '88888' })
     const withUid = requests.filter((input) => input.url.includes('/job/myjobsnodesmap'))
@@ -2108,6 +2360,36 @@ describe('空页面判定与通知失败（FIX 7）', () => {
     await expect(harness.pull(undefined, SKIP_SESSION)).rejects.toMatchObject({ code: 'BLOCKED' })
   })
 
+  it('平台明确为空时标记 empty*CourseExternalIds，读取失败不标记', async () => {
+    const emptyHarness = makeHarness({ courses: [COURSES[0] as CourseFixture] })
+    const empty = await emptyHarness.pull(undefined, SKIP_SESSION)
+    const courseExternalIds = empty.courses.map((course) => course.externalId)
+    expect(empty.chapters).toEqual([])
+    expect(empty.materials).toEqual([])
+    expect(empty.emptyChapterCourseExternalIds).toEqual(courseExternalIds)
+    expect(empty.emptyMaterialCourseExternalIds).toEqual(courseExternalIds)
+
+    const failedHarness = makeHarness({
+      courses: [COURSES[0] as CourseFixture],
+      chapter: () => ({
+        status: 500,
+        finalUrl: CHAPTER_URL,
+        body: '<html>500</html>',
+        transport: 'session_fetch'
+      }),
+      materialRoot: () => ({
+        status: 500,
+        finalUrl: ROOT_MATERIAL_URL,
+        body: '<html>500</html>',
+        transport: 'session_fetch'
+      })
+    })
+    const failed = await failedHarness.pull(undefined, SKIP_SESSION)
+    expect(failed.chapters).toEqual([])
+    expect(failed.materials).toEqual([])
+    expect(failed.emptyChapterCourseExternalIds).toEqual([])
+    expect(failed.emptyMaterialCourseExternalIds).toEqual([])
+  })
   it('章节页返回登录页时抛 NOT_LOGGED_IN，不会当成空章节', async () => {
     const harness = makeHarness({
       courses: [COURSES[0] as CourseFixture],
@@ -2207,7 +2489,14 @@ describe('安全验证页识别与 challengeUrl 解析', () => {
     expect(isBlockedBody(redirect)).toBe(true)
   })
 
-  it('isBlockedResponse 同时检查 finalUrl 与 body', () => {
+  it('isBlockedResponse 同时检查 HTTP 429、finalUrl 与 body', () => {
+    expect(
+      isBlockedResponse({
+        status: 429,
+        finalUrl: 'https://mooc1.chaoxing.com/x',
+        body: '<div>ok</div>'
+      })
+    ).toBe(true)
     expect(
       isBlockedResponse({
         finalUrl: 'https://mooc1.chaoxing.com/antispiderShowVerify.ac',

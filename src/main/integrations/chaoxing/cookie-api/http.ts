@@ -160,6 +160,7 @@ export interface CookieRawRequestOutcome {
   url: string | null
   body: string | null
   warnings: string[]
+  blocked?: boolean
 }
 
 export class ChaoxingCookieHttpRequester {
@@ -223,7 +224,8 @@ export class ChaoxingCookieHttpRequester {
         status: response.status,
         url: response.url,
         value: null,
-        warnings: response.warnings
+        warnings: response.warnings,
+        ...(response.blocked ? { blocked: true } : {})
       }
     }
     const value = parse(response.body)
@@ -296,13 +298,14 @@ export class ChaoxingCookieHttpRequester {
       }
     }
 
-    if (!response.ok || response.status >= 400) {
+    if (response.status === 429) {
       return {
         ok: false,
-        status: response.status,
+        status: 429,
         url: response.url || url,
         body: null,
-        warnings: [httpFailureWarning(response.status)]
+        blocked: true,
+        warnings: [httpFailureWarning(429)]
       }
     }
     const body = response.body ?? ''
@@ -312,7 +315,17 @@ export class ChaoxingCookieHttpRequester {
         status: response.status,
         url: response.url || url,
         body: null,
+        blocked: true,
         warnings: ['学习通返回安全验证页，请本人在 Portal 完成验证后重试']
+      }
+    }
+    if (!response.ok || response.status >= 400) {
+      return {
+        ok: false,
+        status: response.status,
+        url: response.url || url,
+        body: null,
+        warnings: [httpFailureWarning(response.status)]
       }
     }
     if (expect === 'json' && /^\s*</.test(body)) {
@@ -344,7 +357,8 @@ export class ChaoxingCookieHttpRequester {
         status: response.status,
         url: response.url,
         value: null,
-        warnings: response.warnings
+        warnings: response.warnings,
+        ...(response.blocked ? { blocked: true } : {})
       }
     }
     let payload: unknown

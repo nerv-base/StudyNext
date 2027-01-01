@@ -56,17 +56,21 @@ export const MAX_DETAILS_PER_COURSE = 20
 export const MAX_ACTIONABLE_DETAILS_PER_COURSE = 50
 export const MAX_SCHEDULE_WEEKS = 30
 /** 课表周次请求的分块大小；块内并发、块间留出可取消的间隔。 */
-export const SCHEDULE_CHUNK_SIZE = 4
-export const SCHEDULE_CHUNK_GAP_MS = 30
-/** 整轮同步同时最多 4 个在途 HTTP 请求（全局请求级限流）。 */
-export const MAX_CONCURRENT_REQUESTS = 4
+export const SCHEDULE_CHUNK_SIZE = 2
+export const SCHEDULE_CHUNK_GAP_MS = 80
+/** 整轮同步同时最多 2 个在途 HTTP 请求（全局请求级限流）。 */
+export const MAX_CONCURRENT_REQUESTS = 2
 export const REQUEST_GAP_MS = 120
+/** 任意两个 HTTP 请求启动之间的保守最小间隔与随机抖动。 */
+export const GLOBAL_REQUEST_GAP_MS = 220
+export const GLOBAL_REQUEST_JITTER_MS = 80
+export const RECOVERY_PACING_MULTIPLIER = 1.5
 /** 课程级/详情级/资料目录级的保守并发上限，避免给平台留下刷接口的印象。 */
-export const COURSE_CONCURRENCY = 3
-export const DETAIL_CONCURRENCY = 3
-export const DETAIL_GAP_MS = 40
-export const SUBFOLDER_CONCURRENCY = 3
-export const SUBFOLDER_GAP_MS = 40
+export const COURSE_CONCURRENCY = 2
+export const DETAIL_CONCURRENCY = 2
+export const DETAIL_GAP_MS = 80
+export const SUBFOLDER_CONCURRENCY = 2
+export const SUBFOLDER_GAP_MS = 80
 export const NOTICE_MAX_PAGES = 3
 /** 子文件夹最多展开的层级（根目录下的文件夹记为第 1 层）。 */
 export const MAX_FOLDER_DEPTH = 3
@@ -201,6 +205,12 @@ export interface ChaoxingPullResult {
   errors: string[]
   warnings: string[]
   checkedAt: string
+  skippedCourseExternalIds?: string[]
+  skippedChapterCourseExternalIds?: string[]
+  skippedMaterialCourseExternalIds?: string[]
+  /** 平台明确返回空章节/空资料的课程；网络、非 2xx 或解析失败绝不能出现在这里。 */
+  emptyChapterCourseExternalIds?: string[]
+  emptyMaterialCourseExternalIds?: string[]
 }
 
 export interface ChaoxingMaterialsGroup {
@@ -265,7 +275,18 @@ export interface ChaoxingPullOptions {
   skipSessionCheck?: boolean
   verifiedUid?: string | null
   skipScheduleFetch?: boolean | ((courseExternalIds: readonly string[]) => boolean)
-  shouldSkipTaskDetail?: (externalId: string, platformStatusKind: PlatformStatusKind) => boolean
+  requestPacingMs?: number
+  requestJitterMs?: number
+  shouldSkipCourse?: (courseExternalId: string) => boolean
+  shouldSkipCourseChapters?: (courseExternalId: string) => boolean
+  shouldSkipCourseMaterials?: (courseExternalId: string) => boolean
+  shouldSkipTaskDetail?: (
+    externalId: string,
+    platformStatusKind: PlatformStatusKind,
+    title?: string
+  ) => boolean
+  knownNoticeExternalIds?: ReadonlySet<string>
+  scanResources?: boolean
   /**
    * 流式回调：`pull()`/`pullCourse()` 每产出一段结果就立即回调一次，
    * 顺序为 courses → schedule/exams/notices → 各课程的 tasks/chapters/materials。
@@ -349,8 +370,11 @@ export interface PullContext {
   readonly onChunk: ((chunk: ChaoxingPullChunk) => void) | undefined
   /** `gas/clazz` 一旦返回 401/403 就整轮熔断，避免再打十几次注定失败的请求。 */
   readonly chapterGearRejected: { value: boolean }
+  readonly shouldSkipCourseChapters: ((courseExternalId: string) => boolean) | undefined
+  readonly shouldSkipCourseMaterials: ((courseExternalId: string) => boolean) | undefined
+  readonly knownNoticeExternalIds: ReadonlySet<string> | undefined
   readonly shouldSkipTaskDetail:
-    | ((externalId: string, platformStatusKind: PlatformStatusKind) => boolean)
+    | ((externalId: string, platformStatusKind: PlatformStatusKind, title?: string) => boolean)
     | undefined
   /** 解绑外部 signal 的转发监听；pull/pullCourse 退出时必须调用。 */
   readonly dispose: () => void
@@ -366,6 +390,8 @@ export interface CourseTasksResult {
 export interface CourseStageResult<T> {
   value: T | null
   warnings: string[]
+  /** 平台明确返回空页（空态文案或 kind === empty）；读取失败不得置位。 */
+  readonly empty?: true
 }
 
 /** 单门课在流式管道里的完整结算结果，按课程顺序汇总后得到确定性的 pull 结果。 */

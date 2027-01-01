@@ -823,6 +823,32 @@ describe('ChaoxingCookieApiClient', () => {
     expect(unrecognized.warnings[0]).toContain('结构未识别')
   })
 
+  it('preserves blocked across JSON, text and form requests', async () => {
+    const rateLimited = await clientWith(jsonResponse({}, 429)).fetchChapterGear('1')
+    expect(rateLimited).toMatchObject({ ok: false, status: 429, blocked: true })
+    expect(rateLimited.warnings[0]).toContain('HTTP 429')
+
+    const textWaf = await clientWith(
+      htmlResponse('<html>antispiderShowVerify</html>')
+    ).fetchMobileWorkList({ courseId: '1', clazzId: '2' })
+    expect(textWaf).toMatchObject({ ok: false, blocked: true })
+    expect(textWaf.warnings[0]).toContain('安全验证')
+
+    const formWaf = await clientWith(
+      htmlResponse('<html>请完成安全验证</html>')
+    ).fetchNodeJobStatusForCourse(
+      {
+        courseId: '200003001',
+        clazzId: '100003001',
+        cpi: '12345',
+        userId: '999'
+      },
+      ['102']
+    )
+    expect(formWaf).toMatchObject({ ok: false, blocked: true })
+    expect(formWaf.warnings[0]).toContain('安全验证')
+  })
+
   it('returns warnings instead of throwing on transport errors', async () => {
     const transport = new FakeTransport(() => {
       throw new Error('offline')

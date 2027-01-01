@@ -238,7 +238,7 @@ export default function App(): JSX.Element {
 
   const handleTopSync = (): void => {
     if (chaoxingConnected) {
-      void handleChaoxingSync(true).catch(() => undefined)
+      void handleChaoxingSync(false, { mode: 'smart' }).catch(() => undefined)
     } else {
       void account.handleStartLogin()
     }
@@ -246,6 +246,11 @@ export default function App(): JSX.Element {
     if (unipus.syncEligible) void unipus.handleSync(true)
     if (jwxtSyncEligible) void jwxt.handleSync()
     externalConnectors.syncEligible()
+  }
+  const handleChaoxingDeepSync = (): void => {
+    if (chaoxingConnected) {
+      void handleChaoxingSync(true, { mode: 'deep' }).catch(() => undefined)
+    }
   }
   const handleTopCancelSync = (): void => {
     if (syncSnapshot.isSyncing) void handleCancelSync()
@@ -255,6 +260,7 @@ export default function App(): JSX.Element {
   }
   const sync = buildAppSync(derived, autoSyncError, syncSnapshot, {
     handleTopSync,
+    handleChaoxingDeepSync,
     handleSyncRun,
     handleChaoxingCheck,
     handleChaoxingSync,

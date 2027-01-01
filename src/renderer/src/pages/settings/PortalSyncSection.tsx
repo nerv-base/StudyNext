@@ -17,6 +17,7 @@ import type {
   AppInfo,
   AppSettings,
   ChaoxingSessionStatus,
+  ChaoxingSyncMode,
   Course,
   JwxtSnapshot,
   PortalSecurityState,
@@ -76,7 +77,10 @@ export interface PortalSyncSectionProps {
   onUpdateSettings: (patch: Partial<AppSettings>) => Promise<void>
   onSyncRun: () => Promise<SyncRunResult>
   onChaoxingCheck: () => Promise<ChaoxingSessionStatus>
-  onChaoxingSync: (force?: boolean) => Promise<ManualSyncResult>
+  onChaoxingSync: (
+    force?: boolean,
+    options?: { mode?: ChaoxingSyncMode }
+  ) => Promise<ManualSyncResult>
   onCancelSync?: (() => Promise<boolean>) | undefined
   onConnectChaoxing: () => void
   onLogout: () => void
@@ -177,11 +181,11 @@ export function PortalSyncSection({
     }
   }
 
-  const syncChaoxing = async (): Promise<void> => {
+  const syncChaoxing = async (mode: ChaoxingSyncMode): Promise<void> => {
     setBusy(true)
     setSyncingChaoxing(true)
     try {
-      const result = await onChaoxingSync(true)
+      const result = await onChaoxingSync(false, { mode })
       notify(result.toastKind, result.message)
     } catch (error) {
       notify('error', errorMessage(error))
@@ -350,20 +354,27 @@ export function PortalSyncSection({
                 </button>
               ) : null}
               {chaoxing.authState === 'authenticated' ? (
-                <button
-                  type="button"
-                  className="btn small primary"
-                  onClick={() => void syncChaoxing()}
-                  disabled={
-                    !permissions.canSync ||
-                    busy ||
-                    accountBusy ||
-                    chaoxing.authState !== 'authenticated'
-                  }
-                >
-                  <RefreshCw size={13} className={syncingChaoxing ? 'spin' : undefined} />{' '}
-                  仅同步学习通
-                </button>
+                <>
+                  <button
+                    type="button"
+                    className="btn small primary"
+                    onClick={() => void syncChaoxing('smart')}
+                    disabled={chaoxingSyncDisabled}
+                  >
+                    <RefreshCw size={13} className={syncingChaoxing ? 'spin' : undefined} />{' '}
+                    仅同步学习通
+                  </button>
+                  <button
+                    type="button"
+                    className="btn small"
+                    data-testid="chaoxing-deep-sync-btn"
+                    title="忽略 12 小时缓存与增量跳过，强制重拉课表、全部课程章节、资料与历史作业详情"
+                    onClick={() => void syncChaoxing('deep')}
+                    disabled={chaoxingSyncDisabled}
+                  >
+                    <RefreshCw size={13} /> 深度全量刷新
+                  </button>
+                </>
               ) : (
                 <button
                   type="button"
@@ -386,7 +397,7 @@ export function PortalSyncSection({
                 <button
                   type="button"
                   className="btn small"
-                  onClick={() => void syncChaoxing()}
+                  onClick={() => void syncChaoxing('smart')}
                   disabled={chaoxingSyncDisabled}
                 >
                   <RefreshCw size={13} /> 仅同步学习通
@@ -512,7 +523,7 @@ export function PortalSyncSection({
               <div className={`setting-copy ${layoutCx('setting-copy')}`}>
                 <div className={`setting-label ${layoutCx('setting-label')}`}>自动刷新</div>
                 <div className={`setting-desc ${layoutCx('setting-desc')}`}>
-                  前台运行时按间隔检查学习通数据；从后台恢复或启动时也会检查一次。设为关闭后仍可手动同步。
+                  前台运行时按间隔快速增量同步学习通；从后台恢复或启动时也会检查一次。设为关闭后仍可手动同步。
                 </div>
               </div>
               <select
@@ -529,6 +540,7 @@ export function PortalSyncSection({
                 <option value={5}>每 5 分钟</option>
                 <option value={10}>每 10 分钟</option>
                 <option value={15}>每 15 分钟</option>
+                <option value={30}>每 30 分钟</option>
               </select>
             </div>
 

@@ -51,6 +51,13 @@ async function tryFetchChaptersViaCookieApi(
     const gearRes = await ctx.cookieApi.fetchChapterGear(bundle.clazzId, bundle.cpi, {
       signal: ctx.signal
     })
+    if (gearRes.blocked) {
+      throw new ChaoxingAccessError(
+        'BLOCKED',
+        '学习通返回安全验证页，请本人在 Portal 完成验证',
+        gearRes.url ?? bundle.sourceUrl
+      )
+    }
     // 401/403 说明该接口对本会话不可用；整轮同步不再重复尝试。
     if (gearRes.status === 401 || gearRes.status === 403) {
       ctx.chapterGearRejected.value = true
@@ -74,13 +81,20 @@ async function tryFetchChaptersViaCookieApi(
         nodeIds,
         { signal: ctx.signal }
       )
+      if (statusRes.blocked) {
+        throw new ChaoxingAccessError(
+          'BLOCKED',
+          '学习通返回安全验证页，请本人在 Portal 完成验证',
+          gearRes.url ?? bundle.sourceUrl
+        )
+      }
       if (statusRes.ok && statusRes.value && statusRes.value.size > 0) {
         list = mergeNodeJobStatusIntoChapters(list, statusRes.value)
       }
     }
     return { ...list, sourceUrl: list.sourceUrl ?? bundle.sourceUrl }
   } catch (error) {
-    if (runtime.isCancellation(error, ctx)) throw error
+    if (runtime.isFatal(error, ctx)) throw error
     return null
   }
 }
@@ -137,11 +151,15 @@ export async function collectCourseChapters(
   bundle: ChaoxingCourseBundle,
   scanResources: boolean,
   warnings: string[],
-  ctx: PullContext
+  ctx: PullContext,
+  onExplicitlyEmpty?: () => void
 ): Promise<ChaoxingCourseChapters | null> {
   let parsed: ChaoxingChapterList | null = null
   const httpResult = await fetchChaptersViaHttp(runtime, bundle, ctx)
-  if (httpResult.kind === 'empty') return null
+  if (httpResult.kind === 'empty') {
+    onExplicitlyEmpty?.()
+    return null
+  }
   if (httpResult.kind === 'chapters') parsed = httpResult.list
 
   if (!parsed && !ctx.chapterGearRejected.value) {
@@ -155,7 +173,9 @@ export async function collectCourseChapters(
       const providerParsed = parseChapterList(html)
       if (providerParsed.chapters.length > 0) {
         parsed = providerParsed
-      } else if (!looksLikeExplicitlyEmptyChapterPage(html)) {
+      } else if (looksLikeExplicitlyEmptyChapterPage(html)) {
+        onExplicitlyEmpty?.()
+      } else {
         warnings.push(
           `章节 ${bundle.name}：未解析到章节条目，页面可能改版或需要安全验证，本次章节结果可能不完整`
         )
@@ -232,7 +252,7 @@ export async function collectCourseChapters(
   }
 }
 
-/** 小节附件读取：有界并发（3），顺序与 sections 对齐，结果顺序完全确定。 */
+/** 小节附件读取：有界并发（2），顺序与 sections 对齐，结果顺序完全确定。 */
 async function fetchSectionResources(
   runtime: AdapterRuntime,
   sections: ChaoxingChapterList['chapters'][number]['sections'],
@@ -285,9 +305,17 @@ async function fetchSectionResources(
             method: 'GET',
             referer: bundle.sourceUrl
           })
+          if (isBlockedResponse(response)) {
+            throw new ChaoxingAccessError(
+              'BLOCKED',
+              response.status === 429
+                ? '学习通触发请求频率限制（HTTP 429），已暂停自动同步，请稍后再试'
+                : '学习通小节附件返回安全验证页，请本人在 Portal 完成验证',
+              resolveBlockedChallengeUrl(response, knowledgeUrl)
+            )
+          }
           if (
             response.status >= 400 ||
-            isBlockedResponse(response) ||
             detectLoginState(response.finalUrl, response.body).state === 'logged_out'
           ) {
             failed = true
@@ -299,7 +327,7 @@ async function fetchSectionResources(
             }
           }
         } catch (error) {
-          if (runtime.isCancellation(error, ctx)) throw error
+          if (runtime.isFatal(error, ctx)) throw error
           failed = true
         }
         await runtime.abortableGap(DETAIL_GAP_MS, ctx)
@@ -323,13 +351,18 @@ export async function collectCourseMaterials(
   runtime: AdapterRuntime,
   bundle: ChaoxingCourseBundle,
   warnings: string[],
-  ctx: PullContext
+  ctx: PullContext,
+  onExplicitlyEmpty?: () => void
 ): Promise<ChaoxingMaterialsGroup | null> {
   const httpResult = await fetchRootMaterialsViaHttp(runtime, bundle, ctx)
-  if (httpResult.kind === 'empty') return null
+  if (httpResult.kind === 'empty') {
+    onExplicitlyEmpty?.()
+    return null
+  }
   let rootItems: ChaoxingMaterialRecord[] | null =
     httpResult.kind === 'items' ? httpResult.items : null
   let sawPageContent = httpResult.kind === 'items'
+  let explicitlyEmpty = false
   // 根目录只有一页时纯 HTTP 结果就是完整列表；一旦检测到分页控件，
   // 说明纯 HTTP 只拿到第一页，绝不能把截断结果当成完整资料写回。
   const paginated = httpResult.kind === 'items' && httpResult.paginated
@@ -361,10 +394,13 @@ export async function collectCourseMaterials(
       if (html.trim().length > 0) sawPageContent = true
       const providerItems = parseMaterialList(html)
       if (providerItems.length > 0) rootItems = providerItems
+      else if (looksLikeExplicitlyEmptyMaterialPage(html)) explicitlyEmpty = true
     }
   }
   if (!rootItems || rootItems.length === 0) {
-    if (sawPageContent) {
+    if (explicitlyEmpty) {
+      onExplicitlyEmpty?.()
+    } else if (sawPageContent) {
       warnings.push(
         `资料 ${bundle.name}：未解析到资料条目，页面可能改版或需要安全验证，本次资料结果可能不完整`
       )

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, type RefObject } from 'react'
 import type {
   BootstrapData,
   ChaoxingSessionStatus,
+  ChaoxingRetryCourseOptions,
+  ChaoxingSyncMode,
   Course,
   JwxtSnapshot,
   JwxtStatus,
@@ -31,7 +33,11 @@ export interface UseAppRuntimeBridgeOptions {
 }
 
 export interface UseAppRuntimeBridgeResult {
-  handleChaoxingSync: (force?: boolean, options?: { silent?: boolean }) => Promise<ManualSyncResult>
+  handleChaoxingSync: (
+    force?: boolean,
+    options?: { silent?: boolean; mode?: ChaoxingSyncMode }
+  ) => Promise<ManualSyncResult>
+  handleEnsureCourseFresh: (courseId: string) => void
   handleSyncRun: (options?: { silent?: boolean }) => Promise<SyncRunResult>
   handleChaoxingCheck: () => Promise<ChaoxingSessionStatus>
   handleCancelSync: () => Promise<boolean>
@@ -87,9 +93,13 @@ export function useAppRuntimeBridge({
     syncControllerRef.current = new SyncController({
       api: {
         check: (operationId?: string) => api.chaoxing.check(operationId),
-        sync: (force?: boolean, operationId?: string) => api.chaoxing.sync(force, operationId),
-        retryCourse: (courseId: string, operationId?: string) =>
-          api.chaoxing.retryCourse(courseId, operationId),
+        sync: (force?: boolean, operationId?: string, mode?: ChaoxingSyncMode) =>
+          api.chaoxing.sync(force, operationId, mode),
+        retryCourse: (
+          courseId: string,
+          operationId?: string,
+          options?: ChaoxingRetryCourseOptions
+        ) => api.chaoxing.retryCourse(courseId, operationId, options),
         cancel: (operationId?: string) => api.chaoxing.cancel(operationId)
       },
       getData: () => dataRef.current,
@@ -361,8 +371,16 @@ export function useAppRuntimeBridge({
   }
 
   const handleChaoxingSync = useCallback(
-    (force = true, options?: { silent?: boolean }): Promise<ManualSyncResult> =>
-      syncControllerRef.current!.runManualSync(force, options),
+    (
+      force = true,
+      options?: { silent?: boolean; mode?: ChaoxingSyncMode }
+    ): Promise<ManualSyncResult> => syncControllerRef.current!.runManualSync(force, options),
+    [syncControllerRef]
+  )
+  const handleEnsureCourseFresh = useCallback(
+    (courseId: string) => {
+      void syncControllerRef.current?.refreshCourseIfStale(courseId).catch(() => undefined)
+    },
     [syncControllerRef]
   )
   const handleSyncRun = async (options?: { silent?: boolean }): Promise<SyncRunResult> => {
@@ -401,6 +419,7 @@ export function useAppRuntimeBridge({
 
   return {
     handleChaoxingSync,
+    handleEnsureCourseFresh,
     handleSyncRun,
     handleChaoxingCheck,
     handleCancelSync,

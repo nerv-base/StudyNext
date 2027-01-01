@@ -3,7 +3,7 @@
  *
  * 设计目标：
  * - 所有等待都必须可被 AbortSignal 立即打断，避免取消后仍继续请求平台；
- * - 并发度保守（默认由调用方控制，最多 3~4），不给平台制造突发流量；
+ * - 并发度保守（默认由调用方控制，最多 2），不给平台制造突发流量；
  * - 任一分支出现致命错误（安全验证 / 登录失效 / 取消）时立即停止派发新任务；
  * - 不泄漏定时器与事件监听器，不产生未处理的 Promise rejection。
  */
@@ -55,16 +55,16 @@ interface LimiterWaiter {
   grant: () => void
 }
 
-/**
- * 请求级全局并发限流器。
- *
- * 只有“叶子 HTTP 请求”会占用槽位，外层课程/详情/子目录并发不占槽位，
- * 因此嵌套并发永远不会互相等待槽位而死锁，同时在途请求数全局不超过上限。
- * 槽位释放严格走 FIFO 唤醒，取消只影响排队中的任务。
- */
-export function createConcurrencyLimiter(maxConcurrent: number): ConcurrencyLimiter {
-  const requested = Number.isFinite(maxConcurrent) ? Math.floor(maxConcurrent) : 1
-  const limit = Math.max(1, requested)
+export interface ConcurrencyLimiterOptions {
+  /** Global minimum start spacing between consecutive requests (ms). Default 0 (disabled). */
+  minIntervalMs?: number
+  /** Random extra spacing [0, jitterMs] added on top of minIntervalMs. Default 0. */
+  jitterMs?: number
+  now?: () => number
+  random?: () => number
+}
+
+function createZeroDelayLimiter(limit: number): ConcurrencyLimiter {
   const waiters: LimiterWaiter[] = []
   let active = 0
 
@@ -138,6 +138,153 @@ export function createConcurrencyLimiter(maxConcurrent: number): ConcurrencyLimi
     },
     run
   }
+}
+
+function createPacedLimiter(
+  limit: number,
+  minIntervalMs: number,
+  jitterMs: number,
+  now: () => number,
+  random: () => number
+): ConcurrencyLimiter {
+  interface PacedWaiter {
+    state: 'queued' | 'pacing' | 'started' | 'settled'
+    readonly signal: AbortSignal | null
+    readonly makeAbortError: () => Error
+    readonly task: () => Promise<unknown>
+    readonly resolve: (value: unknown) => void
+    readonly reject: (error: unknown) => void
+    onAbort: () => void
+  }
+
+  const waiters: PacedWaiter[] = []
+  let active = 0
+  let launching: PacedWaiter | null = null
+  let lastLaunchAt: number | null = null
+
+  const startTask = (waiter: PacedWaiter): void => {
+    active += 1
+    void (async () => {
+      try {
+        waiter.resolve(await waiter.task())
+      } catch (error) {
+        waiter.reject(error)
+      } finally {
+        active = Math.max(0, active - 1)
+        pump()
+      }
+    })()
+  }
+
+  const paceAndStart = async (waiter: PacedWaiter): Promise<void> => {
+    try {
+      let waitMs = 0
+      if (lastLaunchAt !== null) {
+        const gap = minIntervalMs + Math.floor(random() * (jitterMs + 1))
+        waitMs = Math.max(0, gap - (now() - lastLaunchAt))
+      }
+      if (waitMs > 0) {
+        await abortableDelay(waitMs, waiter.signal, waiter.makeAbortError)
+      }
+      if (waiter.state === 'settled') return
+      if (waiter.signal?.aborted) throw waiter.makeAbortError()
+      waiter.state = 'started'
+      waiter.signal?.removeEventListener('abort', waiter.onAbort)
+      lastLaunchAt = now()
+      startTask(waiter)
+    } catch (error) {
+      if (waiter.state === 'settled') return
+      waiter.state = 'settled'
+      waiter.signal?.removeEventListener('abort', waiter.onAbort)
+      waiter.reject(error)
+    } finally {
+      if (launching === waiter) launching = null
+      pump()
+    }
+  }
+
+  const pump = (): void => {
+    if (launching !== null || active >= limit) return
+    const next = waiters.shift()
+    if (!next) return
+    launching = next
+    next.state = 'pacing'
+    void paceAndStart(next)
+  }
+
+  const run = <T>(
+    task: () => Promise<T>,
+    signal?: AbortSignal | null,
+    onAbortError?: () => Error
+  ): Promise<T> => {
+    const makeAbortError = (): Error => (onAbortError ? onAbortError() : createAbortError())
+    if (signal?.aborted) return Promise.reject(makeAbortError())
+    return new Promise<T>((resolve, reject) => {
+      const waiter: PacedWaiter = {
+        state: 'queued',
+        signal: signal ?? null,
+        makeAbortError,
+        task,
+        resolve: (value) => resolve(value as T),
+        reject,
+        onAbort: () => {}
+      }
+      const onAbort = (): void => {
+        if (waiter.state !== 'queued' && waiter.state !== 'pacing') return
+        const wasLaunching = waiter.state === 'pacing' && launching === waiter
+        waiter.state = 'settled'
+        const index = waiters.indexOf(waiter)
+        if (index >= 0) waiters.splice(index, 1)
+        signal?.removeEventListener('abort', onAbort)
+        reject(makeAbortError())
+        if (wasLaunching) launching = null
+        pump()
+      }
+      waiter.onAbort = onAbort
+      signal?.addEventListener('abort', onAbort, { once: true })
+      waiters.push(waiter)
+      pump()
+    })
+  }
+
+  return {
+    limit,
+    get active(): number {
+      return active
+    },
+    get queued(): number {
+      return waiters.length + (launching?.state === 'pacing' ? 1 : 0)
+    },
+    run
+  }
+}
+
+/**
+ * 请求级全局并发限流器。
+ *
+ * 只有“叶子 HTTP 请求”会占用槽位，外层课程/详情/子目录并发不占槽位，
+ * 因此嵌套并发永远不会互相等待槽位而死锁，同时在途请求数全局不超过上限。
+ * 槽位释放严格走 FIFO 唤醒，取消只影响排队中的任务。
+ */
+export function createConcurrencyLimiter(
+  maxConcurrent: number,
+  options?: ConcurrencyLimiterOptions
+): ConcurrencyLimiter {
+  const requested = Number.isFinite(maxConcurrent) ? Math.floor(maxConcurrent) : 1
+  const limit = Math.max(1, requested)
+  const rawMinIntervalMs = options?.minIntervalMs ?? 0
+  const minIntervalMs =
+    Number.isFinite(rawMinIntervalMs) && rawMinIntervalMs > 0 ? rawMinIntervalMs : 0
+  if (minIntervalMs <= 0) return createZeroDelayLimiter(limit)
+  const rawJitterMs = options?.jitterMs ?? 0
+  const jitterMs = Number.isFinite(rawJitterMs) && rawJitterMs > 0 ? rawJitterMs : 0
+  return createPacedLimiter(
+    limit,
+    minIntervalMs,
+    jitterMs,
+    options?.now ?? Date.now,
+    options?.random ?? Math.random
+  )
 }
 
 export function createAbortError(message = '操作已取消'): Error {

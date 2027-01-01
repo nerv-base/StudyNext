@@ -194,6 +194,7 @@ export function AppShell({
           handleOpenActivity={nav.handleOpenActivity}
           handleToggleFavorite={mutations.handleToggleFavorite}
           handleChaoxingRetryCourse={runtime.handleChaoxingRetryCourse}
+          onEnsureCourseFresh={runtime.handleEnsureCourseFresh}
           handleTogglePoint={mutations.handleTogglePoint}
           onMarkNoticeRead={mutations.handleMarkNoticeRead}
           onMarkAllNoticesRead={mutations.handleMarkAllNoticesRead}

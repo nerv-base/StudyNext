@@ -1,6 +1,8 @@
 import type {
   BootstrapData,
+  ChaoxingRetryCourseOptions,
   ChaoxingSessionStatus,
+  ChaoxingSyncMode,
   Course,
   PortalSubmitEvent,
   SyncProgressEvent,
@@ -49,8 +51,16 @@ export interface SyncCoordinatorSnapshot {
 
 export interface SyncControllerApi {
   check: (operationId?: string) => Promise<ChaoxingSessionStatus>
-  sync: (force?: boolean, operationId?: string) => Promise<ChaoxingSessionStatus>
-  retryCourse: (courseId: string, operationId?: string) => Promise<ChaoxingSessionStatus>
+  sync: (
+    force?: boolean,
+    operationId?: string,
+    mode?: ChaoxingSyncMode
+  ) => Promise<ChaoxingSessionStatus>
+  retryCourse: (
+    courseId: string,
+    operationId?: string,
+    options?: ChaoxingRetryCourseOptions
+  ) => Promise<ChaoxingSessionStatus>
   cancel: (operationId?: string) => Promise<ChaoxingSessionStatus>
 }
 
@@ -189,7 +199,10 @@ export class SyncController {
     return this.requestCancel({ silent: true })
   }
 
-  async runManualSync(force = true, options?: { silent?: boolean }): Promise<ManualSyncResult> {
+  async runManualSync(
+    force = true,
+    options?: { silent?: boolean; mode?: ChaoxingSyncMode }
+  ): Promise<ManualSyncResult> {
     const busyMessage = '同步正在进行中，请稍候或先取消当前同步'
     const opId = this.tryBegin('manual_sync')
     if (opId === null) {
@@ -205,7 +218,7 @@ export class SyncController {
       }
     }
     try {
-      const next = await this.deps.api.sync(force, opId)
+      const next = await this.deps.api.sync(force, opId, options?.mode)
       await this.deps.refreshBootstrap()
       const toast = classifyManualSyncResult(next)
       if (toast.isFailure) {
@@ -272,6 +285,27 @@ export class SyncController {
         toastKind: 'error',
         message
       }
+    } finally {
+      this.finish(opId)
+    }
+  }
+
+  /** 进入课程页时的静默刷新：不弹提示、不报错，只在数据确实过期时拉取。 */
+  async refreshCourseIfStale(courseId: string, staleMs = 15 * 60 * 1000): Promise<boolean> {
+    if (!this.deps.canRunAutoSync() || this.isBusy()) return false
+    const opId = this.tryBegin('retry_course')
+    if (opId === null) return false
+    try {
+      const next = await this.deps.api.retryCourse(courseId, opId, {
+        scanResources: false,
+        silent: true,
+        onlyIfStaleMs: staleMs
+      })
+      if (next.lastRunCached) return false
+      await this.deps.refreshBootstrap()
+      return true
+    } catch {
+      return false
     } finally {
       this.finish(opId)
     }

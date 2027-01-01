@@ -58,6 +58,8 @@ import {
   COURSE_CONCURRENCY,
   ChaoxingAccessError,
   DETAIL_GAP_MS,
+  GLOBAL_REQUEST_GAP_MS,
+  GLOBAL_REQUEST_JITTER_MS,
   MAX_CONCURRENT_REQUESTS,
   MAX_COURSES,
   REQUEST_GAP_MS,
@@ -95,6 +97,8 @@ export type {
 
 export class ChaoxingSessionAdapter {
   private readonly runtime: AdapterRuntime
+  private readonly defaultRequestPacingMs: number
+  private readonly defaultRequestJitterMs: number
   private lastKnownUid: string | null = null
 
   constructor(
@@ -110,8 +114,14 @@ export class ChaoxingSessionAdapter {
     private readonly materialPageProvider?: (
       courseUrl: string,
       signal?: AbortSignal
-    ) => Promise<string | null>
+    ) => Promise<string | null>,
+    adapterOptions?: {
+      defaultRequestPacingMs?: number
+      defaultRequestJitterMs?: number
+    }
   ) {
+    this.defaultRequestPacingMs = adapterOptions?.defaultRequestPacingMs ?? GLOBAL_REQUEST_GAP_MS
+    this.defaultRequestJitterMs = adapterOptions?.defaultRequestJitterMs ?? GLOBAL_REQUEST_JITTER_MS
     this.runtime = {
       client: this.client,
       cookieApi: new ChaoxingCookieApiClient(toCookieTransport(this.client), {
@@ -161,7 +171,12 @@ export class ChaoxingSessionAdapter {
     uid: string | null
   ): PullContext {
     const signal = run.controller.signal
-    const requestLimiter = createConcurrencyLimiter(MAX_CONCURRENT_REQUESTS)
+    const pacingMs = options?.requestPacingMs ?? this.defaultRequestPacingMs
+    const jitterMs = options?.requestJitterMs ?? this.defaultRequestJitterMs
+    const requestLimiter = createConcurrencyLimiter(MAX_CONCURRENT_REQUESTS, {
+      minIntervalMs: pacingMs,
+      jitterMs
+    })
     const limitedClient = createLimitedClient(this.client, requestLimiter, signal)
     return {
       portalQueue: createSerialQueue(),
@@ -177,6 +192,9 @@ export class ChaoxingSessionAdapter {
       fatalLatch: { value: null },
       onChunk: options?.onChunk,
       chapterGearRejected: { value: false },
+      shouldSkipCourseChapters: options?.shouldSkipCourseChapters,
+      shouldSkipCourseMaterials: options?.shouldSkipCourseMaterials,
+      knownNoticeExternalIds: options?.knownNoticeExternalIds,
       shouldSkipTaskDetail: options?.shouldSkipTaskDetail,
       dispose: run.dispose
     }
@@ -303,7 +321,12 @@ export class ChaoxingSessionAdapter {
       let completedCourses = 0
       let completedChapters = 0
       let completedMaterials = 0
-      // 四条流共用同一个 ctx：同一个请求级全局限流器（在途 <= 4）、同一条
+      const skippedCourseIds = new Set<string>()
+      const skippedChapterCourseIds = new Set<string>()
+      const skippedMaterialCourseIds = new Set<string>()
+      const emptyChapterCourseIds = new Set<string>()
+      const emptyMaterialCourseIds = new Set<string>()
+      // 四条流共用同一个 ctx：同一个请求级全局限流器（在途 <= 2）、同一条
       // Portal 串行队列、同一个取消信号。每条流一有结果就立即 emit，
       // 彼此之间没有任何 barrier，慢课表也不会拖住任何一门课的作业。
       const streamResults = await this.runtime.settleConcurrent<unknown>(
@@ -348,6 +371,39 @@ export class ChaoxingSessionAdapter {
               COURSE_CONCURRENCY,
               async (bundle): Promise<CoursePipelineResult> => {
                 throwIfCancelled(courseCtx.signal)
+                if (options?.shouldSkipCourse?.(bundle.externalId) === true) {
+                  skippedCourseIds.add(bundle.externalId)
+                  completedCourses += 1
+                  completedChapters += 1
+                  completedMaterials += 1
+                  this.runtime.emit({
+                    phase: 'homework',
+                    message: `已跳过课程作业：${bundle.name}`,
+                    current: completedCourses,
+                    total: bundles.length
+                  })
+                  this.runtime.emit({
+                    phase: 'chapters',
+                    message: `已跳过课程章节：${bundle.name}`,
+                    current: completedChapters,
+                    total: bundles.length
+                  })
+                  this.runtime.emit({
+                    phase: 'materials',
+                    message: `已跳过课程资料：${bundle.name}`,
+                    current: completedMaterials,
+                    total: bundles.length
+                  })
+                  return {
+                    tasks: [],
+                    taskErrors: [],
+                    taskWarnings: [],
+                    chapters: null,
+                    chapterWarnings: [],
+                    materials: null,
+                    materialWarnings: []
+                  }
+                }
                 const courseResult = await fetchCourseTasks(this.runtime, bundle, courseCtx)
                 completedCourses += 1
                 this.runtime.emit({
@@ -369,7 +425,19 @@ export class ChaoxingSessionAdapter {
                   [
                     async (): Promise<CourseStageResult<ChaoxingCourseChapters>> => {
                       const warnings: string[] = []
+                      if (options?.shouldSkipCourseChapters?.(bundle.externalId) === true) {
+                        skippedChapterCourseIds.add(bundle.externalId)
+                        completedChapters += 1
+                        this.runtime.emit({
+                          phase: 'chapters',
+                          message: `已跳过章节：${bundle.name}`,
+                          current: completedChapters,
+                          total: bundles.length
+                        })
+                        return { value: null, warnings }
+                      }
                       let chapters: ChaoxingCourseChapters | null = null
+                      let empty = false
                       try {
                         // 全量同步只读取章节目录，不逐节扫描 knowledge/cards 附件；
                         // 附件读取放在单课程重试中，避免被几十个额外请求拖慢。
@@ -378,7 +446,10 @@ export class ChaoxingSessionAdapter {
                           bundle,
                           false,
                           warnings,
-                          courseCtx
+                          courseCtx,
+                          () => {
+                            empty = true
+                          }
                         )
                       } catch (error) {
                         if (this.runtime.isFatal(error, courseCtx)) throw error
@@ -399,17 +470,36 @@ export class ChaoxingSessionAdapter {
                           checkedAt: new Date().toISOString()
                         })
                       }
-                      return { value: chapters, warnings }
+                      return {
+                        value: chapters,
+                        warnings,
+                        ...(empty ? { empty: true as const } : {})
+                      }
                     },
                     async (): Promise<CourseStageResult<ChaoxingMaterialsGroup>> => {
                       const warnings: string[] = []
+                      if (options?.shouldSkipCourseMaterials?.(bundle.externalId) === true) {
+                        skippedMaterialCourseIds.add(bundle.externalId)
+                        completedMaterials += 1
+                        this.runtime.emit({
+                          phase: 'materials',
+                          message: `已跳过资料：${bundle.name}`,
+                          current: completedMaterials,
+                          total: bundles.length
+                        })
+                        return { value: null, warnings }
+                      }
                       let materials: ChaoxingMaterialsGroup | null = null
+                      let empty = false
                       try {
                         materials = await collectCourseMaterials(
                           this.runtime,
                           bundle,
                           warnings,
-                          courseCtx
+                          courseCtx,
+                          () => {
+                            empty = true
+                          }
                         )
                       } catch (error) {
                         if (this.runtime.isFatal(error, courseCtx)) throw error
@@ -430,7 +520,11 @@ export class ChaoxingSessionAdapter {
                           checkedAt: new Date().toISOString()
                         })
                       }
-                      return { value: materials, warnings }
+                      return {
+                        value: materials,
+                        warnings,
+                        ...(empty ? { empty: true as const } : {})
+                      }
                     }
                   ],
                   courseCtx
@@ -443,6 +537,12 @@ export class ChaoxingSessionAdapter {
                   value: null,
                   warnings: []
                 }) as CourseStageResult<ChaoxingMaterialsGroup>
+                if (chapterStageResult.empty === true) {
+                  emptyChapterCourseIds.add(bundle.externalId)
+                }
+                if (materialStageResult.empty === true) {
+                  emptyMaterialCourseIds.add(bundle.externalId)
+                }
                 return {
                   tasks: courseResult.tasks,
                   taskErrors: courseResult.errors,
@@ -493,7 +593,22 @@ export class ChaoxingSessionAdapter {
         schedule,
         errors,
         warnings,
-        checkedAt: new Date().toISOString()
+        checkedAt: new Date().toISOString(),
+        skippedCourseExternalIds: bundles
+          .filter((bundle) => skippedCourseIds.has(bundle.externalId))
+          .map((bundle) => bundle.externalId),
+        skippedChapterCourseExternalIds: bundles
+          .filter((bundle) => skippedChapterCourseIds.has(bundle.externalId))
+          .map((bundle) => bundle.externalId),
+        skippedMaterialCourseExternalIds: bundles
+          .filter((bundle) => skippedMaterialCourseIds.has(bundle.externalId))
+          .map((bundle) => bundle.externalId),
+        emptyChapterCourseExternalIds: bundles
+          .filter((bundle) => emptyChapterCourseIds.has(bundle.externalId))
+          .map((bundle) => bundle.externalId),
+        emptyMaterialCourseExternalIds: bundles
+          .filter((bundle) => emptyMaterialCourseIds.has(bundle.externalId))
+          .map((bundle) => bundle.externalId)
       }
     } catch (error) {
       rethrowRunError(run, ctx, error)
@@ -572,10 +687,21 @@ export class ChaoxingSessionAdapter {
       const warnings: string[] = []
       this.runtime.emit({ phase: 'chapters', message: '正在重试章节…', current: 1, total: 1 })
       // 单课程重试会额外扫描 knowledge/cards 附件，补齐全量同步不做的部分。
+      let chapterEmpty = false
       const chapters = await collectCourseValue(
         runCtx,
         warnings,
-        () => collectCourseChapters(this.runtime, course, true, warnings, runCtx),
+        () =>
+          collectCourseChapters(
+            this.runtime,
+            course,
+            options?.scanResources ?? true,
+            warnings,
+            runCtx,
+            () => {
+              chapterEmpty = true
+            }
+          ),
         (value) =>
           this.runtime.emitChunk(runCtx, {
             kind: 'course_chapters',
@@ -587,10 +713,14 @@ export class ChaoxingSessionAdapter {
       )
       throwIfCancelled(runCtx.signal)
       this.runtime.emit({ phase: 'materials', message: '正在重试资料…', current: 1, total: 1 })
+      let materialEmpty = false
       const materials = await collectCourseValue(
         runCtx,
         warnings,
-        () => collectCourseMaterials(this.runtime, course, warnings, runCtx),
+        () =>
+          collectCourseMaterials(this.runtime, course, warnings, runCtx, () => {
+            materialEmpty = true
+          }),
         (value) =>
           this.runtime.emitChunk(runCtx, {
             kind: 'course_materials',
@@ -609,6 +739,8 @@ export class ChaoxingSessionAdapter {
         notices: [],
         chapters: chapters ? [chapters] : [],
         materials: materials ? [materials] : [],
+        ...(chapterEmpty ? { emptyChapterCourseExternalIds: [course.externalId] } : {}),
+        ...(materialEmpty ? { emptyMaterialCourseExternalIds: [course.externalId] } : {}),
         schedule: null,
         errors: [...courseResult.errors],
         warnings: [...courseResult.warnings, ...warnings],

@@ -6,6 +6,7 @@ import type { ManualSyncResult } from '@shared/sync-controller'
 import type {
   AppNotice,
   BootstrapData,
+  ChaoxingSyncMode,
   Course,
   Exam,
   HomeworkDraftSummary,
@@ -188,7 +189,10 @@ interface AppModalsProps {
   onZoomIn: () => void
   onZoomOut: () => void
   onZoomReset: () => void
-  handleChaoxingSync: (force: boolean) => Promise<ManualSyncResult>
+  handleChaoxingSync: (
+    force?: boolean,
+    options?: { silent?: boolean; mode?: ChaoxingSyncMode }
+  ) => Promise<ManualSyncResult>
   handleSaveTask: (input: TaskUpsertInput) => Promise<void>
   handleTaskRefreshed: (task: Task) => void
   handleDraftSummaryChange: (taskId: string, summary: HomeworkDraftSummary | null) => void
@@ -406,7 +410,7 @@ export function AppModals({
         onCreateTask={() => openNewTaskEditor()}
         onCreateNote={handlePaletteCreateNote}
         onOpenDownloads={openDownloadManager}
-        onRefresh={() => void handleChaoxingSync(true).catch(() => undefined)}
+        onRefresh={() => void handleChaoxingSync(false, { mode: 'smart' }).catch(() => undefined)}
         onExportIcs={() => void handleExportScheduleIcs()}
         onRefreshActivities={() => void handleRefreshActivities()}
         onOpenQuickStart={() => setQuickStartOpen(true)}
@@ -437,7 +441,7 @@ export function AppModals({
             onRetrySyncFromVerification={() => {
               setPortalVerificationBanner(null)
               closePortal()
-              void handleChaoxingSync(true).catch(() => undefined)
+              void handleChaoxingSync(false, { mode: 'smart' }).catch(() => undefined)
             }}
             onLaunchHandled={handleLaunchHandled}
             onSuspend={invalidatePendingPortal}

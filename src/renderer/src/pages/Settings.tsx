@@ -6,6 +6,7 @@ import type {
   AppUpdateState,
   BootstrapData,
   ChaoxingSessionStatus,
+  ChaoxingSyncMode,
   Course,
   JwxtSnapshot,
   SyncStatus,
@@ -66,7 +67,10 @@ interface SettingsProps {
   onUpdateSettings: (patch: Partial<AppSettings>) => Promise<void>
   onSyncRun: () => Promise<SyncRunResult>
   onChaoxingCheck: () => Promise<ChaoxingSessionStatus>
-  onChaoxingSync: (force?: boolean) => Promise<ManualSyncResult>
+  onChaoxingSync: (
+    force?: boolean,
+    options?: { mode?: ChaoxingSyncMode }
+  ) => Promise<ManualSyncResult>
   onCancelSync?: () => Promise<boolean>
   accountBusy: boolean
   onConnectChaoxing: () => void

@@ -272,6 +272,7 @@ export function buildAppSync(
   handlers: Pick<
     AppSync,
     | 'handleTopSync'
+    | 'handleChaoxingDeepSync'
     | 'handleSyncRun'
     | 'handleChaoxingCheck'
     | 'handleChaoxingSync'

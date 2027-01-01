@@ -43,6 +43,7 @@ export interface ChaoxingCookieResult<T> {
   url: string | null
   value: T | null
   warnings: string[]
+  blocked?: boolean
 }
 
 export interface ChaoxingCookieCallOptions {

@@ -142,7 +142,7 @@ export async function fetchTaskDetail(
   ctx: PullContext
 ): Promise<TaskDetailResult> {
   try {
-    const { body, finalUrl, status } = await runtime.get(ctx, sourceUrl)
+    const { body, finalUrl, status } = await runtime.get(ctx, sourceUrl, undefined, 'net_request')
     throwIfCancelled(ctx.signal)
     if (status >= 400) {
       throw new ChaoxingAccessError('NETWORK', `学习通作业详情返回 ${status}`)
@@ -230,7 +230,7 @@ export async function fetchCourseTasks(
       item,
       externalId,
       platformStatusKind,
-      detailSkipped: ctx.shouldSkipTaskDetail?.(externalId, platformStatusKind) === true
+      detailSkipped: ctx.shouldSkipTaskDetail?.(externalId, platformStatusKind, item.title) === true
     }
   })
   const detailEligible = planned.filter((entry) => entry.item.url && !entry.detailSkipped)
@@ -267,7 +267,7 @@ export async function fetchCourseTasks(
     DETAIL_CONCURRENCY,
     async (entry) => {
       try {
-        const detail = await runtime.get(ctx, entry.item.url, listUrl)
+        const detail = await runtime.get(ctx, entry.item.url, listUrl, 'net_request')
         await runtime.abortableGap(DETAIL_GAP_MS, ctx)
         return {
           url: entry.item.url,

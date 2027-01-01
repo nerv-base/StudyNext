@@ -122,6 +122,7 @@ interface AppTopbarProps {
     | 'syncSnapshot'
     | 'topbarSyncIndicator'
     | 'handleTopSync'
+    | 'handleChaoxingDeepSync'
     | 'handleTopCancelSync'
     | 'syncOverlay'
     | 'topbarSyncMeta'
@@ -174,6 +175,7 @@ export function AppTopbar({
     syncSnapshot: { progress: syncProgress, cancelling: cancellingSync },
     topbarSyncIndicator,
     handleTopSync,
+    handleChaoxingDeepSync,
     handleTopCancelSync,
     syncOverlay,
     topbarSyncMeta
@@ -229,13 +231,19 @@ export function AppTopbar({
     : syncBusy
       ? '正在同步平台数据'
       : topbarSyncIndicator.label
-  const syncButtonTooltip = topbarSyncMeta
+  const baseSyncButtonTooltip = topbarSyncMeta
     ? topbarSyncMeta.tooltip
     : unipusBusy
       ? (unipus.progress?.message ?? '正在后台同步 U校园 数据…')
       : unipusConnected
         ? `${topbarSyncIndicator.tooltip}${unipusAuthenticated ? ' · 同时同步 U校园' : ''}`
         : topbarSyncIndicator.tooltip
+  const syncButtonTooltip =
+    data.chaoxing.authState === 'authenticated' &&
+    !syncBusy &&
+    topbarSyncIndicator.tone === 'online'
+      ? `快速增量同步（仅拉取新变动；深度全量刷新见账号菜单或设置页） · ${baseSyncButtonTooltip}`
+      : baseSyncButtonTooltip
 
   const navRef = useRef<HTMLElement | null>(null)
   const [slider, setSlider] = useState<{ left: number; width: number; ready: boolean }>({
@@ -552,6 +560,8 @@ export function AppTopbar({
               setAccountMenuOpen(false)
               void getStudyNextApi().app.openExternal('https://i.chaoxing.com/base')
             }}
+            onDeepSyncChaoxing={handleChaoxingDeepSync}
+            syncingChaoxing={isSyncingNow}
             secondaryAccounts={secondaryAccounts}
           />
 

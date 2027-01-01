@@ -73,7 +73,7 @@ export function emitChunk(ctx: PullContext, chunk: ChaoxingPullChunk): void {
   }
 }
 
-/** 所有 HTTP 调用都必须经过这里：同一轮同步的在途请求数永不超过 4。 */
+/** 所有 HTTP 调用都必须经过这里：同一轮同步的在途请求数永不超过 2。 */
 export function requestLimited(
   client: SessionHttpClient,
   ctx: PullContext,

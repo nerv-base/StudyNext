@@ -11,8 +11,10 @@ import type {
   BatchRetryResult,
   BootstrapData,
   ChaoxingLogoutResult,
+  ChaoxingRetryCourseOptions,
   ChaoxingSessionStatus,
   ChaoxingAvatarUpdatedEvent,
+  ChaoxingSyncMode,
   ChaoxingWebLoginResult,
   Course,
   CourseActivitiesSnapshot,
@@ -185,17 +187,19 @@ const api: StudyNextApi = {
       ipcRenderer.invoke(IPC.chaoxingCheck, operationId) as Promise<ChaoxingSessionStatus>,
     completeWebLogin: () =>
       ipcRenderer.invoke(IPC.chaoxingCompleteWebLogin) as Promise<ChaoxingWebLoginResult>,
-    sync: (force?: boolean, operationId?: string) =>
+    sync: (force?: boolean, operationId?: string, mode?: ChaoxingSyncMode) =>
       ipcRenderer.invoke(
         IPC.chaoxingSync,
         force === true,
-        operationId
+        operationId,
+        mode
       ) as Promise<ChaoxingSessionStatus>,
-    retryCourse: (courseId: string, operationId?: string) =>
+    retryCourse: (courseId: string, operationId?: string, options?: ChaoxingRetryCourseOptions) =>
       ipcRenderer.invoke(
         IPC.chaoxingRetryCourse,
         courseId,
-        operationId
+        operationId,
+        options
       ) as Promise<ChaoxingSessionStatus>,
     cancel: (operationId?: string) =>
       ipcRenderer.invoke(IPC.chaoxingCancel, operationId) as Promise<ChaoxingSessionStatus>,

@@ -164,6 +164,7 @@ export interface CourseWorkspaceProps {
   onOpenOfficial: (course: Course) => void
   onOpenPortalUrl?: (url: string, successMessage?: string) => void
   onRetryCourse: (course: Course) => Promise<void>
+  onEnsureCourseFresh?: ((courseId: string) => void) | undefined
   onTogglePoint: (point: StudyPoint, completed: boolean) => Promise<void>
   onOpenChapter: (course: Course, chapter: Chapter) => Promise<void>
   onOpenResource: (resource: ChapterResource, fallbackSectionUrl?: string | null) => Promise<void>

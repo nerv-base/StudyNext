@@ -272,9 +272,13 @@ export function isBlockedBody(body: string): boolean {
 }
 
 export function isBlockedResponse(
-  response: Pick<SessionHttpResponse, 'finalUrl' | 'body'>
+  response: Pick<SessionHttpResponse, 'finalUrl' | 'body'> & { status?: number }
 ): boolean {
-  return /antispiderShowVerify/i.test(response.finalUrl) || isBlockedBody(response.body)
+  return (
+    response.status === 429 ||
+    /antispiderShowVerify/i.test(response.finalUrl) ||
+    isBlockedBody(response.body)
+  )
 }
 
 function safeChaoxingUrl(raw: string | null | undefined, base?: string): string | null {
@@ -327,10 +331,17 @@ export function validateHtmlResponse(
   response: SessionHttpResponse,
   url: string
 ): SessionHttpResponse {
-  if (isBlockedResponse(response)) {
+  if (/antispiderShowVerify/i.test(response.finalUrl) || isBlockedBody(response.body)) {
     throw new ChaoxingAccessError(
       'BLOCKED',
       '学习通返回安全验证页，请本人在 Portal 完成验证后重试',
+      resolveBlockedChallengeUrl(response, response.finalUrl || url)
+    )
+  }
+  if (response.status === 429) {
+    throw new ChaoxingAccessError(
+      'BLOCKED',
+      '学习通触发请求频率限制（HTTP 429），已暂停自动同步，请稍后再试',
       resolveBlockedChallengeUrl(response, response.finalUrl || url)
     )
   }

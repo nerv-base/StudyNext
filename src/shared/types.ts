@@ -86,25 +86,30 @@ export type PlatformStatusKind =
   | 'done'
   | 'unknown'
 
+export type ChaoxingSyncMode = 'auto' | 'smart' | 'deep'
+
+export interface ChaoxingRetryCourseOptions {
+  scanResources?: boolean
+  silent?: boolean
+  onlyIfStaleMs?: number
+}
+
 export interface ChaoxingLogoutResult {
   workspaceRestarting: boolean
   status: ChaoxingSessionStatus
 }
-
 export interface ChaoxingWebLoginResult {
   status: ChaoxingSessionStatus
   accountBound: boolean
   workspaceRestarting: boolean
   platformUid: string | null
 }
-
 export interface ChaoxingAvatarUpdatedEvent {
   uid: string
   generation: number
   requestId: number
   avatarUrl: string
 }
-
 export interface ChaoxingSessionStatus {
   authState: ChaoxingAuthState
   connection: 'web_session'
@@ -151,9 +156,7 @@ export interface ChaoxingSessionStatus {
   /** 最近一次触发安全验证时捕获的官方验证页或受阻页地址（仅 HTTPS 白名单学习通域名，绝不写入诊断/备份）。 */
   challengeUrl?: string | null
 }
-
 export type UnipusAuthState = 'unknown' | 'logged_out' | 'authenticated' | 'expired'
-
 export interface UnipusSessionStatus {
   authState: UnipusAuthState
   connection: 'web_session'
@@ -179,12 +182,10 @@ export interface UnipusSessionStatus {
   failedSections: number
   warnings: string[]
 }
-
 export interface UnipusWebLoginResult {
   status: UnipusSessionStatus
   accountBound: boolean
 }
-
 export interface UnipusLoginDetectedEvent {
   source?: 'view'
   outcome: 'authenticated' | 'error'
@@ -192,17 +193,14 @@ export interface UnipusLoginDetectedEvent {
   accountBound: boolean
   error?: string | null
 }
-
 export interface UnipusLogoutResult {
   status: UnipusSessionStatus
   clearedLocalData: boolean
 }
-
 export interface UnipusSyncRequest {
   force?: boolean
   reason?: 'manual' | 'auto'
 }
-
 export interface UnipusLogoutRequest {
   clearLocalData?: boolean
 }
@@ -1351,8 +1349,16 @@ export interface StudyNextApi {
     status: () => Promise<ChaoxingSessionStatus>
     check: (operationId?: string) => Promise<ChaoxingSessionStatus>
     completeWebLogin: () => Promise<ChaoxingWebLoginResult>
-    sync: (force?: boolean, operationId?: string) => Promise<ChaoxingSessionStatus>
-    retryCourse: (courseId: string, operationId?: string) => Promise<ChaoxingSessionStatus>
+    sync: (
+      force?: boolean,
+      operationId?: string,
+      mode?: ChaoxingSyncMode
+    ) => Promise<ChaoxingSessionStatus>
+    retryCourse: (
+      courseId: string,
+      operationId?: string,
+      options?: ChaoxingRetryCourseOptions
+    ) => Promise<ChaoxingSessionStatus>
     cancel: (operationId?: string) => Promise<ChaoxingSessionStatus>
     onSyncProgress: (callback: (event: SyncProgressEvent) => void) => () => void
     onSyncDataUpdated: (callback: (event: SyncDataUpdatedEvent) => void) => () => void

@@ -24,6 +24,8 @@ export const UI_ZOOM_MAX = 1.35
 export const UI_ZOOM_STEP = 0.05
 export const UI_ZOOM_PRESETS = [0.75, 0.8, 0.85, 0.9, 0.95, 1, 1.1, 1.25] as const
 
+export const AUTO_SYNC_RESUME_MIN_MINUTES = 10
+
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'system',
   closeToTray: true,
@@ -35,7 +37,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   catchUpMissedReminders: true,
   trustedSsoDomains: [],
   downloadDirectory: '',
-  autoRefreshMinutes: 5,
+  autoRefreshMinutes: 15,
   unipusAutoSyncEnabled: false,
   jwxtBaseUrl: '',
   jwxtLoginEntryUrl: '',

@@ -1158,35 +1158,44 @@ describe('学习通会话状态机', () => {
   it('reports a 61-course pull as partial without advancing the last complete sync', async () => {
     const store = new StudyNextStore(':memory:')
     let courseCount = 1
-    const adapter = new ChaoxingSessionAdapter({
-      countCookieDomains: async () => 1,
-      request: async ({ url }) => {
-        const path = new URL(url).pathname
-        let body = ''
-        if (path === '/base') body = '<div id="frame_content"></div><div>个人空间</div>'
-        else if (path.endsWith('/courses/list')) {
-          const rows = Array.from(
-            { length: courseCount },
-            (_, i) =>
-              `<li><a href="/visit/stucoursemiddle?courseid=${1000 + i}&clazzid=2001&cpi=3001">
+    const adapter = new ChaoxingSessionAdapter(
+      {
+        countCookieDomains: async () => 1,
+        request: async ({ url }) => {
+          const path = new URL(url).pathname
+          let body = ''
+          if (path === '/base') body = '<div id="frame_content"></div><div>个人空间</div>'
+          else if (path.endsWith('/courses/list')) {
+            const rows = Array.from(
+              { length: courseCount },
+              (_, i) =>
+                `<li><a href="/visit/stucoursemiddle?courseid=${1000 + i}&clazzid=2001&cpi=3001">
               <span class="course-name" title="课程 ${i}">课程 ${i}</span>
             </a></li>`
-          )
-          body = `<ul class="course-list">${rows.join('')}</ul>`
-        } else if (path.endsWith('/stucoursemiddle')) body = '<input name="enc" value="fixture">'
-        else if (path.endsWith('/studentcourse')) body = '暂无章节'
-        else if (path.endsWith('/stu-datalist')) body = '暂无资料'
-        else if (path.endsWith('/examlist')) body = '暂无符合条件的考试'
-        else if (path.endsWith('/getNoticeList')) body = JSON.stringify({ notices: { list: [] } })
-        else if (path.endsWith('/getMyLessons')) {
-          body = JSON.stringify({
-            result: 1,
-            data: { curriculum: { maxWeek: 1 }, lessonArray: [] }
-          })
+            )
+            body = `<ul class="course-list">${rows.join('')}</ul>`
+          } else if (path.endsWith('/stucoursemiddle')) body = '<input name="enc" value="fixture">'
+          else if (path.endsWith('/studentcourse')) body = '暂无章节'
+          else if (path.endsWith('/stu-datalist')) body = '暂无资料'
+          else if (path.endsWith('/examlist')) body = '暂无符合条件的考试'
+          else if (path.endsWith('/getNoticeList')) body = JSON.stringify({ notices: { list: [] } })
+          else if (path.endsWith('/getMyLessons')) {
+            body = JSON.stringify({
+              result: 1,
+              data: { curriculum: { maxWeek: 1 }, lessonArray: [] }
+            })
+          }
+          return { status: 200, finalUrl: url, body, transport: 'session_fetch' }
         }
-        return { status: 200, finalUrl: url, body, transport: 'session_fetch' }
-      }
-    })
+      },
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { defaultRequestPacingMs: 0, defaultRequestJitterMs: 0 }
+    )
     const service = new ChaoxingSessionService(store, adapter)
     try {
       vi.setSystemTime(new Date('2026-12-10T00:00:00Z'))

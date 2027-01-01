@@ -7,6 +7,8 @@ import { JWXT_CAPTURE_KINDS } from '@shared/jwxt-contract'
 import type { ChaoxingWebLoginResult } from '@shared/types'
 import {
   ananasObjectIdSchema,
+  chaoxingRetryCourseOptionsSchema,
+  chaoxingSyncModeSchema,
   jwxtAdapterOverrideSchema,
   jwxtLoginEntryUrlSchema,
   unipusLogoutSchema,
@@ -98,28 +100,39 @@ export function registerPlatformIpc(ctx: IpcDomainContext): void {
       chaoxing.finishOwnedOperation(op.id)
     }
   })
-  handle(IPC.chaoxingSync, async (_event, force, operationId?: unknown) => {
+  handle(IPC.chaoxingSync, async (_event, force, operationId?: unknown, mode?: unknown) => {
     const opId = parseOperationId(operationId)
+    const parsedMode = mode === undefined ? undefined : parseInput(chaoxingSyncModeSchema, mode)
     const status = await chaoxing.sync(force === true, {
       ...(opId ? { operationId: opId } : {}),
+      ...(parsedMode ? { mode: parsedMode } : {}),
       beforePull: (signal) => requireVerifiedActiveAccount(signal)
     })
     await persistAuthenticatedSessionCookies(status)
     scheduler.refresh()
     return status
   })
-  handle(IPC.chaoxingRetryCourse, async (_event, courseId, operationId?: unknown) => {
-    if (typeof courseId !== 'string' || courseId.length === 0 || courseId.length > 200) {
-      throw new Error('课程 ID 无效')
+  handle(
+    IPC.chaoxingRetryCourse,
+    async (_event, courseId, operationId?: unknown, retryOptions?: unknown) => {
+      if (typeof courseId !== 'string' || courseId.length === 0 || courseId.length > 200) {
+        throw new Error('课程 ID 无效')
+      }
+      const opId = parseOperationId(operationId)
+      const retry =
+        retryOptions === undefined
+          ? undefined
+          : parseInput(chaoxingRetryCourseOptionsSchema, retryOptions)
+      const status = await chaoxing.retryCourse(courseId, {
+        ...(opId ? { operationId: opId } : {}),
+        ...(retry?.scanResources !== undefined ? { scanResources: retry.scanResources } : {}),
+        ...(retry?.onlyIfStaleMs !== undefined ? { onlyIfStaleMs: retry.onlyIfStaleMs } : {}),
+        beforePull: (signal) => requireVerifiedActiveAccount(signal)
+      })
+      scheduler.refresh()
+      return status
     }
-    const opId = parseOperationId(operationId)
-    const status = await chaoxing.retryCourse(courseId, {
-      ...(opId ? { operationId: opId } : {}),
-      beforePull: (signal) => requireVerifiedActiveAccount(signal)
-    })
-    scheduler.refresh()
-    return status
-  })
+  )
   handle(IPC.chaoxingCancel, (_event, operationId?: unknown) =>
     chaoxing.cancel(parseOperationId(operationId))
   )

@@ -9,6 +9,7 @@ import {
   Minus,
   Moon,
   Plus,
+  RefreshCw,
   RotateCcw,
   Settings as SettingsIcon,
   Sun,
@@ -187,6 +188,8 @@ export interface TopbarAccountMenuProps {
   onOpenFeedback?: (() => void) | undefined
   onToggleTheme: () => void
   onOpenExternalHome: () => void
+  onDeepSyncChaoxing?: (() => void) | undefined
+  syncingChaoxing?: boolean | undefined
   /** 已接入的第三方平台（仅在已接入时传入），渲染在账号菜单底部。 */
   secondary?: TopbarSecondaryAccount | undefined
   /** 多个已接入的第三方平台（如 U校园 + 教务系统）；与 `secondary` 同时存在时依次渲染。 */
@@ -274,6 +277,8 @@ export function TopbarAccountMenu({
   onOpenFeedback,
   onToggleTheme,
   onOpenExternalHome,
+  onDeepSyncChaoxing,
+  syncingChaoxing,
   secondary,
   secondaryAccounts
 }: TopbarAccountMenuProps): JSX.Element {
@@ -324,6 +329,22 @@ export function TopbarAccountMenu({
               {authenticated ? <LogOut size={13} /> : <LogIn size={13} />}
               <span>{authenticated ? '退出登录 / 切换账号' : '登录学习通'}</span>
             </button>
+            {authenticated && onDeepSyncChaoxing ? (
+              <button
+                type="button"
+                className={menuCx('studio-popover-item')}
+                data-testid="topbar-deep-sync"
+                disabled={accountBusy || syncingChaoxing}
+                title="忽略缓存，完整重拉课表、全部课程章节、资料与历史作业"
+                onClick={() => {
+                  onToggleOpen()
+                  onDeepSyncChaoxing()
+                }}
+              >
+                <RefreshCw size={13} />
+                <span>深度全量刷新学习通</span>
+              </button>
+            ) : null}
             <div className={menuCx('studio-popover-divider')} />
             <button
               type="button"

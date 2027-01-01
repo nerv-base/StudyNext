@@ -27,6 +27,7 @@ export function useCourseWorkspaceController(props: CourseWorkspaceProps) {
     downloadPanelOpen,
     onDownloadPanelHandled,
     onSelectCourse,
+    onEnsureCourseFresh,
     focusChapterId,
     onFocusChapterHandled,
     focusActivityId,
@@ -114,6 +115,16 @@ export function useCourseWorkspaceController(props: CourseWorkspaceProps) {
     attentionOnly,
     sourceFilter
   })
+
+  const lastCheckedCourseIdRef = useRef<string | null>(null)
+  const selectedCourseId = data.activeCourse?.id ?? null
+  const selectedCourseSource = data.activeCourse?.source ?? null
+  useEffect(() => {
+    if (readOnly || !selectedCourseId || selectedCourseSource !== 'chaoxing') return
+    if (lastCheckedCourseIdRef.current === selectedCourseId) return
+    lastCheckedCourseIdRef.current = selectedCourseId
+    onEnsureCourseFresh?.(selectedCourseId)
+  }, [readOnly, selectedCourseId, selectedCourseSource, onEnsureCourseFresh])
 
   const clearAllFilters = useCallback((): void => {
     setCourseQuery('')

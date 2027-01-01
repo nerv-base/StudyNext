@@ -141,6 +141,11 @@ async function fetchNoticesViaHttp(
         : null
     if (!notices || !Array.isArray(notices.list)) return null
     collected.push(...notices.list)
+    const knownNoticeExternalIds = ctx.knownNoticeExternalIds
+    if (knownNoticeExternalIds && knownNoticeExternalIds.size > 0) {
+      const pageRecords = parseNoticeList(JSON.stringify({ notices: { list: notices.list } }))
+      if (pageRecords.some((record) => knownNoticeExternalIds.has(record.externalId))) break
+    }
     const next = Number(notices.lastGetId ?? 0)
     if (notices.list.length === 0 || !Number.isFinite(next) || next <= 0 || next === lastValue) {
       break

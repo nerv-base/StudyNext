@@ -121,6 +121,21 @@ export const jwxtTrustedDomainsSchema = z
   .max(MAX_JWXT_TRUSTED_DOMAINS)
   .transform(normalizeJwxtTrustedDomains)
 
+export const chaoxingSyncModeSchema = z.enum(['auto', 'smart', 'deep'])
+
+export const chaoxingRetryCourseOptionsSchema = z
+  .object({
+    scanResources: z.boolean().optional(),
+    silent: z.boolean().optional(),
+    onlyIfStaleMs: z
+      .number()
+      .int()
+      .min(0)
+      .max(24 * 60 * 60 * 1000)
+      .optional()
+  })
+  .strict()
+
 export const settingsPatchSchema = z
   .object({
     theme: z.enum(['system', 'light', 'dark']).optional(),

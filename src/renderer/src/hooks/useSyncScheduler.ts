@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { AUTO_SYNC_RESUME_MIN_MINUTES } from '@shared/constants'
 import { isSyncStale } from '@shared/domain'
 
 export type AutoSyncReason = 'startup' | 'interval' | 'resume'
@@ -16,7 +17,7 @@ export interface SyncSchedulerOptions {
  *
  * - 页面组件不各自注册 timer。
  * - 启动后检查一次；前台每 30 秒 tick 一次，由数据新鲜度决定是否真正同步。
- * - 从后台恢复时，数据超过 1 分钟就检查（长间隔设置下也不会等满 5/10/15 分钟）。
+ * - 从后台恢复时，按 min(刷新间隔, 10 分钟) 判断新鲜度，长间隔下也不会等满 15 分钟。
  * - 所有触发都经过 canRun() 与 isSyncStale()，避免重复、并发和 Portal 干扰。
  * - 失败后指数退避：1、2、4 分钟，最多 8 分钟；成功立即清零。
  */
@@ -41,7 +42,10 @@ export function useSyncScheduler({
     const check = async (reason: AutoSyncReason): Promise<void> => {
       if (!canRunRef.current()) return
       if (Date.now() < nextAllowedAtRef.current) return
-      const threshold = reason === 'resume' ? Math.min(intervalMinutes, 1) : intervalMinutes
+      const threshold =
+        reason === 'resume'
+          ? Math.min(intervalMinutes, AUTO_SYNC_RESUME_MIN_MINUTES)
+          : intervalMinutes
       if (!isSyncStale(getLastSyncAtRef.current(), threshold)) return
       const ok = await runRef.current(reason)
       if (ok) {
