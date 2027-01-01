@@ -97,6 +97,7 @@ interface PlatformVerificationResult {
 
 interface WorkflowStep {
   name?: string
+  id?: string
   uses?: string
   run?: string
   shell?: string
@@ -109,6 +110,7 @@ interface WorkflowStep {
 interface WorkflowJob {
   name?: string
   'runs-on'?: string
+  outputs?: Record<string, string>
   needs?: string | string[]
   strategy?: {
     'fail-fast'?: boolean
@@ -1212,19 +1214,31 @@ describe('GitHub Actions workflows', () => {
     const macE2e = findStep(mac, (step) => (step.run ?? '').includes('npx playwright test'))
     expectE2eStep(macE2e, false)
     const macPackaging = findStep(mac, (step) => (step.run ?? '').includes('npm run build:mac'))
+    expect(macPackaging.id).toBe('package-mac')
+    expect(mac.outputs?.mac_signed).toBe('${{ steps.package-mac.outputs.mac_signed }}')
     expect(macPackaging.shell).toBe('bash')
-    for (const secret of [
-      'MAC_CSC_LINK',
-      'MAC_CSC_KEY_PASSWORD',
-      'APPLE_ID',
-      'APPLE_APP_SPECIFIC_PASSWORD',
-      'APPLE_TEAM_ID'
-    ]) {
-      expect(macPackaging.env?.[secret]).toBe(`\${{ secrets.${secret} }}`)
+    for (const [envName, secretName] of [
+      ['MACOS_CERTIFICATE', 'MACOS_CERTIFICATE'],
+      ['MACOS_CERTIFICATE_PASSWORD', 'MACOS_CERTIFICATE_PASSWORD'],
+      ['ORG_APPLE_API_KEY', 'APPLE_API_KEY'],
+      ['ORG_APPLE_API_KEY_ID', 'APPLE_API_KEY_ID'],
+      ['ORG_APPLE_API_ISSUER', 'APPLE_API_ISSUER'],
+      ['ORG_APPLE_TEAM_ID', 'APPLE_TEAM_ID']
+    ] as const) {
+      expect(macPackaging.env?.[envName]).toBe(`\${{ secrets.${secretName} }}`)
     }
-    expect(macPackaging.run).toContain('export CSC_LINK="$MAC_CSC_LINK"')
-    expect(macPackaging.run).toContain('export CSC_KEY_PASSWORD="$MAC_CSC_KEY_PASSWORD"')
-    expect(macPackaging.run).toContain('export CSC_IDENTITY_AUTO_DISCOVERY=false')
+    for (const snippet of [
+      'trap \'rm -f "$CERT_FILE" "$API_KEY_FILE"\' EXIT',
+      'export CSC_LINK="$CERT_FILE"',
+      'export CSC_KEY_PASSWORD="$MACOS_CERTIFICATE_PASSWORD"',
+      'export CSC_IDENTITY_AUTO_DISCOVERY=false',
+      'codesign --verify --deep --strict',
+      'xcrun notarytool submit',
+      'xcrun stapler staple',
+      'xcrun stapler validate'
+    ]) {
+      expect(macPackaging.run).toContain(snippet)
+    }
     expect(uploadPaths(mac)).toEqual(
       expect.arrayContaining(['release/*.dmg', 'release/manifest-darwin.json'])
     )
@@ -1265,11 +1279,11 @@ describe('GitHub Actions workflows', () => {
     )
     expect(notesStep.shell).toBe('bash')
     expect(notesStep.env?.RELEASE_TAG).toBe('${{ github.ref_name }}')
-    expect(notesStep.env?.MAC_CSC_LINK).toBe('${{ secrets.MAC_CSC_LINK }}')
-    expect(notesStep.run).toContain('if [ -n "${MAC_CSC_LINK:-}" ]')
+    expect(notesStep.env?.MAC_SIGNED).toBe('${{ needs.build-mac.outputs.mac_signed }}')
+    expect(notesStep.run).toContain('if [ "${MAC_SIGNED:-}" = "true" ]')
     expect(notesStep.run).toContain('extra_args+=(--mac-signed)')
     expect(normalizeWhitespace(notesStep.run ?? '')).toContain(
-      'node scripts/generate-release-notes.cjs "$RELEASE_TAG" "$RUNNER_TEMP/release-notes.md" dist-release --manifest dist-release/release-manifest.json'
+      'node scripts/generate-release-notes.cjs "$RELEASE_TAG" "$RUNNER_TEMP/release-notes.md" dist-release --manifest dist-release/release-manifest.json "${extra_args[@]}"'
     )
 
     const metadataUpload = findStep(publish, (step) => step.uses === 'actions/upload-artifact@v4')
@@ -1288,6 +1302,10 @@ describe('GitHub Actions workflows', () => {
     expect(publishStep.env?.RELEASE_TAG).toBe('${{ github.ref_name }}')
     const publishRun = normalizeWhitespace(publishStep.run ?? '')
     for (const part of [
+      'if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then',
+      'gh release upload "$RELEASE_TAG"',
+      '--clobber',
+      'gh release edit "$RELEASE_TAG"',
       'gh release create "$RELEASE_TAG"',
       'dist-release/*.exe',
       'dist-release/*.blockmap',

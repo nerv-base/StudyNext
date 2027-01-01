@@ -104,6 +104,8 @@ jobs:
   build-mac:
     name: Build macOS Release
     runs-on: macos-latest
+    outputs:
+      mac_signed: ${{ steps.package-mac.outputs.mac_signed }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -146,21 +148,65 @@ jobs:
           tests/e2e/external-connectors.spec.ts
 
       - name: Build and verify macOS release
+        id: package-mac
         shell: bash
         env:
-          MAC_CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
-          MAC_CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          ORG_APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          ORG_APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          ORG_APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          ORG_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          if [ -n "${MAC_CSC_LINK:-}" ]; then
-            export CSC_LINK="$MAC_CSC_LINK"
-            export CSC_KEY_PASSWORD="$MAC_CSC_KEY_PASSWORD"
+          set -euo pipefail
+          CERT_FILE="$RUNNER_TEMP/studynext-signing-cert.p12"
+          API_KEY_FILE="$RUNNER_TEMP/studynext-notary-key.p8"
+          trap 'rm -f "$CERT_FILE" "$API_KEY_FILE"' EXIT
+
+          MAC_SIGNED=false
+          MAC_NOTARIZE=false
+          if [ -n "${MACOS_CERTIFICATE:-}" ] && [ -n "${MACOS_CERTIFICATE_PASSWORD:-}" ]; then
+            printf '%s' "$MACOS_CERTIFICATE" | base64 --decode > "$CERT_FILE"
+            export CSC_LINK="$CERT_FILE"
+            export CSC_KEY_PASSWORD="$MACOS_CERTIFICATE_PASSWORD"
+            if [ -n "${ORG_APPLE_API_KEY:-}" ] && [ -n "${ORG_APPLE_API_KEY_ID:-}" ] && [ -n "${ORG_APPLE_API_ISSUER:-}" ]; then
+              if [[ "$ORG_APPLE_API_KEY" == *"BEGIN PRIVATE KEY"* ]]; then
+                printf '%s\n' "$ORG_APPLE_API_KEY" > "$API_KEY_FILE"
+              else
+                printf '%s' "$ORG_APPLE_API_KEY" | base64 --decode > "$API_KEY_FILE"
+              fi
+              export APPLE_API_KEY="$API_KEY_FILE"
+              export APPLE_API_KEY_ID="$ORG_APPLE_API_KEY_ID"
+              export APPLE_API_ISSUER="$ORG_APPLE_API_ISSUER"
+              if [ -n "${ORG_APPLE_TEAM_ID:-}" ]; then
+                export APPLE_TEAM_ID="$ORG_APPLE_TEAM_ID"
+              fi
+              MAC_NOTARIZE=true
+            fi
           else
             export CSC_IDENTITY_AUTO_DISCOVERY=false
           fi
+
           npm run build:mac
+
+          if [ "$MAC_NOTARIZE" = "true" ]; then
+            for app_bundle in release/mac-arm64/StudyNext.app release/mac/StudyNext.app; do
+              codesign --verify --deep --strict --verbose=2 "$app_bundle"
+              xcrun stapler validate -v "$app_bundle"
+            done
+            for dmg in release/StudyNext-*-arm64.dmg release/StudyNext-*-x64.dmg; do
+              xcrun notarytool submit "$dmg" \
+                --key "$API_KEY_FILE" \
+                --key-id "$APPLE_API_KEY_ID" \
+                --issuer "$APPLE_API_ISSUER" \
+                --wait
+              xcrun stapler staple -v "$dmg"
+              xcrun stapler validate -v "$dmg"
+            done
+            MAC_SIGNED=true
+          fi
+
+          echo "mac_signed=$MAC_SIGNED" >> "$GITHUB_OUTPUT"
           STUDYNEXT_TEST_BACKGROUND=1 node scripts/verify-packaged.cjs
           node scripts/generate-release-manifest.cjs --platform darwin --out release/manifest-darwin.json
           node scripts/verify-release.cjs --platform darwin --manifest release/manifest-darwin.json
@@ -275,13 +321,13 @@ jobs:
         shell: bash
         env:
           RELEASE_TAG: ${{ github.ref_name }}
-          MAC_CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          MAC_SIGNED: ${{ needs.build-mac.outputs.mac_signed }}
         run: |
           if [[ "${GITHUB_REF:-}" != refs/tags/v* ]]; then
             RELEASE_TAG="v$(node -p "require('./package.json').version")"
           fi
           extra_args=()
-          if [ -n "${MAC_CSC_LINK:-}" ]; then
+          if [ "${MAC_SIGNED:-}" = "true" ]; then
             extra_args+=(--mac-signed)
           fi
           node scripts/generate-release-notes.cjs "$RELEASE_TAG" "$RUNNER_TEMP/release-notes.md" dist-release --manifest dist-release/release-manifest.json "${extra_args[@]}"
@@ -304,14 +350,30 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          gh release create "$RELEASE_TAG" \
-            dist-release/*.exe \
-            dist-release/*.blockmap \
-            dist-release/*.dmg \
-            dist-release/*.AppImage \
-            dist-release/*.deb \
-            dist-release/release-manifest.json \
-            dist-release/SHA256SUMS.txt \
-            --title "StudyNext $RELEASE_TAG" \
-            --notes-file "$RUNNER_TEMP/release-notes.md" \
-            --latest
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" \
+              dist-release/*.exe \
+              dist-release/*.blockmap \
+              dist-release/*.dmg \
+              dist-release/*.AppImage \
+              dist-release/*.deb \
+              dist-release/release-manifest.json \
+              dist-release/SHA256SUMS.txt \
+              --clobber
+            gh release edit "$RELEASE_TAG" \
+              --title "StudyNext $RELEASE_TAG" \
+              --notes-file "$RUNNER_TEMP/release-notes.md" \
+              --latest
+          else
+            gh release create "$RELEASE_TAG" \
+              dist-release/*.exe \
+              dist-release/*.blockmap \
+              dist-release/*.dmg \
+              dist-release/*.AppImage \
+              dist-release/*.deb \
+              dist-release/release-manifest.json \
+              dist-release/SHA256SUMS.txt \
+              --title "StudyNext $RELEASE_TAG" \
+              --notes-file "$RUNNER_TEMP/release-notes.md" \
+              --latest
+          fi
