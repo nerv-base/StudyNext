@@ -361,6 +361,7 @@ jobs:
               dist-release/SHA256SUMS.txt \
               --clobber
             gh release edit "$RELEASE_TAG" \
+              --draft=false \
               --title "StudyNext $RELEASE_TAG" \
               --notes-file "$RUNNER_TEMP/release-notes.md" \
               --latest

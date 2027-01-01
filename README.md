@@ -240,7 +240,7 @@ StudyNext 是开源项目自建安装包，暂未购买商业代码签名证书�
 
 **macOS 12+（Apple Silicon / Intel）** · [**Apple Silicon (M 系列) DMG**](https://github.com/nerv-base/StudyNext/releases/download/v0.9.0/StudyNext-0.9.0-arm64.dmg) · [**Intel (x64) DMG**](https://github.com/nerv-base/StudyNext/releases/download/v0.9.0/StudyNext-0.9.0-x64.dmg)
 
-下载对应芯片的 `.dmg`，打开后将 `StudyNext.app` 拖入「应用程序」。构建已启用 `hardenedRuntime: true` 与 `build/entitlements.mac.plist`；若当前版本尚未接入 Apple 公证而在首次打开时被 Gatekeeper 拦截，请右键 `StudyNext.app` 选择「打开」，或前往「系统设置 → 隐私与安全性 → 仍要打开」；也可在终端执行 `xattr -cr /Applications/StudyNext.app`。
+下载对应芯片的 `.dmg`，打开后将 `StudyNext.app` 拖入「应用程序」即可直接打开使用。正式发布的 macOS 安装包已启用 `hardenedRuntime: true` 并通过 **Apple Developer ID 签名与苹果公证（Notarization）**（`.app` 与 `.dmg` 均已装订公证票据），首次打开无需额外放行；如自行从源码构建未签名包遇到 Gatekeeper 拦截，可右键「打开」或执行 `xattr -cr /Applications/StudyNext.app`。
 
 **Linux x64（AppImage / deb）** · [**下载 AppImage**](https://github.com/nerv-base/StudyNext/releases/download/v0.9.0/StudyNext-0.9.0-x86_64.AppImage) · [**下载 Debian / Ubuntu .deb**](https://github.com/nerv-base/StudyNext/releases/download/v0.9.0/StudyNext-0.9.0-amd64.deb)
 
