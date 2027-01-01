@@ -1854,7 +1854,10 @@ describe('JWXT cross-source campus bell calibration', () => {
       schedule: realSchedule
     }
     const schedulePayload = {
-      semesterStart: '2026-08-31',
+      semesterStart: (() => {
+        const [, startYear, endYear] = semester.match(/(\d{4})-(\d{4})/) ?? []
+        return semester.includes('秋季') ? `${startYear}-08-31` : `${endYear}-03-01`
+      })(),
       maxWeek: 16,
       currentWeek: 1,
       sections: [],
