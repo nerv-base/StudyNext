@@ -5,14 +5,20 @@ import { UNKNOWN_DUE_AT } from '@shared/constants'
 import { StudyNextStore } from '../../src/main/storage/store'
 import {
   ChaoxingAccessError,
+  ChaoxingSessionAdapter,
   type ChaoxingAdapterLike,
   type ChaoxingPullOptions,
   type ChaoxingPullResult
 } from '../../src/main/integrations/chaoxing/adapter'
+import type {
+  SessionHttpClient,
+  SessionHttpRequest
+} from '../../src/main/integrations/chaoxing/session-client'
 import { ChaoxingSessionService } from '../../src/main/integrations/chaoxing/service'
 import {
   buildColdCourseSkip,
   buildCourseContentSkipPredicates,
+  buildPullPacingOptions,
   buildSmartTaskDetailSkip,
   CHAOXING_COURSE_CHAPTERS_SYNCED_AT_META_KEY,
   CHAOXING_COURSE_MATERIALS_SYNCED_AT_META_KEY,
@@ -74,6 +80,25 @@ function chapterResult(
   }
 }
 
+function chapterBundle(
+  courseExternalId: string,
+  externalId: string
+): NonNullable<ChaoxingPullResult['chapters']>[number] {
+  return {
+    ...chapterResult(courseExternalId),
+    chapters: [
+      {
+        externalId,
+        title: `章节 ${externalId}`,
+        sortOrder: 0,
+        progress: 0,
+        contentSections: [],
+        sections: []
+      }
+    ]
+  }
+}
+
 function materialGroup(
   courseExternalId = '100:201'
 ): NonNullable<ChaoxingPullResult['materials']>[number] {
@@ -92,6 +117,28 @@ function materialGroup(
     ]
   }
 }
+
+function taskRecord(
+  courseExternalId: string,
+  externalId: string
+): NonNullable<ChaoxingPullResult['tasks']>[number] {
+  return {
+    externalId,
+    title: `作业 ${externalId}`,
+    description: '',
+    courseExternalId,
+    dueAt: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString(),
+    platformStatus: '未提交',
+    platformStatusKind: 'not_submitted',
+    sourceUrl: null,
+    submittedAt: null,
+    score: null,
+    fullScore: null,
+    teacherFeedback: null,
+    attachments: []
+  }
+}
+
 function courseBundle(externalId = '100:201'): ChaoxingPullResult['courses'][number] {
   const [courseId, clazzId] = externalId.split(':')
   return {
@@ -146,6 +193,7 @@ function seedTask(
     fullScore?: string | null
     submissionClosed?: boolean
     status?: 'todo' | 'done'
+    source?: 'chaoxing' | 'unipus'
   } = {}
 ): void {
   store.upsertImportedTask(
@@ -161,12 +209,60 @@ function seedTask(
     },
     {
       externalId,
-      source: 'chaoxing',
+      source: input.source ?? 'chaoxing',
       platformStatusKind: input.platformStatusKind ?? 'not_submitted',
       score: input.score ?? null,
       fullScore: input.fullScore ?? null,
       ...(input.submissionClosed !== undefined ? { submissionClosed: input.submissionClosed } : {})
     }
+  )
+}
+
+function seedChapter(
+  store: StudyNextStore,
+  courseId: string,
+  externalId: string,
+  source: 'chaoxing' | 'unipus' = 'chaoxing'
+): void {
+  store.upsertSnapshotChapter(
+    {
+      courseId,
+      externalId,
+      title: externalId,
+      sortOrder: 0,
+      progress: 0,
+      sections: []
+    },
+    source
+  )
+}
+
+function seedMaterial(
+  store: StudyNextStore,
+  courseId: string,
+  externalId: string,
+  source: 'chaoxing' | 'unipus' = 'chaoxing'
+): void {
+  store.replaceProviderMaterials(
+    courseId,
+    [{ externalId, name: `${externalId}.pdf`, kind: 'file' }],
+    source
+  )
+}
+
+function seedNotice(
+  store: StudyNextStore,
+  externalId: string,
+  source: 'chaoxing' | 'unipus' = 'chaoxing'
+): void {
+  store.upsertProviderNotice(
+    {
+      externalId,
+      title: externalId,
+      body: '',
+      publishedAt: new Date().toISOString()
+    },
+    source
   )
 }
 
@@ -180,6 +276,9 @@ describe('学习通同步模式与短期缓存', () => {
 
     await service.sync(false)
     expect(pull).toHaveBeenCalledTimes(1)
+    const autoOptions = pull.mock.calls[0]?.[1]
+    expect(autoOptions?.maxConcurrentRequests).toBeUndefined()
+    expect(autoOptions?.courseConcurrency).toBeUndefined()
 
     const smart = await service.sync(false, { mode: 'smart' })
     expect(smart.lastRunCached).toBe(false)
@@ -191,6 +290,8 @@ describe('学习通同步模式与短期缓存', () => {
     expect(options?.shouldSkipCourse).toBeTypeOf('function')
     expect(options?.shouldSkipTaskDetail).toBeTypeOf('function')
     expect(options?.knownNoticeExternalIds).toBeInstanceOf(Set)
+    expect(options?.maxConcurrentRequests).toBeUndefined()
+    expect(options?.courseConcurrency).toBeUndefined()
   })
 
   it("mode: 'deep' 同时绕过短期缓存与所有增量跳过", async () => {
@@ -281,6 +382,107 @@ describe('课程内容 12 小时 TTL', () => {
     const predicates = buildCourseContentSkipPredicates(store, now)
     expect(predicates.shouldSkipCourseChapters('100:201')).toBe(true)
     expect(predicates.shouldSkipCourseMaterials('100:201')).toBe(false)
+  })
+})
+
+describe('增量跳过后的学习通汇总计数', () => {
+  it('12 小时章节缓存跳过时保留本地学习通章节且不混入 U校园', async () => {
+    const store = openStore()
+    const course = seedCourse(store)
+    seedChapter(store, course.id, 'cx-ch-1')
+    seedChapter(store, course.id, 'cx-ch-2')
+    const unipusCourse = store.upsertProviderCourse(
+      {
+        externalId: 'unipus:1',
+        name: 'U校园课程',
+        teacher: '李老师',
+        sourceUrl: null
+      },
+      'unipus'
+    ).course
+    seedChapter(store, unipusCourse.id, 'up-ch-1', 'unipus')
+    seedChapter(store, unipusCourse.id, 'up-ch-2', 'unipus')
+    store.setMeta(
+      CHAOXING_COURSE_CHAPTERS_SYNCED_AT_META_KEY,
+      JSON.stringify({ '100:201': new Date().toISOString() })
+    )
+    let skippedByPredicate = false
+    const pull = vi.fn(async (_signal?: AbortSignal, options?: ChaoxingPullOptions) => {
+      skippedByPredicate = options?.shouldSkipCourseChapters?.('100:201') === true
+      return emptyPull({
+        courses: [courseBundle()],
+        skippedChapterCourseExternalIds: skippedByPredicate ? ['100:201'] : []
+      })
+    })
+    const service = new ChaoxingSessionService(store, makeAdapter({ pull }))
+
+    const status = await service.sync(false, { mode: 'smart' })
+    expect(skippedByPredicate).toBe(true)
+    expect(status.syncedChapters).toBe(2)
+    expect(status.message).toContain('2 个章节')
+    expect(status.message).not.toContain('0 个章节')
+  })
+
+  it('冷门课跳过时保留作业与章节，活跃课程不重复且排除 U校园资料通知', async () => {
+    const store = openStore()
+    const coldExternalId = '100:1'
+    const activeExternalId = '100:2'
+    const idleExternalId = '100:3'
+    const cold = seedCourse(store, coldExternalId)
+    const active = seedCourse(store, activeExternalId)
+    const idle = seedCourse(store, idleExternalId)
+    const farPast = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
+    const coldDoneTask = {
+      dueAt: farPast,
+      platformStatusKind: 'reviewed' as const,
+      status: 'done' as const
+    }
+    seedTask(store, cold.id, 'cold-task-1', coldDoneTask)
+    seedTask(store, cold.id, 'cold-task-2', coldDoneTask)
+    seedTask(store, cold.id, 'cold-unipus-task', { ...coldDoneTask, source: 'unipus' })
+    seedChapter(store, cold.id, 'cold-ch-1')
+    seedChapter(store, cold.id, 'cold-ch-2')
+    seedTask(store, active.id, 'active-stale')
+    seedChapter(store, active.id, 'active-fetched-ch')
+    seedChapter(store, active.id, 'active-stale-ch')
+    seedTask(store, idle.id, 'idle-stale')
+    seedChapter(store, idle.id, 'idle-stale-ch')
+    seedMaterial(store, cold.id, 'cx-material')
+    seedMaterial(store, active.id, 'up-material-1', 'unipus')
+    seedMaterial(store, active.id, 'up-material-2', 'unipus')
+    seedNotice(store, 'cx-notice')
+    seedNotice(store, 'up-notice-1', 'unipus')
+    seedNotice(store, 'up-notice-2', 'unipus')
+    store.setMeta(
+      CHAOXING_COURSE_SYNCED_AT_META_KEY,
+      JSON.stringify({ [coldExternalId]: new Date().toISOString() })
+    )
+    let skippedByPredicate = false
+    const pull = vi.fn(async (_signal?: AbortSignal, options?: ChaoxingPullOptions) => {
+      skippedByPredicate = options?.shouldSkipCourse?.(coldExternalId) === true
+      return emptyPull({
+        courses: [
+          courseBundle(coldExternalId),
+          courseBundle(activeExternalId),
+          courseBundle(idleExternalId)
+        ],
+        tasks: [taskRecord(activeExternalId, 'active-fetched')],
+        chapters: [chapterBundle(activeExternalId, 'active-fetched-ch')],
+        skippedCourseExternalIds: skippedByPredicate ? [coldExternalId] : []
+      })
+    })
+    const service = new ChaoxingSessionService(store, makeAdapter({ pull }))
+
+    const status = await service.sync(false, { mode: 'smart' })
+    expect(skippedByPredicate).toBe(true)
+    expect(status.syncedTasks).toBe(3)
+    expect(status.syncedChapters).toBe(3)
+    expect(status.syncedMaterials).toBe(1)
+    expect(status.syncedNotices).toBe(1)
+    expect(status.message).toContain('3 项作业')
+    expect(status.message).toContain('3 个章节')
+    expect(status.message).toContain('1 条通知')
+    expect(status.message).toContain('1 个资料')
   })
 })
 
@@ -480,6 +682,8 @@ describe('单课程重试 TTL 与增量时间戳', () => {
     const options = pull.mock.calls[1]?.[1]
     expect(options?.requestPacingMs).toBe(Math.round(220 * 1.5))
     expect(options?.requestJitterMs).toBe(Math.round(80 * 1.5))
+    expect(options?.maxConcurrentRequests).toBeUndefined()
+    expect(options?.courseConcurrency).toBeUndefined()
   })
 })
 
@@ -613,6 +817,187 @@ describe('BLOCKED 恢复节奏', () => {
     const options = pullCourse.mock.calls[0]?.[2]
     expect(options?.requestPacingMs).toBeUndefined()
     expect(options?.requestJitterMs).toBeUndefined()
+  })
+})
+
+describe('深度同步低并发慢节流', () => {
+  it('deep 使用独立并发与节流，smart/auto 保持原行为', () => {
+    const store = openStore()
+    const status = new ChaoxingSessionService(store, makeAdapter({})).getStatus()
+
+    expect(buildPullPacingOptions('deep', status)).toEqual({
+      maxConcurrentRequests: 1,
+      courseConcurrency: 1,
+      requestPacingMs: 450,
+      requestJitterMs: 180
+    })
+    expect(buildPullPacingOptions('smart', status)).toEqual({})
+    expect(buildPullPacingOptions('auto', status)).toEqual({})
+
+    const blocked: ChaoxingSessionStatus = {
+      ...status,
+      message: '学习通要求安全验证',
+      challengeUrl: 'https://mooc1.chaoxing.com/verify'
+    }
+    expect(buildPullPacingOptions('deep', blocked)).toEqual({
+      maxConcurrentRequests: 1,
+      courseConcurrency: 1,
+      requestPacingMs: 675,
+      requestJitterMs: 270
+    })
+    expect(buildPullPacingOptions('smart', blocked)).toEqual({
+      requestPacingMs: Math.round(220 * 1.5),
+      requestJitterMs: Math.round(80 * 1.5)
+    })
+    expect(buildPullPacingOptions('auto', blocked)).toEqual({
+      requestPacingMs: Math.round(220 * 1.5),
+      requestJitterMs: Math.round(80 * 1.5)
+    })
+  })
+
+  it('deep 同步（force 与显式 mode）在正常态下传低并发慢节流', async () => {
+    const store = openStore()
+    const pull = vi.fn(async (_signal?: AbortSignal, _options?: ChaoxingPullOptions) =>
+      emptyPull({ courses: [courseBundle()] })
+    )
+    const service = new ChaoxingSessionService(store, makeAdapter({ pull }))
+
+    await service.sync(true)
+    expect(pull.mock.calls[0]?.[1]).toMatchObject({
+      maxConcurrentRequests: 1,
+      courseConcurrency: 1,
+      requestPacingMs: 450,
+      requestJitterMs: 180
+    })
+
+    await service.sync(false, { mode: 'deep' })
+    expect(pull.mock.calls[1]?.[1]).toMatchObject({
+      maxConcurrentRequests: 1,
+      courseConcurrency: 1,
+      requestPacingMs: 450,
+      requestJitterMs: 180
+    })
+  })
+
+  it('deep 同步（force 与显式 mode）在 BLOCKED 恢复态下传放慢节流', async () => {
+    const store = openStore()
+    const blockedError = () =>
+      new ChaoxingAccessError('BLOCKED', '学习通要求安全验证', 'https://mooc1.chaoxing.com/verify')
+    const pull = vi
+      .fn()
+      .mockRejectedValueOnce(blockedError())
+      .mockResolvedValueOnce(emptyPull({ courses: [courseBundle()] }))
+      .mockRejectedValueOnce(blockedError())
+      .mockResolvedValueOnce(emptyPull({ courses: [courseBundle()] }))
+    const service = new ChaoxingSessionService(store, makeAdapter({ pull }))
+
+    await service.sync(false, { mode: 'smart' })
+    await service.sync(true)
+    expect(pull.mock.calls[1]?.[1]).toMatchObject({
+      maxConcurrentRequests: 1,
+      courseConcurrency: 1,
+      requestPacingMs: 675,
+      requestJitterMs: 270
+    })
+
+    await service.sync(false, { mode: 'smart' })
+    await service.sync(false, { mode: 'deep' })
+    expect(pull.mock.calls[3]?.[1]).toMatchObject({
+      maxConcurrentRequests: 1,
+      courseConcurrency: 1,
+      requestPacingMs: 675,
+      requestJitterMs: 270
+    })
+  })
+
+  it('真实适配器在 deep 限流下多课程、课表、考试与通知并发峰值严格为 1', async () => {
+    const fixtures = [
+      { courseId: '1001', clazzId: '2001', cpi: '3001', name: '课程一' },
+      { courseId: '1002', clazzId: '2002', cpi: '3002', name: '课程二' }
+    ] as const
+    const courseListHtml = `<ul class="course-list">${fixtures
+      .map(
+        (course) => `<li>
+          <a href="/visit/stucoursemiddle?courseid=${course.courseId}&clazzid=${course.clazzId}&cpi=${course.cpi}&ismooc2=1">
+            <span class="course-name" title="${course.name}">${course.name}</span>
+          </a>
+          <p class="line2 color3" title="张老师">张老师</p>
+        </li>`
+      )
+      .join('')}</ul>`
+    const courseMiddleHtml =
+      '<input name="enc" value="course-enc"><input name="openc" value="course-openc"><input name="t" value="course-t">'
+    const scheduleBody = JSON.stringify({
+      result: 1,
+      data: { curriculum: { maxWeek: 1, currentWeek: 1 }, lessonArray: [] }
+    })
+    const requests: string[] = []
+    let activeRequests = 0
+    let maxActiveRequests = 0
+    const ok = (url: string, body: string) => ({
+      status: 200,
+      finalUrl: url,
+      body,
+      transport: 'session_fetch' as const
+    })
+    const client: SessionHttpClient = {
+      countCookieDomains: async () => 2,
+      request: async (input: SessionHttpRequest) => {
+        requests.push(input.url)
+        activeRequests += 1
+        maxActiveRequests = Math.max(maxActiveRequests, activeRequests)
+        try {
+          await new Promise((resolve) => setTimeout(resolve, 1))
+          const { url } = input
+          if (url.includes('/mooc2-ans/visit/courses/list')) return ok(url, courseListHtml)
+          if (url.includes('/visit/stucoursemiddle')) return ok(url, courseMiddleHtml)
+          if (url.includes('/pc/curriculum/getMyLessons')) return ok(url, scheduleBody)
+          if (url.includes('/exam-ans/exam/test/examcode/examlist')) {
+            return ok(url, '<title>考试列表</title>暂无符合条件的考试')
+          }
+          if (url.includes('/pc/notice/getNoticeList')) {
+            return ok(url, JSON.stringify({ notices: { list: [], lastGetId: 0 } }))
+          }
+          if (url.includes('/mooc2-ans/mycourse/studentcourse')) return ok(url, '暂无章节')
+          if (url.includes('/coursedata/stu-datalist')) return ok(url, '暂无资料')
+          return ok(url, '{}')
+        } finally {
+          activeRequests -= 1
+        }
+      }
+    }
+    const adapter = new ChaoxingSessionAdapter(
+      client,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { defaultRequestPacingMs: 0, defaultRequestJitterMs: 0 }
+    )
+
+    const result = await adapter.pull(undefined, {
+      skipSessionCheck: true,
+      verifiedUid: null,
+      skipScheduleFetch: false,
+      maxConcurrentRequests: 1,
+      courseConcurrency: 1,
+      requestPacingMs: 0,
+      requestJitterMs: 0
+    })
+
+    expect(result.courses).toHaveLength(2)
+    expect(result.errors).toEqual([])
+    expect(result.warnings).toEqual([])
+    expect(requests.some((url) => url.includes('/mooc2-ans/visit/courses/list'))).toBe(true)
+    expect(requests.filter((url) => url.includes('/visit/stucoursemiddle'))).toHaveLength(2)
+    expect(requests.some((url) => url.includes('/pc/curriculum/getMyLessons'))).toBe(true)
+    expect(requests.some((url) => url.includes('/exam-ans/exam/test/examcode/examlist'))).toBe(true)
+    expect(requests.some((url) => url.includes('/pc/notice/getNoticeList'))).toBe(true)
+    expect(requests.some((url) => url.includes('/mooc2-ans/mycourse/studentcourse'))).toBe(true)
+    expect(requests.some((url) => url.includes('/coursedata/stu-datalist'))).toBe(true)
+    expect(maxActiveRequests).toBe(1)
   })
 })
 

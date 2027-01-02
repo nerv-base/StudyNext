@@ -96,6 +96,26 @@ export function persistResult(
     tasks = persisted.count
     observedTaskExternalIds = persisted.observedTaskExternalIds
   }
+  const fetchedTaskCourseExternalIds = new Set([
+    ...result.tasks.map((task) => task.courseExternalId),
+    ...(streamed?.taskCourses ?? [])
+  ])
+  const skippedTaskCourseIds = new Set<string>()
+  for (const courseExternalId of result.skippedCourseExternalIds ?? []) {
+    if (fetchedTaskCourseExternalIds.has(courseExternalId)) continue
+    const courseId = courseIdMap.get(courseExternalId)
+    if (courseId) skippedTaskCourseIds.add(courseId)
+  }
+  if (skippedTaskCourseIds.size > 0) {
+    tasks += store
+      .listTasks()
+      .filter(
+        (task) =>
+          task.source === 'chaoxing' &&
+          task.courseId !== null &&
+          skippedTaskCourseIds.has(task.courseId)
+      ).length
+  }
 
   const exams = streamed?.exams ? streamed.examCount : persistExamsList(store, result.exams ?? [])
 
@@ -108,6 +128,26 @@ export function persistResult(
   } else {
     chapters = persistChaptersList(store, result.chapters ?? [], courseIdMap)
   }
+  const fetchedChapterCourseExternalIds = new Set([
+    ...(result.chapters ?? []).map((bundle) => bundle.courseExternalId),
+    ...(streamed?.chapterCourses ?? [])
+  ])
+  const skippedChapterCourseIds = new Set<string>()
+  for (const courseExternalId of new Set([
+    ...(result.skippedCourseExternalIds ?? []),
+    ...(result.skippedChapterCourseExternalIds ?? [])
+  ])) {
+    if (fetchedChapterCourseExternalIds.has(courseExternalId)) continue
+    const courseId = courseIdMap.get(courseExternalId)
+    if (courseId) skippedChapterCourseIds.add(courseId)
+  }
+  if (skippedChapterCourseIds.size > 0) {
+    chapters += store
+      .listChapters()
+      .filter(
+        (chapter) => chapter.source === 'chaoxing' && skippedChapterCourseIds.has(chapter.courseId)
+      ).length
+  }
 
   const notices = Math.max(
     streamed?.notices
@@ -117,7 +157,7 @@ export function persistResult(
           result.notices ?? [],
           result.courses.map((course) => course.name)
         ),
-    store.listNotices().length
+    store.listNotices().filter((item) => item.source === 'chaoxing').length
   )
 
   let materialUpserts = 0
@@ -130,7 +170,10 @@ export function persistResult(
   } else {
     materialUpserts = persistMaterialsList(store, result.materials ?? [], courseIdMap)
   }
-  const materials = Math.max(materialUpserts, store.listMaterials().length)
+  const materials = Math.max(
+    materialUpserts,
+    store.listMaterials().filter((item) => item.source === 'chaoxing').length
+  )
 
   return {
     courses,

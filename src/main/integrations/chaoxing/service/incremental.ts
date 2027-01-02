@@ -2,6 +2,10 @@ import { isDueAtUnknown } from '@shared/domain'
 import type { ChaoxingSessionStatus, ChaoxingSyncMode, PlatformStatusKind } from '@shared/types'
 import type { StudyNextStore } from '../../../storage/store'
 import {
+  DEEP_SYNC_COURSE_CONCURRENCY,
+  DEEP_SYNC_MAX_CONCURRENT_REQUESTS,
+  DEEP_SYNC_REQUEST_GAP_MS,
+  DEEP_SYNC_REQUEST_JITTER_MS,
   GLOBAL_REQUEST_GAP_MS,
   GLOBAL_REQUEST_JITTER_MS,
   RECOVERY_PACING_MULTIPLIER,
@@ -65,15 +69,39 @@ function isTimestampFresh(raw: string | undefined, ttlMs: number, nowMs: number)
 export function buildRecoveryPacingOptions(
   status: ChaoxingSessionStatus
 ): Pick<ChaoxingPullOptions, 'requestPacingMs' | 'requestJitterMs'> {
-  const recovering = Boolean(
+  if (!isRecoveringPacingStatus(status)) return {}
+  return {
+    requestPacingMs: Math.round(GLOBAL_REQUEST_GAP_MS * RECOVERY_PACING_MULTIPLIER),
+    requestJitterMs: Math.round(GLOBAL_REQUEST_JITTER_MS * RECOVERY_PACING_MULTIPLIER)
+  }
+}
+
+function isRecoveringPacingStatus(status: ChaoxingSessionStatus): boolean {
+  return Boolean(
     status.challengeUrl ||
     status.message.includes('安全验证') ||
     status.message.includes('频率限制')
   )
-  if (!recovering) return {}
+}
+
+export function buildPullPacingOptions(
+  mode: ChaoxingSyncMode,
+  status: ChaoxingSessionStatus
+): Pick<
+  ChaoxingPullOptions,
+  'requestPacingMs' | 'requestJitterMs' | 'maxConcurrentRequests' | 'courseConcurrency'
+> {
+  if (mode !== 'deep') return buildRecoveryPacingOptions(status)
+  const recovering = isRecoveringPacingStatus(status)
   return {
-    requestPacingMs: Math.round(GLOBAL_REQUEST_GAP_MS * RECOVERY_PACING_MULTIPLIER),
-    requestJitterMs: Math.round(GLOBAL_REQUEST_JITTER_MS * RECOVERY_PACING_MULTIPLIER)
+    maxConcurrentRequests: DEEP_SYNC_MAX_CONCURRENT_REQUESTS,
+    courseConcurrency: DEEP_SYNC_COURSE_CONCURRENCY,
+    requestPacingMs: recovering
+      ? Math.round(DEEP_SYNC_REQUEST_GAP_MS * RECOVERY_PACING_MULTIPLIER)
+      : DEEP_SYNC_REQUEST_GAP_MS,
+    requestJitterMs: recovering
+      ? Math.round(DEEP_SYNC_REQUEST_JITTER_MS * RECOVERY_PACING_MULTIPLIER)
+      : DEEP_SYNC_REQUEST_JITTER_MS
   }
 }
 

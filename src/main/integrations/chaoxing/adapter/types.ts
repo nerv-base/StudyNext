@@ -60,6 +60,10 @@ export const SCHEDULE_CHUNK_SIZE = 2
 export const SCHEDULE_CHUNK_GAP_MS = 80
 /** 整轮同步同时最多 2 个在途 HTTP 请求（全局请求级限流）。 */
 export const MAX_CONCURRENT_REQUESTS = 2
+export const DEEP_SYNC_MAX_CONCURRENT_REQUESTS = 1
+export const DEEP_SYNC_COURSE_CONCURRENCY = 1
+export const DEEP_SYNC_REQUEST_GAP_MS = 450
+export const DEEP_SYNC_REQUEST_JITTER_MS = 180
 export const REQUEST_GAP_MS = 120
 /** 任意两个 HTTP 请求启动之间的保守最小间隔与随机抖动。 */
 export const GLOBAL_REQUEST_GAP_MS = 220
@@ -277,6 +281,8 @@ export interface ChaoxingPullOptions {
   skipScheduleFetch?: boolean | ((courseExternalIds: readonly string[]) => boolean)
   requestPacingMs?: number
   requestJitterMs?: number
+  maxConcurrentRequests?: number
+  courseConcurrency?: number
   shouldSkipCourse?: (courseExternalId: string) => boolean
   shouldSkipCourseChapters?: (courseExternalId: string) => boolean
   shouldSkipCourseMaterials?: (courseExternalId: string) => boolean

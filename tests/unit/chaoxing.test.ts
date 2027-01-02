@@ -29,6 +29,7 @@ import {
   ChaoxingAccessError,
   ChaoxingSessionAdapter,
   type ChaoxingAdapterLike,
+  type ChaoxingPullOptions,
   type ChaoxingPullResult
 } from '../../src/main/integrations/chaoxing/adapter'
 import { buildDetail, ChaoxingSessionService } from '../../src/main/integrations/chaoxing/service'
@@ -1196,6 +1197,9 @@ describe('学习通会话状态机', () => {
       undefined,
       { defaultRequestPacingMs: 0, defaultRequestJitterMs: 0 }
     )
+    const originalPull = adapter.pull.bind(adapter)
+    adapter.pull = (signal?: AbortSignal, options?: ChaoxingPullOptions) =>
+      originalPull(signal, { ...options, requestPacingMs: 0, requestJitterMs: 0 })
     const service = new ChaoxingSessionService(store, adapter)
     try {
       vi.setSystemTime(new Date('2026-12-10T00:00:00Z'))

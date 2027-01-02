@@ -20,6 +20,7 @@ import { fetchCourseScoreOverview } from './service/course-scores'
 import {
   buildColdCourseSkip,
   buildCourseContentSkipPredicates,
+  buildPullPacingOptions,
   buildRecoveryPacingOptions,
   buildSmartTaskDetailSkip,
   clearIncrementalSyncCaches,
@@ -177,13 +178,16 @@ export class ChaoxingSessionService {
     mode: ChaoxingSyncMode,
     opId: string,
     generation: number,
-    recoveryPacing: Pick<ChaoxingPullOptions, 'requestPacingMs' | 'requestJitterMs'>
+    pacing: Pick<
+      ChaoxingPullOptions,
+      'requestPacingMs' | 'requestJitterMs' | 'maxConcurrentRequests' | 'courseConcurrency'
+    >
   ): ChaoxingPullOptions {
     const auth = this.hasFreshVerifiedAuth(opId, generation)
     const base: ChaoxingPullOptions = {
       skipSessionCheck: auth !== null,
       ...(auth ? { verifiedUid: auth.uid } : {}),
-      ...recoveryPacing
+      ...pacing
     }
     if (mode === 'deep') return { ...base, skipScheduleFetch: false }
     return {
@@ -808,7 +812,7 @@ export class ChaoxingSessionService {
           mode,
           op.id,
           generation,
-          buildRecoveryPacingOptions(previousStatus)
+          buildPullPacingOptions(mode, previousStatus)
         ),
         onChunk: streaming.onChunk
       })

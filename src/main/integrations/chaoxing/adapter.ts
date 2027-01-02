@@ -173,10 +173,13 @@ export class ChaoxingSessionAdapter {
     const signal = run.controller.signal
     const pacingMs = options?.requestPacingMs ?? this.defaultRequestPacingMs
     const jitterMs = options?.requestJitterMs ?? this.defaultRequestJitterMs
-    const requestLimiter = createConcurrencyLimiter(MAX_CONCURRENT_REQUESTS, {
-      minIntervalMs: pacingMs,
-      jitterMs
-    })
+    const requestLimiter = createConcurrencyLimiter(
+      Math.max(1, Math.floor(options?.maxConcurrentRequests ?? MAX_CONCURRENT_REQUESTS)),
+      {
+        minIntervalMs: pacingMs,
+        jitterMs
+      }
+    )
     const limitedClient = createLimitedClient(this.client, requestLimiter, signal)
     return {
       portalQueue: createSerialQueue(),
@@ -368,7 +371,7 @@ export class ChaoxingSessionAdapter {
             const courseCtx = runCtx
             return mapWithConcurrency(
               bundles,
-              COURSE_CONCURRENCY,
+              Math.max(1, Math.floor(options?.courseConcurrency ?? COURSE_CONCURRENCY)),
               async (bundle): Promise<CoursePipelineResult> => {
                 throwIfCancelled(courseCtx.signal)
                 if (options?.shouldSkipCourse?.(bundle.externalId) === true) {
